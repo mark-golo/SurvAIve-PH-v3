@@ -6,6 +6,7 @@ const REMINDERS = {
   responder:       'Stay safe and ensure your response updates are recorded.',
   response_agency: 'Check pending reports and response updates before logging out.',
   admin:           'Ensure critical information and pending tasks are updated.',
+  superadmin:      'Ensure all provincial reports and escalations are reviewed.',
 }
 
 export function LogoutConfirmDialog({ role, onConfirm, onCancel }) {

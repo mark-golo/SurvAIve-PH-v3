@@ -50,6 +50,9 @@ import { BarangaysComparison }    from './pages/admin/BarangaysComparison'
 import { SituationalAwareness }   from './pages/admin/SituationalAwareness'
 
 
+// SuperAdmin pages
+import { SuperAdminHome } from './pages/admin/SuperAdminHome'
+
 // Agency pages
 import { AgencyLayout }           from './pages/agency/AgencyLayout'
 import { AgencyCommandCenter }    from './pages/agency/AgencyCommandCenter'
@@ -137,6 +140,14 @@ export const router = createHashRouter([
 
         ],
       },
+    ],
+  },
+
+  // Super Admin routes
+  {
+    element: <RoleGuard allowed={['superadmin']} />,
+    children: [
+      { path: '/superadmin', element: <SuperAdminHome /> },
     ],
   },
 

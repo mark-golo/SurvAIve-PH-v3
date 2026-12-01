@@ -51,6 +51,7 @@ const ROLE_PATHS = {
   admin:           '/admin',
   victim:          '/home',
   response_agency: '/agency',
+  superadmin:      '/superadmin',
 }
 
 const slide = (dir) => ({

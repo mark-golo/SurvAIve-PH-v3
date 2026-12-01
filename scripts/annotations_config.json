@@ -1,0 +1,125 @@
+{
+  "_readme": "Annotation regions per screenshot. Key = filename stem (no .png). Each entry is an array of annotation objects.",
+  "_annotation_format": {
+    "box": "[x1, y1, x2, y2]  — rectangle coordinates in pixels",
+    "label": "Text label shown in a colored circle at the box corner (optional)",
+    "color": "red | yellow | blue | green | purple",
+    "arrow": "[x1, y1, x2, y2]  — draws an arrow from (x1,y1) to (x2,y2) (optional)"
+  },
+  "_notes": [
+    "Mobile screenshots (victim/responder) are 390x844px.",
+    "Desktop screenshots (admin/agency/staff) are 1440x900px.",
+    "Update coordinates after reviewing the unannotated screenshots.",
+    "Re-run annotate_screenshots.py to regenerate annotated versions."
+  ],
+
+  "staff_login_form": [
+    { "label": "1", "box": [480, 280, 960, 400], "color": "blue",   "arrow": null },
+    { "label": "2", "box": [480, 410, 960, 480], "color": "blue" },
+    { "label": "3", "box": [480, 490, 960, 560], "color": "purple" }
+  ],
+
+  "v_landing": [
+    { "label": "1", "box": [30, 60, 360, 220], "color": "blue" },
+    { "label": "2", "box": [30, 540, 360, 640], "color": "red" },
+    { "label": "3", "box": [30, 660, 360, 730], "color": "yellow" }
+  ],
+
+  "v_home": [
+    { "label": "1", "box": [30, 60, 360, 110], "color": "blue",   "arrow": null },
+    { "label": "2", "box": [80, 280, 310, 500], "color": "red" },
+    { "label": "3", "box": [0, 760, 390, 844], "color": "purple" }
+  ],
+
+  "v_sos_form_top": [
+    { "label": "1", "box": [30, 60, 360, 110], "color": "blue" },
+    { "label": "2", "box": [30, 120, 360, 300], "color": "yellow" },
+    { "label": "3", "box": [30, 310, 360, 480], "color": "blue" }
+  ],
+
+  "v_settings": [
+    { "label": "1", "box": [30, 60, 360, 110], "color": "blue" },
+    { "label": "2", "box": [30, 120, 360, 220], "color": "yellow" },
+    { "label": "3", "box": [30, 230, 360, 330], "color": "blue" },
+    { "label": "4", "box": [30, 340, 360, 440], "color": "purple" }
+  ],
+
+  "r_home": [
+    { "label": "1", "box": [30,  60, 360, 150], "color": "green"  },
+    { "label": "2", "box": [30, 155, 360, 300], "color": "blue"   },
+    { "label": "3", "box": [30, 305, 360, 435], "color": "red"    },
+    { "label": "4", "box": [30, 440, 360, 555], "color": "yellow" },
+    { "label": "5", "box": [30, 560, 360, 650], "color": "purple" }
+  ],
+
+  "r_home_lower": [
+    { "label": "1", "box": [30, 50, 360, 350], "color": "green" }
+  ],
+
+  "r_queue": [
+    { "label": "1", "box": [30, 60, 360, 110], "color": "blue" },
+    { "label": "2", "box": [30, 120, 360, 400], "color": "red" }
+  ],
+
+  "r_settings": [
+    { "label": "1", "box": [30, 130, 360, 215], "color": "blue"   },
+    { "label": "2", "box": [30, 220, 360, 305], "color": "yellow" },
+    { "label": "3", "box": [30, 310, 360, 390], "color": "green"  },
+    { "label": "4", "box": [30, 395, 360, 470], "color": "purple" }
+  ],
+
+  "r_settings_alerts": [
+    { "label": "1", "box": [30, 60, 360, 220], "color": "blue" }
+  ],
+
+  "a_command_center": [
+    { "label": "1", "box": [0, 0, 220, 900], "color": "purple" },
+    { "label": "2", "box": [220, 0, 1440, 900], "color": "blue" },
+    { "label": "3", "box": [1050, 10, 1430, 200], "color": "yellow" }
+  ],
+
+  "a_victim_status": [
+    { "label": "1", "box": [0, 0, 220, 900], "color": "purple" },
+    { "label": "2", "box": [220, 50, 1440, 120], "color": "blue" },
+    { "label": "3", "box": [220, 130, 1440, 300], "color": "yellow" }
+  ],
+
+  "a_settings": [
+    { "label": "1", "box": [0, 0, 220, 900], "color": "purple" },
+    { "label": "2", "box": [220, 50, 1440, 180], "color": "blue" },
+    { "label": "3", "box": [220, 190, 1440, 400], "color": "yellow" }
+  ],
+
+  "a_staff": [
+    { "label": "1", "box": [0, 0, 220, 900], "color": "purple" },
+    { "label": "2", "box": [220, 50, 1440, 100], "color": "blue" },
+    { "label": "3", "box": [220, 110, 1440, 400], "color": "yellow" }
+  ],
+
+  "a_evac": [
+    { "label": "1", "box": [0, 0, 220, 900], "color": "purple" },
+    { "label": "2", "box": [220, 50, 1440, 150], "color": "blue" },
+    { "label": "3", "box": [220, 160, 1440, 450], "color": "green" }
+  ],
+
+  "a_sitrep": [
+    { "label": "1", "box": [0, 0, 220, 900], "color": "purple" },
+    { "label": "2", "box": [220, 50, 1440, 200], "color": "blue" }
+  ],
+
+  "a_audit": [
+    { "label": "1", "box": [0, 0, 220, 900], "color": "purple" },
+    { "label": "2", "box": [220, 50, 1440, 100], "color": "blue" },
+    { "label": "3", "box": [220, 110, 1440, 500], "color": "yellow" }
+  ],
+
+  "g_command_center": [
+    { "label": "1", "box": [0, 0, 220, 900], "color": "blue" },
+    { "label": "2", "box": [220, 0, 1440, 900], "color": "yellow" }
+  ],
+
+  "g_analytics": [
+    { "label": "1", "box": [0, 0, 220, 900], "color": "blue" },
+    { "label": "2", "box": [220, 50, 1440, 400], "color": "yellow" }
+  ]
+}
