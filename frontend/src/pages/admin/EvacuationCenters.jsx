@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+﻿import { useState, useEffect, useCallback, useRef } from 'react'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -30,11 +30,11 @@ const TABS = [
 
 // ── Status config ──────────────────────────────────────────────────────────────
 const OVERALL_CFG = {
-  'Safe':              { color: '#22c55e', bg: 'rgba(34,197,94,0.12)',   icon: CheckCircle  },
-  'At Risk':           { color: '#f59e0b', bg: 'rgba(245,158,11,0.12)',  icon: AlertTriangle },
-  'Unsafe':            { color: '#ef4444', bg: 'rgba(239,68,68,0.12)',   icon: XCircle       },
-  'Full':              { color: '#f97316', bg: 'rgba(249,115,22,0.12)',  icon: Users         },
-  'Under Maintenance': { color: '#9ca3af', bg: 'rgba(156,163,175,0.12)',  icon: Clock         },
+  'Safe':              { color: 'var(--neon-green)', bg: 'rgba(34,197,94,0.12)',   icon: CheckCircle  },
+  'At Risk':           { color: 'var(--neon-amber)', bg: 'rgba(245,158,11,0.12)',  icon: AlertTriangle },
+  'Unsafe':            { color: 'var(--neon-red)', bg: 'rgba(239,68,68,0.12)',   icon: XCircle       },
+  'Full':              { color: 'var(--neon-orange)', bg: 'rgba(249,115,22,0.12)',  icon: Users         },
+  'Under Maintenance': { color: 'var(--color-muted)', bg: 'rgba(156,163,175,0.12)',  icon: Clock         },
   'Unverified':        { color: '#60a5fa', bg: 'rgba(96,165,250,0.12)',  icon: HelpCircle    },
 }
 const STATUS_COLORS = {
@@ -618,14 +618,14 @@ export function EvacuationCenters() {
       {tab === 'overview' && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <StatCard label="Total Centers"    value={stats.total}      icon={Building2}  color="#00d4ff" />
-            <StatCard label="Safe"             value={stats.safe}       icon={CheckCircle} color="#22c55e" />
-            <StatCard label="At Risk"          value={stats.atRisk}     icon={AlertTriangle} color="#f59e0b" />
-            <StatCard label="Unsafe"           value={stats.unsafe}     icon={XCircle}    color="#ef4444" />
-            <StatCard label="Full/Near-Cap"    value={stats.full}       icon={Users}      color="#f97316" />
-            <StatCard label="Total Capacity"   value={stats.totalCap}   icon={Building2}  color="#8b5cf6" />
-            <StatCard label="Current Evacuees" value={stats.totalOcc}   icon={Users}      color="#f59e0b" />
-            <StatCard label="Available Spaces" value={stats.totalAvail} icon={CheckCircle} color="#22c55e" />
+            <StatCard label="Total Centers"    value={stats.total}      icon={Building2}  color="var(--neon-blue)" />
+            <StatCard label="Safe"             value={stats.safe}       icon={CheckCircle} color="var(--neon-green)" />
+            <StatCard label="At Risk"          value={stats.atRisk}     icon={AlertTriangle} color="var(--neon-amber)" />
+            <StatCard label="Unsafe"           value={stats.unsafe}     icon={XCircle}    color="var(--neon-red)" />
+            <StatCard label="Full/Near-Cap"    value={stats.full}       icon={Users}      color="var(--neon-orange)" />
+            <StatCard label="Total Capacity"   value={stats.totalCap}   icon={Building2}  color="var(--neon-violet)" />
+            <StatCard label="Current Evacuees" value={stats.totalOcc}   icon={Users}      color="var(--neon-amber)" />
+            <StatCard label="Available Spaces" value={stats.totalAvail} icon={CheckCircle} color="var(--neon-green)" />
           </div>
 
           {/* Status distribution */}

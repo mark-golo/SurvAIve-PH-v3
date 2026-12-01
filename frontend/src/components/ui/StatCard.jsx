@@ -1,4 +1,4 @@
-export function StatCard({ label, value, sub, icon: Icon, color = '#00d4ff', className = '' }) {
+export function StatCard({ label, value, sub, icon: Icon, color = 'var(--neon-blue)', className = '' }) {
   return (
     <div className={`glass rounded-2xl p-4 flex flex-col gap-1 ${className}`}>
       <div className="flex items-center justify-between">

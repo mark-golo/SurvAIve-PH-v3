@@ -170,7 +170,7 @@ export function generateInsights(zones) {
   // 1 — Highest-risk zone
   const top = zones[0]
   insights.push({
-    type: 'priority', icon: '', color: '#ef4444',
+    type: 'priority', icon: '', color: 'var(--neon-red)',
     title: 'Immediate Priority Zone',
     body: `${top.barangay} requires immediate action — ${top.total} SOS report${top.total > 1 ? 's' : ''}, ${top.criticalCount} CRITICAL, average AI score ${top.avgScore}.`,
     zone: top,
@@ -180,7 +180,7 @@ export function generateInsights(zones) {
   const surging = zones.filter(z => z.isSurging)
   if (surging.length) {
     insights.push({
-      type: 'surge', icon: '⚡', color: '#f97316',
+      type: 'surge', icon: '⚡', color: 'var(--neon-orange)',
       title: `Surge Detected — ${surging.length} Zone${surging.length > 1 ? 's' : ''}`,
       body: `${surging.map(z => z.barangay).join(', ')} ${surging.length === 1 ? 'is' : 'are'} showing rapidly increasing incident rates. Pre-position rescue resources immediately.`,
       surgingZones: surging,
@@ -194,7 +194,7 @@ export function generateInsights(zones) {
     .slice(0, 3)
   if (evacTop.length) {
     insights.push({
-      type: 'evacuation', icon: '', color: '#8b5cf6',
+      type: 'evacuation', icon: '', color: 'var(--neon-violet)',
       title: 'Evacuation Priorities',
       body: evacTop.map(z => `${z.barangay} (${z.unrescued} unrescued)`).join(' › ') +
         '. These zones have the most people awaiting rescue.',

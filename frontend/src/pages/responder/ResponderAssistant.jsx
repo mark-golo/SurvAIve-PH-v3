@@ -37,8 +37,8 @@ const TABS = [
 const HAS_SPEECH = typeof window !== 'undefined' &&
   ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)
 
-const TIER_COLORS = { URGENT: '#ef4444', HIGH: '#f59e0b', ROUTINE: '#00d4ff' }
-const PRIORITY_COLORS = { CRITICAL: '#ef4444', HIGH: '#f59e0b', MODERATE: '#00d4ff', LOW: '#22c55e' }
+const TIER_COLORS = { URGENT: 'var(--neon-red)', HIGH: 'var(--neon-amber)', ROUTINE: 'var(--neon-blue)' }
+const PRIORITY_COLORS = { CRITICAL: 'var(--neon-red)', HIGH: 'var(--neon-amber)', MODERATE: 'var(--neon-blue)', LOW: 'var(--neon-green)' }
 
 // AI Field Response Assistant — rule-based, explainable, human-confirmed.
 // Recommendations never auto-dispatch, auto-deprioritize, or complete a rescue.

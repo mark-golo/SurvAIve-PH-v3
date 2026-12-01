@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+﻿import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CheckCircle, Clock, RefreshCw, AlertOctagon, Home, MessageSquare, Map, Sparkles, Settings, Volume2, VolumeX, Maximize2, Minimize2 } from 'lucide-react'
@@ -533,7 +533,7 @@ export function ResponseTracking() {
                     {routeCoords.length > 1 && (
                       <Polyline
                         positions={routeCoords}
-                        pathOptions={{ color: '#00d4ff', weight: 3, dashArray: '6 4', opacity: 0.7 }}
+                        pathOptions={{ color: 'var(--neon-blue)', weight: 3, dashArray: '6 4', opacity: 0.7 }}
                       />
                     )}
                   </MapContainer>

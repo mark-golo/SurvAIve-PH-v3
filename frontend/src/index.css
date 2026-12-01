@@ -3,6 +3,7 @@
 :root {
   --nav-bg: #0f172a;
   --neon-blue: #00d4ff;
+  --color-muted: #9ca3af;
   --neon-cyan: #00fff5;
   --neon-violet: #8b5cf6;
   --neon-orange: #f97316;
@@ -132,22 +133,64 @@ html, body {
 
 .light-theme {
   color: #0f172a;
-  --nav-bg: #e0eef8;
-  --bg-card:             rgba(255, 255, 255, 0.88);
-  --bg-surface:          rgba(240, 249, 255, 0.96);
-  --glass-border:        rgba(0, 0, 0, 0.08);
-  --glass-border-bright: rgba(0, 212, 255, 0.3);
-  --shadow-card:         inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 20px rgba(0,0,0,0.08);
+  background-color: #ffffff;
+
+  /* Backgrounds */
+  --bg-base:    #ffffff;
+  --bg-surface: #f8fafc;
+  --bg-card:    #ffffff;
+  --nav-bg:     #ffffff;
+
+  /* Accessible neon replacements — all WCAG AA (≥4.5:1) on #ffffff */
+  --neon-blue:   #0369a1;
+  --neon-cyan:   #0891b2;
+  --neon-violet: #5b21b6;
+  --neon-orange: #c2410c;
+  --neon-red:    #b91c1c;
+  --neon-green:  #15803d;
+  --neon-amber:  #92400e;
+
+  --color-muted: #64748b;
+
+  /* Borders & shadows */
+  --glass-border:        #e2e8f0;
+  --glass-border-bright: #bfdbfe;
+  --glass-blur:          0px;
+  --shadow-neon:         0 0 0 transparent;
+  --shadow-neon-red:     0 0 0 transparent;
+  --shadow-neon-violet:  0 0 0 transparent;
+  --shadow-card:         0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
 }
 
 .light-theme.bg-mesh {
-  background:
-    radial-gradient(ellipse 80% 50% at 20% 40%, rgba(0,212,255,0.06) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 80% 60%, rgba(139,92,246,0.05) 0%, transparent 60%),
-    #e8f4fd;
+  background: #ffffff;
 }
 
-/* Text overrides — beat Tailwind @layer utilities via higher cascade layer */
+/* ── Glass components ── */
+.light-theme .glass {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.light-theme .glass-bright {
+  background: #f8fafc;
+  border: 1px solid #bfdbfe;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ── Neon text — remove glow, color already updated via CSS var ── */
+.light-theme .neon-text-blue,
+.light-theme .neon-text-cyan,
+.light-theme .neon-text-red,
+.light-theme .neon-text-amber,
+.light-theme .neon-text-green,
+.light-theme .neon-text-violet { text-shadow: none; }
+
+/* ── Text overrides — beat Tailwind @layer utilities via higher cascade ── */
 .light-theme .text-white,
 .light-theme .text-slate-100,
 .light-theme .text-slate-200  { color: #1e293b; }
@@ -158,15 +201,80 @@ html, body {
 .light-theme .text-slate-500,
 .light-theme .text-slate-600  { color: #64748b; }
 
+.light-theme .text-slate-700  { color: #334155; }
+.light-theme .text-slate-800  { color: #1e293b; }
+.light-theme .text-slate-900  { color: #0f172a; }
+
+.light-theme .text-gray-100,
+.light-theme .text-gray-200   { color: #1e293b; }
+.light-theme .text-gray-300,
+.light-theme .text-gray-400   { color: #475569; }
+.light-theme .text-gray-500   { color: #64748b; }
+
+/* ── Arbitrary hex text colors → accessible equivalents ── */
+.light-theme .text-\[#00d4ff\]  { color: #0369a1; }
+.light-theme .text-\[#00fff5\]  { color: #0891b2; }
+.light-theme .text-\[#22c55e\]  { color: #15803d; }
+.light-theme .text-\[#f59e0b\]  { color: #92400e; }
+.light-theme .text-\[#f97316\]  { color: #c2410c; }
+.light-theme .text-\[#ef4444\]  { color: #b91c1c; }
+.light-theme .text-\[#8b5cf6\]  { color: #5b21b6; }
+.light-theme .text-\[#9ca3af\]  { color: #64748b; }
+.light-theme .text-\[#94a3b8\]  { color: #64748b; }
+.light-theme .text-\[#e2e8f0\],
+.light-theme .text-\[#cbd5e1\],
+.light-theme .text-\[#f8fafc\],
+.light-theme .text-\[#f1f5f9\]  { color: #1e293b; }
+.light-theme .text-\[#ffffff\]  { color: #1e293b; }
+
+/* ── Dark backgrounds → light equivalents ── */
+.light-theme .bg-slate-800  { background-color: #f1f5f9; }
+.light-theme .bg-slate-900  { background-color: #f8fafc; }
+.light-theme .bg-gray-800   { background-color: #f1f5f9; }
+.light-theme .bg-gray-900   { background-color: #f8fafc; }
+
+.light-theme .bg-slate-800\/50,
+.light-theme .bg-slate-800\/80  { background-color: rgba(241,245,249,0.9); }
+.light-theme .bg-slate-900\/50,
+.light-theme .bg-slate-900\/80,
+.light-theme .bg-slate-900\/90  { background-color: rgba(248,250,252,0.95); }
+.light-theme .bg-slate-700\/50  { background-color: #f1f5f9; }
+
+.light-theme .bg-black\/50,
+.light-theme .bg-black\/60,
+.light-theme .bg-black\/70,
+.light-theme .bg-black\/80  { background-color: rgba(241,245,249,0.95); }
+
 /* Toggle switch "off" track */
 .light-theme .bg-slate-700 { background-color: #cbd5e1; }
 
-/* Placeholder text */
+/* ── Border overrides ── */
+.light-theme .border-slate-700,
+.light-theme .border-slate-800  { border-color: #e2e8f0; }
+.light-theme .border-white\/10,
+.light-theme .border-white\/20  { border-color: #e2e8f0; }
+
+/* ── Placeholder text ── */
 .light-theme .placeholder-slate-500::placeholder,
 .light-theme .placeholder-slate-600::placeholder { color: #94a3b8; }
 
-/* Native input text colour */
+/* ── Native input / select text colour ── */
 .light-theme input[type="text"],
 .light-theme input[type="date"],
 .light-theme input[type="password"],
-.light-theme input[type="tel"] { color: #1e293b; }
+.light-theme input[type="tel"],
+.light-theme input[type="number"],
+.light-theme input[type="email"],
+.light-theme select,
+.light-theme textarea { color: #1e293b; }
+
+.light-theme select option { background: #ffffff; color: #1e293b; }
+
+/* ── Leaflet map — remove dark tile filter ── */
+.light-theme .leaflet-container { background: #e8ecef !important; }
+.light-theme .leaflet-tile { filter: none; }
+
+/* ── Scrollbar ── */
+.light-theme ::-webkit-scrollbar-track { background: #f1f5f9; }
+.light-theme ::-webkit-scrollbar-thumb { background: #cbd5e1; }
+.light-theme ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }

@@ -1,11 +1,11 @@
-import { useState, useEffect, useMemo } from 'react'
+﻿import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Brain, TrendingUp, AlertTriangle, Users, Shield,
   RefreshCw, WifiOff, Zap, Eye, ChevronRight, ChevronDown,
   MapPin, Target, Clock,
 } from 'lucide-react'
-import { assessDelay, tierColor, tierLabel, formatMsShort } from '../../lib/ai/erdiEngine'
+import { assessDelay, tierColor, tierColorHex, tierLabel, formatMsShort } from '../../lib/ai/erdiEngine'
 import { fetchWeather } from '../../lib/weatherService'
 
 import { NeonButton } from '../../components/ui/NeonButton'
@@ -129,10 +129,10 @@ function ZoneBar({ zone, rank, isExpanded, onToggle }) {
               {/* Stats row */}
               <div className="grid grid-cols-4 gap-2">
                 {[
-                  { label: 'Total SOS',  value: zone.total,         color: '#00d4ff' },
+                  { label: 'Total SOS',  value: zone.total,         color: 'var(--neon-blue)' },
                   { label: 'Unrescued',  value: zone.unrescued,     color: zone.tagColor },
-                  { label: 'Critical',   value: zone.criticalCount,  color: '#ef4444' },
-                  { label: 'Avg Score',  value: zone.avgScore,       color: '#f59e0b' },
+                  { label: 'Critical',   value: zone.criticalCount,  color: 'var(--neon-red)' },
+                  { label: 'Avg Score',  value: zone.avgScore,       color: 'var(--neon-amber)' },
                 ].map(s => (
                   <div key={s.label} className="text-center">
                     <p className="font-black text-base" style={{ color: s.color }}>{s.value}</p>
@@ -423,10 +423,10 @@ export function SituationalAwareness() {
         {/* Summary stat cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {[
-            { label: 'Total Zones',       value: zones.length,   icon: MapPin,       color: '#00d4ff' },
-            { label: 'Critical Clusters', value: clusterCount,   icon: AlertTriangle, color: '#ef4444' },
-            { label: 'Surge Zones',       value: surgeCount,     icon: TrendingUp,    color: '#f97316' },
-            { label: 'Awaiting Rescue',   value: totalUnrescued, icon: Users,         color: '#f59e0b' },
+            { label: 'Total Zones',       value: zones.length,   icon: MapPin,       color: 'var(--neon-blue)' },
+            { label: 'Critical Clusters', value: clusterCount,   icon: AlertTriangle, color: 'var(--neon-red)' },
+            { label: 'Surge Zones',       value: surgeCount,     icon: TrendingUp,    color: 'var(--neon-orange)' },
+            { label: 'Awaiting Rescue',   value: totalUnrescued, icon: Users,         color: 'var(--neon-amber)' },
           ].map(s => (
             <div key={s.label}
               className="glass rounded-xl p-3 border border-[rgba(255,255,255,0.06)] flex items-center gap-3">
@@ -543,7 +543,7 @@ export function SituationalAwareness() {
                                   {c.criticalCount > 0 && <><br />{c.criticalCount} CRITICAL</>}
                                   {c.barangays.length > 0 && <><br /><span style={{ color: '#64748b' }}>{c.barangays.join(', ')}</span></>}
                                   {c.categories && Object.keys(c.categories).length > 0 && (
-                                    <><br /><span style={{ color: '#94a3b8', fontSize: 10 }}>
+                                    <><br /><span style={{ color: 'var(--color-muted)', fontSize: 10 }}>
                                       {Object.entries(c.categories).sort((a, b) => b[1] - a[1]).map(([cat, n]) => `${n} ${AI_CATEGORY_LABELS[cat] ?? cat}`).join(' · ')}
                                     </span></>
                                   )}
@@ -560,10 +560,10 @@ export function SituationalAwareness() {
                 {/* Legend */}
                 <div className="glass rounded-xl px-4 py-3 flex flex-wrap gap-x-5 gap-y-2">
                   {[
-                    { tag: 'CRITICAL CLUSTER', color: '#ef4444', desc: '8+ SOS or 50%+ Critical' },
-                    { tag: 'SURGE ZONE',       color: '#f97316', desc: '3+ reports in 30 min' },
-                    { tag: 'HIGH RISK',        color: '#f59e0b', desc: '3+ SOS or avg score ≥65' },
-                    { tag: 'ACTIVE',           color: '#22c55e', desc: '1–2 SOS, standard response' },
+                    { tag: 'CRITICAL CLUSTER', color: 'var(--neon-red)', desc: '8+ SOS or 50%+ Critical' },
+                    { tag: 'SURGE ZONE',       color: 'var(--neon-orange)', desc: '3+ reports in 30 min' },
+                    { tag: 'HIGH RISK',        color: 'var(--neon-amber)', desc: '3+ SOS or avg score ≥65' },
+                    { tag: 'ACTIVE',           color: 'var(--neon-green)', desc: '1–2 SOS, standard response' },
                   ].map(l => (
                     <div key={l.tag} className="flex items-center gap-1.5">
                       <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: l.color }} />
@@ -760,10 +760,10 @@ export function SituationalAwareness() {
                               <div className="px-3.5 pb-3.5 border-t space-y-3" style={{ borderColor: `${insight.color}20` }}>
                                 <div className="grid grid-cols-4 gap-2 pt-3">
                                   {[
-                                    { label: 'Total SOS', value: zone.total,        color: '#00d4ff' },
-                                    { label: 'Critical',  value: zone.criticalCount, color: '#ef4444' },
-                                    { label: 'High',      value: zone.highCount,     color: '#f59e0b' },
-                                    { label: 'Avg Score', value: zone.avgScore,      color: '#8b5cf6' },
+                                    { label: 'Total SOS', value: zone.total,        color: 'var(--neon-blue)' },
+                                    { label: 'Critical',  value: zone.criticalCount, color: 'var(--neon-red)' },
+                                    { label: 'High',      value: zone.highCount,     color: 'var(--neon-amber)' },
+                                    { label: 'Avg Score', value: zone.avgScore,      color: 'var(--neon-violet)' },
                                   ].map(s => (
                                     <div key={s.label} className="glass rounded-lg p-2 text-center">
                                       <p className="text-base font-black" style={{ color: s.color }}>{s.value}</p>
@@ -981,9 +981,9 @@ export function SituationalAwareness() {
                   <GlassCard>
                     <div className="grid grid-cols-3 gap-3 text-center">
                       {[
-                        { label: 'Total Constituents', value: safetyAgg.reduce((s, r) => s + r.total, 0), color: '#00d4ff' },
-                        { label: 'UNSAFE (SOS sent)',  value: safetyAgg.reduce((s, r) => s + r.unsafe, 0), color: '#ef4444' },
-                        { label: 'SAFE (Rescued)',     value: safetyAgg.reduce((s, r) => s + r.safe, 0), color: '#22c55e' },
+                        { label: 'Total Constituents', value: safetyAgg.reduce((s, r) => s + r.total, 0), color: 'var(--neon-blue)' },
+                        { label: 'UNSAFE (SOS sent)',  value: safetyAgg.reduce((s, r) => s + r.unsafe, 0), color: 'var(--neon-red)' },
+                        { label: 'SAFE (Rescued)',     value: safetyAgg.reduce((s, r) => s + r.safe, 0), color: 'var(--neon-green)' },
                       ].map(s => (
                         <div key={s.label}>
                           <p className="text-lg font-black" style={{ color: s.color }}>{s.value}</p>
@@ -1020,7 +1020,7 @@ export function SituationalAwareness() {
                   ].map(({ tier, count }) => (
                     <div key={tier}
                       className="glass rounded-xl p-3 border text-center"
-                      style={{ borderColor: tierColor(tier) + '30', backgroundColor: tierColor(tier) + '08' }}
+                      style={{ borderColor: tierColorHex(tier) + '30', backgroundColor: tierColorHex(tier) + '08' }}
                     >
                       <p className="text-lg font-black" style={{ color: tierColor(tier) }}>{count}</p>
                       <p className="text-[9px] font-semibold mt-0.5" style={{ color: tierColor(tier) }}>
@@ -1065,7 +1065,7 @@ export function SituationalAwareness() {
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span className="text-xs font-semibold text-white truncate">{r.name ?? 'Unknown'}</span>
                                   <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold"
-                                    style={{ color: tierColor(a.tier), backgroundColor: tierColor(a.tier) + '18' }}>
+                                    style={{ color: tierColor(a.tier), backgroundColor: tierColorHex(a.tier) + '18' }}>
                                     {tierLabel(a.tier)}
                                   </span>
                                 </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+﻿import { useState, useEffect, useCallback } from 'react'
 import { Search, Download, Plus, UserCheck, Pencil, Trash2 } from 'lucide-react'
 
 import { NeonButton } from '../../components/ui/NeonButton'
@@ -177,10 +177,10 @@ export function ConstituentRegistry() {
     <div className="p-4 space-y-4">
         {/* Summary cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <SummaryChip label="Registered"   value={summary.total}   color="#00d4ff" />
-          <SummaryChip label="Safe"     value={summary.rescued} color="#22c55e" />
-          <SummaryChip label="Unsafe"   value={summary.sos}     color="#ef4444" />
-          <SummaryChip label="Unknown"  value={summary.unknown} color="#9ca3af" />
+          <SummaryChip label="Registered"   value={summary.total}   color="var(--neon-blue)" />
+          <SummaryChip label="Safe"     value={summary.rescued} color="var(--neon-green)" />
+          <SummaryChip label="Unsafe"   value={summary.sos}     color="var(--neon-red)" />
+          <SummaryChip label="Unknown"  value={summary.unknown} color="var(--color-muted)" />
         </div>
 
         {/* Controls */}

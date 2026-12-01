@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import {
   User, Lock, Bell, Volume2, Eye, Sun, Zap, VolumeX,
   ChevronDown, CheckCircle, AlertCircle, Loader, HelpCircle,
@@ -367,7 +367,7 @@ export function AdminSettings() {
       <CardAccordion title="Appearance" icon={Sun} iconColor="text-[#f59e0b]">
         <ToggleRow icon={Sun} label="Light Mode"
           description="Switch to a brighter, easier-to-read interface"
-          enabled={theme === 'light'} onToggle={toggleTheme} color="#f59e0b" />
+          enabled={theme === 'light'} onToggle={toggleTheme} color="var(--neon-amber)" />
       </CardAccordion>
 
       {/* ── Support & Information ────────────────────────────────────────── */}

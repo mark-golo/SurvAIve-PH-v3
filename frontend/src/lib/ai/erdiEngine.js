@@ -334,6 +334,15 @@ export function formatMsShort(ms) {
 
 export function tierColor(tier) {
   switch (tier) {
+    case 'CRITICAL_DELAY': return 'var(--neon-red)'
+    case 'DELAYED':        return 'var(--neon-orange)'
+    case 'MINOR_DELAY':    return 'var(--neon-amber)'
+    default:               return 'var(--neon-green)'
+  }
+}
+
+export function tierColorHex(tier) {
+  switch (tier) {
     case 'CRITICAL_DELAY': return '#ef4444'
     case 'DELAYED':        return '#f97316'
     case 'MINOR_DELAY':    return '#f59e0b'

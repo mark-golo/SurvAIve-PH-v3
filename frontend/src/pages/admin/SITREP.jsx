@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
+﻿import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import {
   ClipboardList, RefreshCw, Printer, AlertTriangle,
   CheckCircle, Clock, HelpCircle, Activity, Siren,
@@ -387,13 +387,13 @@ export function SITREP() {
             <section>
               <SectionTitle>I. Summary Statistics</SectionTitle>
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-                <SumCard label="Total Affected" value={summary.total}    color="#00d4ff" icon={Activity} />
-                <SumCard label="Safe"           value={summary.safe}     color="#22c55e" icon={CheckCircle} />
-                <SumCard label="Not Safe"       value={summary.notSafe}  color="#f97316" icon={AlertTriangle} />
-                <SumCard label="Critical"       value={summary.critical} color="#ef4444" icon={Siren} />
-                <SumCard label="No Response"    value={summary.noResp}   color="#8b5cf6" icon={HelpCircle} />
-                <SumCard label="Pending Assist" value={summary.pending}  color="#f59e0b" icon={Clock} />
-                <SumCard label="Resolved"       value={summary.resolved} color="#22c55e" icon={CheckCircle} />
+                <SumCard label="Total Affected" value={summary.total}    color="var(--neon-blue)" icon={Activity} />
+                <SumCard label="Safe"           value={summary.safe}     color="var(--neon-green)" icon={CheckCircle} />
+                <SumCard label="Not Safe"       value={summary.notSafe}  color="var(--neon-orange)" icon={AlertTriangle} />
+                <SumCard label="Critical"       value={summary.critical} color="var(--neon-red)" icon={Siren} />
+                <SumCard label="No Response"    value={summary.noResp}   color="var(--neon-violet)" icon={HelpCircle} />
+                <SumCard label="Pending Assist" value={summary.pending}  color="var(--neon-amber)" icon={Clock} />
+                <SumCard label="Resolved"       value={summary.resolved} color="var(--neon-green)" icon={CheckCircle} />
               </div>
             </section>
 
@@ -500,10 +500,10 @@ export function SITREP() {
                 <div className="glass rounded-2xl p-4">
                   <p className="text-xs font-bold text-slate-300 mb-3">Response Activities</p>
                   {[
-                    { label: 'En Route',     value: (data.sosList.filter(r => r.rescue_status === 'en_route')).length,  color: '#00d4ff' },
-                    { label: 'On Scene',     value: (data.sosList.filter(r => r.rescue_status === 'on_scene')).length,  color: '#f59e0b' },
-                    { label: 'Rescued',      value: (data.sosList.filter(r => r.rescue_status === 'rescued')).length,   color: '#22c55e' },
-                    { label: 'Cannot Reach', value: (data.sosList.filter(r => r.rescue_status === 'cannot_reach')).length, color: '#8b5cf6' },
+                    { label: 'En Route',     value: (data.sosList.filter(r => r.rescue_status === 'en_route')).length,  color: 'var(--neon-blue)' },
+                    { label: 'On Scene',     value: (data.sosList.filter(r => r.rescue_status === 'on_scene')).length,  color: 'var(--neon-amber)' },
+                    { label: 'Rescued',      value: (data.sosList.filter(r => r.rescue_status === 'rescued')).length,   color: 'var(--neon-green)' },
+                    { label: 'Cannot Reach', value: (data.sosList.filter(r => r.rescue_status === 'cannot_reach')).length, color: 'var(--neon-violet)' },
                     { label: 'Pending',      value: (data.sosList.filter(r => r.rescue_status === 'pending')).length,   color: '#64748b' },
                   ].map(({ label, value, color }) => (
                     <div key={label} className="flex items-center justify-between py-1.5 border-b border-white/5 last:border-0">
@@ -598,12 +598,12 @@ export function SITREP() {
                       <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} allowDecimals={false} />
                       <Tooltip
                         contentStyle={{ background: '#1e293b', border: 'none', fontSize: 11, borderRadius: 8 }}
-                        labelStyle={{ color: '#94a3b8', marginBottom: 4 }}
+                        labelStyle={{ color: 'var(--color-muted)', marginBottom: 4 }}
                       />
-                      <Legend wrapperStyle={{ fontSize: 11, color: '#94a3b8' }} />
-                      <Bar dataKey="Total"    fill="#00d4ff" radius={[3,3,0,0]} />
-                      <Bar dataKey="Critical" fill="#ef4444" radius={[3,3,0,0]} />
-                      <Bar dataKey="Resolved" fill="#22c55e" radius={[3,3,0,0]} />
+                      <Legend wrapperStyle={{ fontSize: 11, color: 'var(--color-muted)' }} />
+                      <Bar dataKey="Total"    fill="var(--neon-blue)" radius={[3,3,0,0]} />
+                      <Bar dataKey="Critical" fill="var(--neon-red)" radius={[3,3,0,0]} />
+                      <Bar dataKey="Resolved" fill="var(--neon-green)" radius={[3,3,0,0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

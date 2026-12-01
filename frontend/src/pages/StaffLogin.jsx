@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+﻿import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, Phone, Lock, Eye, EyeOff, ChevronRight,
@@ -16,7 +16,7 @@ const ROLES = [
     label: 'Field Responder',
     sub:   'Rescue operations · Field deployment · Victim queue',
     icon:  Radio,
-    color: '#22c55e',
+    color: 'var(--neon-green)',
     bg:    'rgba(34,197,94,0.1)',
     border:'rgba(34,197,94,0.25)',
     glow:  'rgba(34,197,94,0.15)',
@@ -27,7 +27,7 @@ const ROLES = [
     label: 'Response Agency',
     sub:   'MDRRMO · Hospital · BFP · PNP · PCG · Emergency services',
     icon:  ShieldCheck,
-    color: '#00d4ff',
+    color: 'var(--neon-blue)',
     bg:    'rgba(0,212,255,0.1)',
     border:'rgba(0,212,255,0.25)',
     glow:  'rgba(0,212,255,0.15)',
@@ -38,7 +38,7 @@ const ROLES = [
     label: 'Admin',
     sub:   'Command center · Victim registry · Resource coordination',
     icon:  Building2,
-    color: '#8b5cf6',
+    color: 'var(--neon-violet)',
     bg:    'rgba(139,92,246,0.1)',
     border:'rgba(139,92,246,0.25)',
     glow:  'rgba(139,92,246,0.15)',

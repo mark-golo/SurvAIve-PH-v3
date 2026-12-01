@@ -1,4 +1,4 @@
-import { useState, useEffect, Fragment } from 'react'
+﻿import { useState, useEffect, Fragment } from 'react'
 import { Plus, Pencil, Trash2, Search, UserCog, ShieldCheck, Radio, Eye, EyeOff, CloudUpload } from 'lucide-react'
 
 import { GlassCard } from '../../components/ui/GlassCard'
@@ -10,10 +10,10 @@ import { supabase } from '../../lib/supabase'
 import { PROVINCES, getMunicipalities, getBarangays } from '../../lib/philippineLocations'
 
 const AGENCY_TYPES = [
-  { value: 'mdrrmo',   label: 'MDRRMO',             color: '#00d4ff' },
-  { value: 'hospital', label: 'Hospital / Medical',  color: '#22c55e' },
-  { value: 'bfp',      label: 'BFP',                color: '#ef4444' },
-  { value: 'pnp',      label: 'PNP',                color: '#8b5cf6' },
+  { value: 'mdrrmo',   label: 'MDRRMO',             color: 'var(--neon-blue)' },
+  { value: 'hospital', label: 'Hospital / Medical',  color: 'var(--neon-green)' },
+  { value: 'bfp',      label: 'BFP',                color: 'var(--neon-red)' },
+  { value: 'pnp',      label: 'PNP',                color: 'var(--neon-violet)' },
   { value: 'pcg',      label: 'PCG',                color: '#0ea5e9' },
 ]
 
@@ -143,9 +143,9 @@ export function StaffManagement() {
 
       {/* Summary chips */}
       <div className="grid grid-cols-3 gap-3">
-        <Chip label="Total"    value={data.length}                                    color="#00d4ff" />
-        <Chip label="Active"   value={data.filter(r => r.status === 'active').length} color="#22c55e" />
-        <Chip label="Inactive" value={data.filter(r => r.status !== 'active').length} color="#9ca3af" />
+        <Chip label="Total"    value={data.length}                                    color="var(--neon-blue)" />
+        <Chip label="Active"   value={data.filter(r => r.status === 'active').length} color="var(--neon-green)" />
+        <Chip label="Inactive" value={data.filter(r => r.status !== 'active').length} color="var(--color-muted)" />
       </div>
 
       {/* Controls */}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+﻿import { useState, useEffect } from 'react'
 import { Radio, MapPin, ChevronDown } from 'lucide-react'
 
 import { StatusBadge } from '../../components/ui/StatusBadge'
@@ -8,11 +8,11 @@ import { supabase } from '../../lib/supabase'
 
 const RESCUE_STATUS = {
   pending:      { label: 'Pending',      color: '#6b7280', bg: 'rgba(107,114,128,0.12)' },
-  acknowledged: { label: 'Acknowledged', color: '#f59e0b', bg: 'rgba(245,158,11,0.15)'  },
-  en_route:     { label: 'En Route',     color: '#00d4ff', bg: 'rgba(0,212,255,0.15)'   },
-  on_scene:     { label: 'On Scene',     color: '#f59e0b', bg: 'rgba(245,158,11,0.15)'  },
-  rescued:      { label: 'Rescued',      color: '#22c55e', bg: 'rgba(34,197,94,0.15)'   },
-  cannot_reach: { label: 'Cannot Reach', color: '#ef4444', bg: 'rgba(239,68,68,0.15)'   },
+  acknowledged: { label: 'Acknowledged', color: 'var(--neon-amber)', bg: 'rgba(245,158,11,0.15)'  },
+  en_route:     { label: 'En Route',     color: 'var(--neon-blue)', bg: 'rgba(0,212,255,0.15)'   },
+  on_scene:     { label: 'On Scene',     color: 'var(--neon-amber)', bg: 'rgba(245,158,11,0.15)'  },
+  rescued:      { label: 'Rescued',      color: 'var(--neon-green)', bg: 'rgba(34,197,94,0.15)'   },
+  cannot_reach: { label: 'Cannot Reach', color: 'var(--neon-red)', bg: 'rgba(239,68,68,0.15)'   },
 }
 
 export function RespondersView() {

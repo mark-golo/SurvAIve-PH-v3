@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
+﻿import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend,
   ScatterChart, Scatter, ZAxis,
@@ -483,14 +483,14 @@ export function BarangaysComparison() {
             I &nbsp;·&nbsp; Municipal Summary
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            <SumCard icon={Users}        label="Affected Users"       value={summary.affected.toLocaleString()}  color="#00d4ff" />
-            <SumCard icon={Activity}     label="Total Reports"        value={summary.total}                       color="#8b5cf6" />
-            <SumCard icon={AlertTriangle}label="Critical Cases"       value={summary.critical}                    color="#ef4444" />
-            <SumCard icon={CheckCircle}  label="Safe"                 value={summary.safe}                        color="#22c55e" />
-            <SumCard icon={Shield}       label="Not Safe"             value={summary.notSafe}                     color="#f97316" />
-            <SumCard icon={HelpCircle}   label="Assistance Requests"  value={summary.assistance}                  color="#f59e0b" />
-            <SumCard icon={CheckCircle}  label="Resolved"             value={summary.resolved}                    color="#22c55e" />
-            <SumCard icon={Clock}        label="Pending"              value={summary.pending}                     color="#f59e0b" />
+            <SumCard icon={Users}        label="Affected Users"       value={summary.affected.toLocaleString()}  color="var(--neon-blue)" />
+            <SumCard icon={Activity}     label="Total Reports"        value={summary.total}                       color="var(--neon-violet)" />
+            <SumCard icon={AlertTriangle}label="Critical Cases"       value={summary.critical}                    color="var(--neon-red)" />
+            <SumCard icon={CheckCircle}  label="Safe"                 value={summary.safe}                        color="var(--neon-green)" />
+            <SumCard icon={Shield}       label="Not Safe"             value={summary.notSafe}                     color="var(--neon-orange)" />
+            <SumCard icon={HelpCircle}   label="Assistance Requests"  value={summary.assistance}                  color="var(--neon-amber)" />
+            <SumCard icon={CheckCircle}  label="Resolved"             value={summary.resolved}                    color="var(--neon-green)" />
+            <SumCard icon={Clock}        label="Pending"              value={summary.pending}                     color="var(--neon-amber)" />
             <SumCard icon={Clock}        label="Avg Hrs Active"       value={`${summary.avgHrsActive}h`}          color={hrsColor(summary.avgHrsActive)} sub="Time reports have been open" />
             <SumCard icon={TrendingUp}   label="Resolution Rate"      value={`${summary.resolutionRate}%`}
               color={rateColor(summary.resolutionRate).text}
@@ -588,7 +588,7 @@ export function BarangaysComparison() {
                   <XAxis type="number" tick={{ fill:'#64748b', fontSize:10 }} />
                   <YAxis type="category" dataKey="name" tick={{ fill:'#94a3b8', fontSize:10 }} width={55} />
                   <Tooltip contentStyle={{ background:'#1e1e2e', border:'1px solid rgba(255,255,255,0.1)', borderRadius:8, fontSize:11 }} />
-                  <Bar dataKey="value" fill="#00d4ff" radius={[0,4,4,0]} />
+                  <Bar dataKey="value" fill="var(--neon-blue)" radius={[0,4,4,0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -602,9 +602,9 @@ export function BarangaysComparison() {
                   <YAxis tick={{ fill:'#64748b', fontSize:10 }} />
                   <Tooltip contentStyle={{ background:'#1e1e2e', border:'1px solid rgba(255,255,255,0.1)', borderRadius:8, fontSize:11 }} />
                   <Legend wrapperStyle={{ fontSize:11 }} />
-                  <Bar dataKey="Safe"     stackId="a" fill="#22c55e" />
-                  <Bar dataKey="Not Safe" stackId="a" fill="#ef4444" />
-                  <Bar dataKey="Critical" stackId="a" fill="#f97316" />
+                  <Bar dataKey="Safe"     stackId="a" fill="var(--neon-green)" />
+                  <Bar dataKey="Not Safe" stackId="a" fill="var(--neon-red)" />
+                  <Bar dataKey="Critical" stackId="a" fill="var(--neon-orange)" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -624,7 +624,7 @@ export function BarangaysComparison() {
                     itemStyle={{ color:'#ef4444' }}
                   />
                   <Legend formatter={v => <span style={{ color:'#94a3b8', fontSize:'10px' }}>{v}</span>} />
-                  <Line type="monotone" dataKey="total" stroke="#ef4444" strokeWidth={2} dot={false} name="Total SOS" />
+                  <Line type="monotone" dataKey="total" stroke="var(--neon-red)" strokeWidth={2} dot={false} name="Total SOS" />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -652,7 +652,7 @@ export function BarangaysComparison() {
                       )
                     }}
                   />
-                  <Scatter data={chartCData} fill="#00d4ff" fillOpacity={0.7} />
+                  <Scatter data={chartCData} fill="var(--neon-blue)" fillOpacity={0.7} />
                 </ScatterChart>
               </ResponsiveContainer>
             </div>

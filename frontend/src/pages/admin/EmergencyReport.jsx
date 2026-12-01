@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
+﻿import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import {
   PieChart, Pie, Cell,
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend,
@@ -350,11 +350,11 @@ export function EmergencyReport() {
             <section>
               <SectionTitle>I. Summary Statistics</SectionTitle>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                <SumCard label="Total SOS"          value={data.rows.length}    color="#00d4ff" icon={Activity} />
-                <SumCard label="Rescued"             value={data.rescued}        color="#22c55e" icon={CheckCircle} />
-                <SumCard label="Unresolved"          value={data.unresolved}     color="#f59e0b" icon={AlertTriangle} />
-                <SumCard label="Cannot Reach"        value={data.cannotReach}    color="#8b5cf6" icon={HelpCircle} />
-                <SumCard label="Responders On-Duty"  value={data.responderCount} color="#00d4ff" icon={Users} />
+                <SumCard label="Total SOS"          value={data.rows.length}    color="var(--neon-blue)" icon={Activity} />
+                <SumCard label="Rescued"             value={data.rescued}        color="var(--neon-green)" icon={CheckCircle} />
+                <SumCard label="Unresolved"          value={data.unresolved}     color="var(--neon-amber)" icon={AlertTriangle} />
+                <SumCard label="Cannot Reach"        value={data.cannotReach}    color="var(--neon-violet)" icon={HelpCircle} />
+                <SumCard label="Responders On-Duty"  value={data.responderCount} color="var(--neon-blue)" icon={Users} />
               </div>
             </section>
 
@@ -415,9 +415,9 @@ export function EmergencyReport() {
                           <Tooltip
                             contentStyle={{ background: '#1e293b', border: 'none', fontSize: 11, borderRadius: 8 }}
                           />
-                          <Legend wrapperStyle={{ fontSize: 10, color: '#94a3b8' }} />
-                          <Bar dataKey="Rescued" fill="#22c55e" stackId="a" radius={[0, 2, 2, 0]} />
-                          <Bar dataKey="Pending" fill="#ef4444" stackId="a" radius={[0, 2, 2, 0]} />
+                          <Legend wrapperStyle={{ fontSize: 10, color: 'var(--color-muted)' }} />
+                          <Bar dataKey="Rescued" fill="var(--neon-green)" stackId="a" radius={[0, 2, 2, 0]} />
+                          <Bar dataKey="Pending" fill="var(--neon-red)" stackId="a" radius={[0, 2, 2, 0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     ) : (

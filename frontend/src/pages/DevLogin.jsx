@@ -1,14 +1,14 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/auth'
 import api from '../lib/api'
 
 const ROLES = [
-  { role: 'victim',     label: 'Victim (Profiled)', path: '/home',       color: '#00d4ff',  icon: '🆘' },
-  { role: 'victim',     label: 'Guest Victim',      path: '/home',       color: '#f59e0b',  icon: '👤', guest: true },
-  { role: 'responder',  label: 'Field Responder',   path: '/responder',  color: '#22c55e',  icon: '🚑', contact: '09180000001' },
-  { role: 'admin',      label: 'DRRM Admin',        path: '/admin',      color: '#8b5cf6',  icon: '🏛️', contact: '09170000002' },
-  { role: 'superadmin', label: 'DOST Super Admin',  path: '/superadmin', color: '#f97316',  icon: '🔭', contact: '09170000001' },
+  { role: 'victim',     label: 'Victim (Profiled)', path: '/home',       color: 'var(--neon-blue)',  icon: '🆘' },
+  { role: 'victim',     label: 'Guest Victim',      path: '/home',       color: 'var(--neon-amber)',  icon: '👤', guest: true },
+  { role: 'responder',  label: 'Field Responder',   path: '/responder',  color: 'var(--neon-green)',  icon: '🚑', contact: '09180000001' },
+  { role: 'admin',      label: 'DRRM Admin',        path: '/admin',      color: 'var(--neon-violet)',  icon: '🏛️', contact: '09170000002' },
+  { role: 'superadmin', label: 'DOST Super Admin',  path: '/superadmin', color: 'var(--neon-orange)',  icon: '🔭', contact: '09170000001' },
 ]
 
 export function DevLogin() {

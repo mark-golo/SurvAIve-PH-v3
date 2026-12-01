@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+﻿import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip,
@@ -132,10 +132,10 @@ function ZoneBar({ zone, rank, isExpanded, onToggle }) {
             >
               <div className="grid grid-cols-4 gap-2">
                 {[
-                  { label: 'Total SOS',  value: zone.total,         color: '#00d4ff' },
+                  { label: 'Total SOS',  value: zone.total,         color: 'var(--neon-blue)' },
                   { label: 'Unrescued',  value: zone.unrescued,     color: zone.tagColor },
-                  { label: 'Critical',   value: zone.criticalCount,  color: '#ef4444' },
-                  { label: 'Avg Score',  value: zone.avgScore,       color: '#f59e0b' },
+                  { label: 'Critical',   value: zone.criticalCount,  color: 'var(--neon-red)' },
+                  { label: 'Avg Score',  value: zone.avgScore,       color: 'var(--neon-amber)' },
                 ].map(s => (
                   <div key={s.label} className="text-center">
                     <p className="font-black text-base" style={{ color: s.color }}>{s.value}</p>
@@ -298,16 +298,16 @@ export function AdminAnalytics() {
 
   // Analytics chart data (inline derivations from `reports`)
   const statusData = [
-    { name: 'Rescued',  value: reports.filter(r => r.rescue_status === 'rescued').length,  color: '#22c55e' },
-    { name: 'En Route', value: reports.filter(r => r.rescue_status === 'en_route').length, color: '#00d4ff' },
-    { name: 'Pending',  value: reports.filter(r => !r.rescue_status || r.rescue_status === 'pending').length, color: '#ef4444' },
+    { name: 'Rescued',  value: reports.filter(r => r.rescue_status === 'rescued').length,  color: 'var(--neon-green)' },
+    { name: 'En Route', value: reports.filter(r => r.rescue_status === 'en_route').length, color: 'var(--neon-blue)' },
+    { name: 'Pending',  value: reports.filter(r => !r.rescue_status || r.rescue_status === 'pending').length, color: 'var(--neon-red)' },
   ]
 
   const priorityData = [
-    { range: 'Critical (80+)', count: reports.filter(r => (r.ai_priority_score ?? 0) >= 80).length, color: '#ef4444' },
-    { range: 'High (60-79)',   count: reports.filter(r => { const s = r.ai_priority_score ?? 0; return s >= 60 && s < 80 }).length, color: '#f97316' },
-    { range: 'Moderate (40)', count: reports.filter(r => { const s = r.ai_priority_score ?? 0; return s >= 40 && s < 60 }).length, color: '#f59e0b' },
-    { range: 'Low (<40)',      count: reports.filter(r => (r.ai_priority_score ?? 50) < 40).length, color: '#22c55e' },
+    { range: 'Critical (80+)', count: reports.filter(r => (r.ai_priority_score ?? 0) >= 80).length, color: 'var(--neon-red)' },
+    { range: 'High (60-79)',   count: reports.filter(r => { const s = r.ai_priority_score ?? 0; return s >= 60 && s < 80 }).length, color: 'var(--neon-orange)' },
+    { range: 'Moderate (40)', count: reports.filter(r => { const s = r.ai_priority_score ?? 0; return s >= 40 && s < 60 }).length, color: 'var(--neon-amber)' },
+    { range: 'Low (<40)',      count: reports.filter(r => (r.ai_priority_score ?? 50) < 40).length, color: 'var(--neon-green)' },
   ]
 
   const timeData = Array.from({ length: 7 }, (_, i) => {
@@ -374,7 +374,7 @@ export function AdminAnalytics() {
                   ))}
                 </Pie>
                 <Tooltip content={<CustomTooltip />} />
-                <Legend formatter={v => <span style={{ color: '#94a3b8', fontSize: '11px' }}>{v}</span>} />
+                <Legend formatter={v => <span style={{ color: 'var(--color-muted)', fontSize: '11px' }}>{v}</span>} />
               </PieChart>
             </ResponsiveContainer>
           </GlassCard>
@@ -405,17 +405,17 @@ export function AdminAnalytics() {
               <XAxis dataKey="day" tick={{ fill: '#64748b', fontSize: 11 }} />
               <YAxis tick={{ fill: '#64748b', fontSize: 10 }} />
               <Tooltip content={<CustomTooltip />} />
-              <Legend formatter={v => <span style={{ color: '#94a3b8', fontSize: '11px', textTransform: 'capitalize' }}>{v}</span>} />
-              <Line type="monotone" dataKey="verified" stroke="#00d4ff" strokeWidth={2} dot={{ fill: '#00d4ff', r: 3 }} />
-              <Line type="monotone" dataKey="guest"    stroke="#f59e0b" strokeWidth={2} dot={{ fill: '#f59e0b', r: 3 }} strokeDasharray="4 2" />
+              <Legend formatter={v => <span style={{ color: 'var(--color-muted)', fontSize: '11px', textTransform: 'capitalize' }}>{v}</span>} />
+              <Line type="monotone" dataKey="verified" stroke="var(--neon-blue)"  strokeWidth={2} dot={{ fill: 'var(--neon-blue)',  r: 3 }} />
+              <Line type="monotone" dataKey="guest"    stroke="var(--neon-amber)" strokeWidth={2} dot={{ fill: 'var(--neon-amber)', r: 3 }} strokeDasharray="4 2" />
             </LineChart>
           </ResponsiveContainer>
         </GlassCard>
 
         {/* Key metrics */}
         <div className="grid grid-cols-2 gap-3">
-          <MetricCard label="Verified Rate"  value={`${verifiedRate}%`} color="#22c55e" />
-          <MetricCard label="Total Reports"  value={reports.length}     color="#00d4ff" />
+          <MetricCard label="Verified Rate"  value={`${verifiedRate}%`} color="var(--neon-green)" />
+          <MetricCard label="Total Reports"  value={reports.length}     color="var(--neon-blue)" />
         </div>
 
         {/* Spam indicator */}
@@ -467,10 +467,10 @@ export function AdminAnalytics() {
         {/* 4 stat tiles */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {[
-            { label: 'Total Zones',       value: zones.length,   icon: MapPin,        color: '#00d4ff' },
-            { label: 'Critical Clusters', value: clusterCount,   icon: AlertTriangle,  color: '#ef4444' },
-            { label: 'Surge Zones',       value: surgeCount,     icon: TrendingUp,     color: '#f97316' },
-            { label: 'Awaiting Rescue',   value: totalUnrescued, icon: Users,          color: '#f59e0b' },
+            { label: 'Total Zones',       value: zones.length,   icon: MapPin,        color: 'var(--neon-blue)' },
+            { label: 'Critical Clusters', value: clusterCount,   icon: AlertTriangle,  color: 'var(--neon-red)' },
+            { label: 'Surge Zones',       value: surgeCount,     icon: TrendingUp,     color: 'var(--neon-orange)' },
+            { label: 'Awaiting Rescue',   value: totalUnrescued, icon: Users,          color: 'var(--neon-amber)' },
           ].map(s => (
             <div key={s.label}
               className="glass rounded-xl p-3 border border-[rgba(255,255,255,0.06)] flex items-center gap-3">
@@ -529,10 +529,10 @@ export function AdminAnalytics() {
             {/* Legend */}
             <div className="glass rounded-xl px-4 py-3 flex flex-wrap gap-x-5 gap-y-2">
               {[
-                { tag: 'CRITICAL CLUSTER', color: '#ef4444', desc: '8+ SOS or 50%+ Critical' },
-                { tag: 'SURGE ZONE',       color: '#f97316', desc: '3+ reports in 30 min' },
-                { tag: 'HIGH RISK',        color: '#f59e0b', desc: '3+ SOS or avg score ≥65' },
-                { tag: 'ACTIVE',           color: '#22c55e', desc: '1–2 SOS, standard response' },
+                { tag: 'CRITICAL CLUSTER', color: 'var(--neon-red)', desc: '8+ SOS or 50%+ Critical' },
+                { tag: 'SURGE ZONE',       color: 'var(--neon-orange)', desc: '3+ reports in 30 min' },
+                { tag: 'HIGH RISK',        color: 'var(--neon-amber)', desc: '3+ SOS or avg score ≥65' },
+                { tag: 'ACTIVE',           color: 'var(--neon-green)', desc: '1–2 SOS, standard response' },
               ].map(l => (
                 <div key={l.tag} className="flex items-center gap-1.5">
                   <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: l.color }} />

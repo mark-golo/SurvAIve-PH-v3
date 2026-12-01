@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+﻿import { useState, useEffect, useMemo } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -17,7 +17,8 @@ import { supabase } from '../../lib/supabase'
 import { fetchWeather, getWeatherLabel } from '../../lib/weatherService'
 import { predictDepletion } from '../../lib/resourcePredictor'
 
-const COLORS = { CRITICAL: '#ef4444', HIGH: '#f97316', MODERATE: '#f59e0b', SAFE: '#22c55e' }
+const COLORS     = { CRITICAL: 'var(--neon-red)', HIGH: 'var(--neon-orange)', MODERATE: 'var(--neon-amber)', SAFE: 'var(--neon-green)' }
+const MAP_COLORS = { CRITICAL: '#ef4444',         HIGH: '#f97316',          MODERATE: '#f59e0b',          SAFE: '#22c55e' }
 
 // ── Daily stats history — persisted in localStorage, survives refreshes ────────
 const DAILY_HISTORY_KEY = 'cc-daily-stats-history'
@@ -426,7 +427,7 @@ export function CommandCenter() {
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="© OSM" />
             {selectedSOS && <FlyTo pos={selectedSOS} />}
             {adjustedReports.filter(r => r.lat && r.lng && r.rescue_status !== 'rescued').map(r => (
-              <Marker key={r.id} position={[r.lat, r.lng]} icon={pinIcon(COLORS[r.priority], r.is_verified ?? r.verified)}>
+              <Marker key={r.id} position={[r.lat, r.lng]} icon={pinIcon(MAP_COLORS[r.priority], r.is_verified ?? r.verified)}>
                 <Popup>
                   <div className="bg-[#0f172a] text-white text-xs p-3 rounded-xl min-w-[160px]">
                     <div className="flex items-center gap-2 mb-1">
@@ -445,7 +446,7 @@ export function CommandCenter() {
             {/* Heatmap approximation via circles */}
             {adjustedReports.filter(r => r.lat && r.lng && ['CRITICAL', 'HIGH'].includes(r.priority) && r.rescue_status !== 'rescued').map(r => (
               <Circle key={`circle-${r.id}`} center={[r.lat, r.lng]} radius={150}
-                pathOptions={{ color: `${COLORS[r.priority]}40`, fillColor: `${COLORS[r.priority]}15`, fillOpacity: 1, weight: 1 }} />
+                pathOptions={{ color: `${MAP_COLORS[r.priority]}40`, fillColor: `${MAP_COLORS[r.priority]}15`, fillOpacity: 1, weight: 1 }} />
             ))}
             {/* Geographic clusters — K-means centroids (§4.5) */}
             {sosClusters.filter(cl => cl.count >= 2).map((cl, i) => (
@@ -453,8 +454,8 @@ export function CommandCenter() {
                 center={[cl.centroid[0], cl.centroid[1]]}
                 radius={Math.min(2000, 300 * cl.count)}
                 pathOptions={{
-                  color: COLORS[cl.priority] ?? '#00d4ff',
-                  fillColor: COLORS[cl.priority] ?? '#00d4ff',
+                  color: COLORS[cl.priority] ?? 'var(--neon-blue)',
+                  fillColor: COLORS[cl.priority] ?? 'var(--neon-blue)',
                   fillOpacity: 0.07,
                   weight: 1.5,
                   dashArray: '6 4',
@@ -462,7 +463,7 @@ export function CommandCenter() {
               >
                 <Popup>
                   <div className="bg-[#0f172a] text-white text-xs p-3 rounded-xl min-w-[160px]">
-                    <p className="font-bold mb-1" style={{ color: COLORS[cl.priority] ?? '#00d4ff' }}>
+                    <p className="font-bold mb-1" style={{ color: COLORS[cl.priority] ?? 'var(--neon-blue)' }}>
                       Geographic Cluster
                     </p>
                     <p>{cl.count} SOS · Priority: {cl.priority}</p>
@@ -543,13 +544,13 @@ export function CommandCenter() {
             {/* Today's stat cards */}
             <div className="grid grid-cols-2 gap-1.5 mb-2">
               <StatCard label="SOS Today"  value={todayReports.length}
-                icon={Users}         color="#00d4ff" className="!p-2.5 !gap-0.5 !rounded-xl" />
+                icon={Users}         color="var(--neon-blue)" className="!p-2.5 !gap-0.5 !rounded-xl" />
               <StatCard label="Critical"   value={todayReports.filter(r => r.priority === 'CRITICAL').length}
-                icon={AlertTriangle} color="#ef4444" className="!p-2.5 !gap-0.5 !rounded-xl" />
+                icon={AlertTriangle} color="var(--neon-red)" className="!p-2.5 !gap-0.5 !rounded-xl" />
               <StatCard label="Rescued"    value={todayReports.filter(r => r.rescue_status === 'rescued').length}
-                icon={CheckCircle}   color="#22c55e" className="!p-2.5 !gap-0.5 !rounded-xl" />
+                icon={CheckCircle}   color="var(--neon-green)" className="!p-2.5 !gap-0.5 !rounded-xl" />
               <StatCard label="Responders" value={activeResponders.length}
-                icon={Radio}         color="#8b5cf6" className="!p-2.5 !gap-0.5 !rounded-xl" />
+                icon={Radio}         color="var(--neon-violet)" className="!p-2.5 !gap-0.5 !rounded-xl" />
             </div>
 
             {/* Daily history panel — collapsible */}

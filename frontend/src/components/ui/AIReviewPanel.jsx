@@ -1,8 +1,8 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { CheckCircle, XCircle, Edit3, AlertTriangle, Clock } from 'lucide-react'
 import { reviewAIPriority } from '../../lib/api'
 
-const PRIORITY_COLOR = { CRITICAL: '#ef4444', HIGH: '#f97316', MODERATE: '#f59e0b', LOW: '#22c55e' }
+const PRIORITY_COLOR = { CRITICAL: 'var(--neon-red)', HIGH: 'var(--neon-orange)', MODERATE: 'var(--neon-amber)', LOW: 'var(--neon-green)' }
 const SERVICE_LABEL  = { mdrrmo: 'MDRRMO / Disaster', hospital: 'Medical', bfp: 'Fire', pnp: 'Crime/Security', pcg: 'Maritime' }
 
 function getPriorityLabel(score) {
@@ -21,10 +21,10 @@ function confidenceLabel(val) {
 }
 
 const REVIEW_STYLES = {
-  confirmed: { color: '#22c55e', label: 'AI Confirmed',        icon: CheckCircle },
-  corrected: { color: '#3b82f6', label: 'Assessment Corrected', icon: Edit3       },
-  rejected:  { color: '#ef4444', label: 'Assessment Rejected',  icon: XCircle    },
-  unreviewed:{ color: '#f59e0b', label: 'Pending Review',        icon: Clock      },
+  confirmed: { color: 'var(--neon-green)', label: 'AI Confirmed',        icon: CheckCircle },
+  corrected: { color: 'var(--neon-blue)', label: 'Assessment Corrected', icon: Edit3       },
+  rejected:  { color: 'var(--neon-red)', label: 'Assessment Rejected',  icon: XCircle    },
+  unreviewed:{ color: 'var(--neon-amber)', label: 'Pending Review',        icon: Clock      },
 }
 
 const SERVICE_TYPES = [

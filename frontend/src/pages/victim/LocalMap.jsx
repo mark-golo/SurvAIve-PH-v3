@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+﻿import { useEffect, useState, useRef } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, Circle, Polyline, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -366,14 +366,14 @@ export function LocalMap() {
 
           {/* GPS accuracy circle */}
           {userPos && (
-            <Circle center={userPos} radius={50} pathOptions={{ color: '#00d4ff', fillColor: '#00d4ff', fillOpacity: 0.06, weight: 1 }} />
+            <Circle center={userPos} radius={50} pathOptions={{ color: 'var(--neon-blue)', fillColor: '#00d4ff', fillOpacity: 0.06, weight: 1 }} />
           )}
 
           {/* Route polyline */}
           {routeLine && (
             <>
-              <Polyline positions={routeLine} pathOptions={{ color: '#00d4ff', weight: 8, opacity: 0.15 }} />
-              <Polyline positions={routeLine} pathOptions={{ color: '#00d4ff', weight: 3, opacity: 0.9, dashArray: '10 6' }} />
+              <Polyline positions={routeLine} pathOptions={{ color: 'var(--neon-blue)', weight: 8, opacity: 0.15 }} />
+              <Polyline positions={routeLine} pathOptions={{ color: 'var(--neon-blue)', weight: 3, opacity: 0.9, dashArray: '10 6' }} />
               <FlyToBounds line={routeLine} />
             </>
           )}

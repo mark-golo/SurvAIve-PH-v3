@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { Sun, Moon } from 'lucide-react'
 
 const OPTIONS = [
@@ -29,8 +29,8 @@ export function ThemeToggle({ theme, onChange }) {
               aria-pressed={active}
               className="w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200"
               style={active
-                ? { background: 'rgba(0,212,255,0.15)', color: '#00d4ff' }
-                : { color: '#94a3b8' }
+                ? { background: 'rgba(0,212,255,0.15)', color: 'var(--neon-blue)' }
+                : { color: 'var(--color-muted)' }
               }
             >
               <Icon size={13} strokeWidth={2} />

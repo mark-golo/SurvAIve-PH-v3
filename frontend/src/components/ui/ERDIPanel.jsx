@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Shield, ChevronDown, ChevronUp, AlertTriangle, CheckCircle, Clock, Info, WifiOff } from 'lucide-react'
 import { GlassCard } from './GlassCard'
-import { tierColor, tierLabel, formatMsShort, explainDelay } from '../../lib/ai/erdiEngine'
+import { tierColor, tierColorHex, tierLabel, formatMsShort, explainDelay } from '../../lib/ai/erdiEngine'
 
 const TIER_ICONS = {
   CRITICAL_DELAY: AlertTriangle,
@@ -74,7 +74,8 @@ export function ERDIPanel({ assessment, role = 'victim', isOnline = true, classN
   if (!assessment) return null
 
   const { tier, factors, stages, recommendations, potentialImpact, confidence, staleDataWarning, assessedAt, incidentId } = assessment
-  const color   = tierColor(tier)
+  const color    = tierColor(tier)
+  const colorHex = tierColorHex(tier)
   const label   = tierLabel(tier)
   const TierIcon = TIER_ICONS[tier] ?? Clock
   const rec     = recommendations?.[role]
@@ -99,7 +100,7 @@ export function ERDIPanel({ assessment, role = 'victim', isOnline = true, classN
         {/* Tier badge */}
         <span
           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border"
-          style={{ color, borderColor: color + '55', backgroundColor: color + '18' }}
+          style={{ color, borderColor: colorHex + '55', backgroundColor: colorHex + '18' }}
         >
           <TierIcon size={10} />
           {label}
@@ -178,7 +179,7 @@ export function ERDIPanel({ assessment, role = 'victim', isOnline = true, classN
 
           {/* Recommended action */}
           {rec && (
-            <div className="rounded-xl p-2.5" style={{ backgroundColor: color + '12', borderLeft: `2px solid ${color}55` }}>
+            <div className="rounded-xl p-2.5" style={{ backgroundColor: colorHex + '12', borderLeft: `2px solid ${colorHex}55` }}>
               <p className="text-[10px] text-[rgba(255,255,255,0.4)] uppercase tracking-wider mb-1">Recommended Action</p>
               <p className="text-[11px] text-[rgba(255,255,255,0.75)] leading-snug">{rec}</p>
             </div>

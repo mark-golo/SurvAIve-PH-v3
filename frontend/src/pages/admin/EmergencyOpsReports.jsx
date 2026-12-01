@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+﻿import { useState, useEffect, useCallback } from 'react'
 import { FileText, Printer, RefreshCw, WifiOff } from 'lucide-react'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
@@ -29,7 +29,7 @@ function StatCard({ label, value, color }) {
   return (
     <div className="glass-bright rounded-2xl p-4 text-center">
       <p className="text-[10px] text-slate-500 uppercase tracking-wider mb-1">{label}</p>
-      <p className="text-3xl font-black" style={{ color: color ?? '#00d4ff' }}>{value ?? '—'}</p>
+      <p className="text-3xl font-black" style={{ color: color ?? 'var(--neon-blue)' }}>{value ?? '—'}</p>
     </div>
   )
 }
@@ -178,11 +178,11 @@ function AARReport({ muni, prov, fromDate, toDate }) {
         </button>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <StatCard label="Total SOS" value={rows.length} color="#ef4444" />
-        <StatCard label="Rescued" value={rescued} color="#22c55e" />
-        <StatCard label="Unresolved" value={unresolved} color="#f59e0b" />
-        <StatCard label="Cannot Reach" value={cannotReach} color="#8b5cf6" />
-        <StatCard label="Responders On-Duty" value={responderCount} color="#00d4ff" />
+        <StatCard label="Total SOS" value={rows.length} color="var(--neon-red)" />
+        <StatCard label="Rescued" value={rescued} color="var(--neon-green)" />
+        <StatCard label="Unresolved" value={unresolved} color="var(--neon-amber)" />
+        <StatCard label="Cannot Reach" value={cannotReach} color="var(--neon-violet)" />
+        <StatCard label="Responders On-Duty" value={responderCount} color="var(--neon-blue)" />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="glass-bright rounded-2xl p-4">
@@ -206,8 +206,8 @@ function AARReport({ muni, prov, fromDate, toDate }) {
                 <XAxis type="number" tick={{ fill: '#94a3b8', fontSize: 10 }} />
                 <YAxis type="category" dataKey="name" tick={{ fill: '#94a3b8', fontSize: 9 }} width={80} />
                 <Tooltip contentStyle={{ background: '#1e293b', border: 'none', fontSize: 11 }} />
-                <Bar dataKey="Rescued" fill="#22c55e" stackId="a" />
-                <Bar dataKey="Pending" fill="#ef4444" stackId="a" />
+                <Bar dataKey="Rescued" fill="var(--neon-green)" stackId="a" />
+                <Bar dataKey="Pending" fill="var(--neon-red)" stackId="a" />
               </BarChart>
             </ResponsiveContainer>
           ) : <p className="text-xs text-slate-500 py-4 text-center">No barangay data</p>}
@@ -305,15 +305,15 @@ function DailyReport({ muni, prov, fromDate }) {
         </button>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard label="Incidents Opened" value={opened} color="#ef4444" />
-        <StatCard label="Resolved" value={closed} color="#22c55e" />
-        <StatCard label="Active" value={active} color="#f59e0b" />
-        <StatCard label="Welfare Checks Done" value={wc} color="#00d4ff" />
+        <StatCard label="Incidents Opened" value={opened} color="var(--neon-red)" />
+        <StatCard label="Resolved" value={closed} color="var(--neon-green)" />
+        <StatCard label="Active" value={active} color="var(--neon-amber)" />
+        <StatCard label="Welfare Checks Done" value={wc} color="var(--neon-blue)" />
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <StatCard label="Registered Victims" value={victims} color="#8b5cf6" />
-        <StatCard label="Responders On-Duty" value={responders} color="#22c55e" />
-        <StatCard label={`Evac Centers Open`} value={`${ecOpen}/${ecTotal}`} color="#f97316" />
+        <StatCard label="Registered Victims" value={victims} color="var(--neon-violet)" />
+        <StatCard label="Responders On-Duty" value={responders} color="var(--neon-green)" />
+        <StatCard label={`Evac Centers Open`} value={`${ecOpen}/${ecTotal}`} color="var(--neon-orange)" />
       </div>
     </div>
   )
@@ -380,7 +380,7 @@ function VictimsReport({ muni, prov, fromDate, toDate }) {
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {Object.entries(statusCount).map(([k,v]) => <StatCard key={k} label={k} value={v} />)}
-        <StatCard label="Total Registered" value={data.length} color="#00d4ff" />
+        <StatCard label="Total Registered" value={data.length} color="var(--neon-blue)" />
       </div>
       <div className="glass-bright rounded-2xl p-4">
         <SectionTitle>Affected Persons List</SectionTitle>
@@ -565,9 +565,9 @@ function WelfareReport({ muni, prov, fromDate, toDate }) {
         </button>
       </div>
       <div className="grid grid-cols-3 gap-3">
-        <StatCard label="Total Registered" value={totalVictims} color="#8b5cf6" />
-        <StatCard label="Total Checks Done" value={totalChecks} color="#22c55e" />
-        <StatCard label="Overall Coverage" value={totalVictims > 0 ? Math.round(totalChecks / totalVictims * 100) + '%' : '—'} color="#00d4ff" />
+        <StatCard label="Total Registered" value={totalVictims} color="var(--neon-violet)" />
+        <StatCard label="Total Checks Done" value={totalChecks} color="var(--neon-green)" />
+        <StatCard label="Overall Coverage" value={totalVictims > 0 ? Math.round(totalChecks / totalVictims * 100) + '%' : '—'} color="var(--neon-blue)" />
       </div>
       <div className="glass-bright rounded-2xl p-4">
         <SectionTitle>Barangay Completion</SectionTitle>
