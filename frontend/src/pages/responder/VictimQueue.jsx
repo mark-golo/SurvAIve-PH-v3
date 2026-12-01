@@ -56,7 +56,7 @@ export function VictimQueue() {
         { event: 'UPDATE', schema: 'public', table: 'sos_reports' },
         payload => {
           const r = payload.new
-          if (muni && r.municipality !== null && r.municipality !== muni) return
+          if (muni && r.municipality !== null && r.municipality?.toLowerCase() !== muni.toLowerCase()) return
           setQueue(prev => prev.map(x =>
             x.id === r.id ? {
               ...x,
@@ -81,7 +81,7 @@ export function VictimQueue() {
         { event: 'INSERT', schema: 'public', table: 'sos_reports' },
         payload => {
           const r = payload.new
-          if (muni && r.municipality !== null && r.municipality !== muni) return
+          if (muni && r.municipality !== null && r.municipality?.toLowerCase() !== muni.toLowerCase()) return
           refresh()
         }
       )

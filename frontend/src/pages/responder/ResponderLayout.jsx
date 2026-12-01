@@ -9,6 +9,8 @@ import api, { localFetch } from '../../lib/api'
 
 function playAlarmTone(vol, audioCtxRef) {
   try {
+    // Close previous AudioContext before creating a new one to prevent per-call leaks
+    if (audioCtxRef.current) { audioCtxRef.current.close().catch(() => {}); audioCtxRef.current = null }
     const ctx = new (window.AudioContext || window.webkitAudioContext)()
     audioCtxRef.current = ctx
     let t = ctx.currentTime

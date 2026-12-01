@@ -152,7 +152,8 @@ export function FieldMap() {
         .catch(() => {})
     }, 30_000)
     return () => clearInterval(id)
-  }, [])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [muni])
 
   useEffect(() => {
     let watchId = null
@@ -184,7 +185,14 @@ export function FieldMap() {
               p_lat: lat,
               p_lng: lng,
             }).then(() => {})
-          }).then(id => { watchId = id })
+          }).then(id => {
+            if (!active) {
+              // Cleanup ran before Promise resolved — clear the watch immediately
+              Geolocation.clearWatch({ id }).catch(() => {})
+            } else {
+              watchId = id
+            }
+          })
         })
     })
     return () => {

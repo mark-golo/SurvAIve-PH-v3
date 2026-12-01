@@ -187,7 +187,7 @@ export function RescueDetail() {
       const contact = authUser?.user_metadata?.contact_number
       if (!contact) { setGpsStatus('error'); return }
 
-      Geolocation.watchPosition({ enableHighAccuracy: true }, (pos, err) => {
+      Geolocation.watchPosition({ enableHighAccuracy: true }, async (pos, err) => {
         if (err || !pos) { setGpsStatus('error'); return }
         setGpsStatus('active')
         setResponderGps({ lat: pos.coords.latitude, lng: pos.coords.longitude, last_seen_at: new Date().toISOString() })
@@ -202,8 +202,14 @@ export function RescueDetail() {
           })
           .eq('contact_number', contact)
           .then(({ error }) => { if (error) console.warn('[RescueDetail] GPS push:', error.message) })
-      }).then(wid => { if (!cancelled) watchIdRef.current = wid })
-        .catch(() => setGpsStatus('error'))
+      }).then(wid => {
+        if (!cancelled) {
+          watchIdRef.current = wid
+        } else {
+          // Cleanup ran before Promise resolved — clear the watch immediately
+          Geolocation.clearWatch({ id: wid }).catch(() => {})
+        }
+      }).catch(() => setGpsStatus('error'))
     })
 
     return () => {
@@ -573,8 +579,9 @@ export function RescueDetail() {
           />
         )}
 
-        {/* Submit report — hidden for already-completed rescues */}
-        {victim?.rescue_status !== 'rescued' && (
+        {/* Submit report — hidden for already-completed rescues; use local rescueStatus
+            so the button disappears immediately after the responder clicks Rescued */}
+        {rescueStatus !== 'rescued' && (
           <NeonButton
             variant={submitted ? 'green' : 'violet'}
             onClick={submitReport}

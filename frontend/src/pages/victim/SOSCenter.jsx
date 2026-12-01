@@ -130,7 +130,7 @@ export function SOSCenter() {
     const ch = supabase.channel('victim-sos-updates')
       .on('postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'sos_reports',
-          filter: `victim_device_id=eq.${victimIdForSub}` },
+          filter: `victim_id=eq.${victimIdForSub}` },
         () => { setReloadKey(k => k + 1) }
       )
       .subscribe()

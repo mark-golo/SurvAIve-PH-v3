@@ -64,6 +64,7 @@ export function AIReviewPanel({ report, reviewerName, onReviewed }) {
   const [note, setNote]           = useState('')
   const [saving, setSaving]   = useState(false)
   const [offlineWarn, setOfflineWarn] = useState(false)
+  const [submitError, setSubmitError] = useState(null)
 
   const reviewStyle = REVIEW_STYLES[currentStatus] ?? REVIEW_STYLES.unreviewed
   const StatusIcon  = reviewStyle.icon
@@ -71,6 +72,7 @@ export function AIReviewPanel({ report, reviewerName, onReviewed }) {
   async function submit(status, submitNote) {
     setSaving(true)
     setOfflineWarn(false)
+    setSubmitError(null)
     try {
       const result = await reviewAIPriority(report.id, status, submitNote, reviewerName)
       if (result.offline) setOfflineWarn(true)
@@ -85,6 +87,7 @@ export function AIReviewPanel({ report, reviewerName, onReviewed }) {
       setNote('')
     } catch (e) {
       console.error('[AIReviewPanel] review failed:', e?.message)
+      setSubmitError('Review failed — please check your connection and try again.')
     } finally {
       setSaving(false)
     }
@@ -167,6 +170,13 @@ export function AIReviewPanel({ report, reviewerName, onReviewed }) {
         <p className="text-[10px] text-slate-400">
           Reviewed by <span className="text-slate-200 font-medium">{report.ai_reviewed_by}</span>
           {report.ai_review_note && <> — "{report.ai_review_note}"</>}
+        </p>
+      )}
+
+      {/* Submit error */}
+      {submitError && (
+        <p className="text-[10px] text-red-400 flex items-center gap-1">
+          <XCircle size={10} /> {submitError}
         </p>
       )}
 

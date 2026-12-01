@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../middleware/auth.php';
+require_once __DIR__ . '/../../middleware/RateLimit.php';
 
 $body = json_decode(file_get_contents('php://input'), true) ?? [];
 
@@ -12,6 +13,10 @@ $device_key_hash = trim($body['device_key_hash'] ?? '');
 
 if (!$victim_id || !$pin || !$device_key_hash) {
     errorResponse('victim_id, pin, and device_key_hash are required', 400);
+}
+
+if (!checkRateLimit('victim_login', 5, 60)) {
+    errorResponse('Too many login attempts. Please wait before trying again.', 429);
 }
 
 $db = getDB();

@@ -193,7 +193,7 @@ export function suggestPriority(entities, { isVerified = false } = {}) {
     status:             entities.status ?? '',
     people_count:       entities.victimCount ?? 1,
     victim_age_group:   entities.ageGroup ?? 'adult',
-    special_conditions: entities.conditions.join(','),
+    special_conditions: (entities.conditions ?? []).join(','),
     is_verified:        isVerified,
   }
   const score = calcPriorityScore(body)

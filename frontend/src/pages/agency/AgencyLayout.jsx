@@ -186,6 +186,11 @@ export function AgencyLayout() {
         const rows = await api.get(endpoint)
         ;(Array.isArray(rows) ? rows : []).forEach(r => {
           if (seenIdsRef.current.has(r.id)) return
+          // Mirror the Realtime branch: skip SOS not routed to this agency type
+          if (agencyType && r.service_type) {
+            const types = Array.isArray(r.service_type) ? r.service_type : [r.service_type]
+            if (!types.includes(agencyType)) return
+          }
           seenIdsRef.current.add(r.id)
           const ts  = r.created_at ?? r.timestamp ?? null
           const age = ts ? Date.now() - new Date(ts).getTime() : Infinity
@@ -204,6 +209,14 @@ export function AgencyLayout() {
 
     return () => clearInterval(poll)
   }, [muni, triggerAlert])
+
+  // Clear sound interval and AudioContext on unmount to prevent audio leaks
+  useEffect(() => {
+    return () => {
+      if (soundIntervalRef.current) { clearInterval(soundIntervalRef.current); soundIntervalRef.current = null }
+      if (audioCtxRef.current) { audioCtxRef.current.close().catch(() => {}); audioCtxRef.current = null }
+    }
+  }, [])
 
   return (
     <div className={`h-screen overflow-hidden bg-mesh flex relative${resolveTheme(agencyTheme) === 'light' ? ' light-theme' : ''}`}>

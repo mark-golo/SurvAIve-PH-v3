@@ -73,7 +73,7 @@ function computeRecommendationScore(center, victimPos, allCenters) {
   const maxDist = Math.max(...dists, 1)
   const dist = haversine(victimPos[0], victimPos[1], Number(center.lat), Number(center.lng))
   const D   = 100 - Math.min(100, (dist / maxDist) * 100)
-  return (Sa * 0.35) + (C * 0.25) + (Ac * 0.20) + (D * 0.15)
+  return (Sa * 0.35) + (C * 0.25) + (Ac * 0.20) + (D * 0.20)
 }
 
 function generateExplanation(center, distKm) {

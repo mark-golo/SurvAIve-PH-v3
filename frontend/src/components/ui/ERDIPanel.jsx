@@ -79,10 +79,11 @@ export function ERDIPanel({ assessment, role = 'victim', isOnline = true, classN
   const TierIcon = TIER_ICONS[tier] ?? Clock
   const rec     = recommendations?.[role]
 
-  const timeStr = assessedAt
-    ? assessedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  const assessedDate = assessedAt instanceof Date ? assessedAt : (assessedAt ? new Date(assessedAt) : null)
+  const timeStr = assessedDate && !isNaN(assessedDate)
+    ? assessedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : ''
-  const agoStr = fmtAgo(assessedAt)
+  const agoStr = fmtAgo(assessedDate)
 
   return (
     <GlassCard className={`border border-[rgba(255,255,255,0.08)] ${className}`}>

@@ -317,6 +317,14 @@ export function AdminLayout() {
     return () => clearInterval(poll)
   }, [muni, triggerAlert])
 
+  // Clear sound interval and AudioContext on unmount to prevent audio leaks
+  useEffect(() => {
+    return () => {
+      if (soundIntervalRef.current) { clearInterval(soundIntervalRef.current); soundIntervalRef.current = null }
+      if (audioCtxRef.current) { audioCtxRef.current.close().catch(() => {}); audioCtxRef.current = null }
+    }
+  }, [])
+
   // ─────────────────────────────────────────────────────────────────────────
   return (
     <div className={`h-screen overflow-hidden bg-mesh flex relative${resolveTheme(adminTheme) === 'light' ? ' light-theme' : ''}`}>

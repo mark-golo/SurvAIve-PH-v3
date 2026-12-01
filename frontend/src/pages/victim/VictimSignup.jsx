@@ -143,7 +143,8 @@ export function VictimSignup() {
   const activateAccount = async () => {
     setLoading(true); setError('')
     try {
-      const { _deviceKey, _pinHash, _salt, ...serverPayload } = regPayload
+      // Strip all client-only fields; pin is excluded so the raw PIN never leaves the device
+      const { _deviceKey, _pinHash, _salt, pin: _rawPin, ...serverPayload } = regPayload
 
       const res = await api.post('/auth/register', serverPayload)
       const user = res.user ?? {}

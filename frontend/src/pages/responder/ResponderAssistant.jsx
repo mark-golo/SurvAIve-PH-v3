@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
@@ -61,6 +61,7 @@ export function ResponderAssistant() {
   const [kbCat,      setKbCat]      = useState('all')
   const [kbEntry,    setKbEntry]    = useState(null)
   const [listening,  setListening]  = useState(false)
+  const recognitionRef = useRef(null)
 
   const refresh = async () => {
     setLoading(true)
@@ -78,6 +79,11 @@ export function ResponderAssistant() {
   }
 
   useEffect(() => { refresh() }, [])
+
+  // Stop SpeechRecognition on unmount to prevent hanging microphone sessions
+  useEffect(() => {
+    return () => { if (recognitionRef.current) { try { recognitionRef.current.stop() } catch {} recognitionRef.current = null } }
+  }, [])
 
   const active = reports.filter(r => r.rescue_status !== 'rescued')
   const briefings = active.map(r => ({ id: r.id, s: summarizeSOS(r) }))
@@ -332,14 +338,15 @@ export function ResponderAssistant() {
                       if (listening) return
                       const SR = window.SpeechRecognition ?? window.webkitSpeechRecognition
                       const rec = new SR()
+                      recognitionRef.current = rec
                       rec.lang = 'en-PH'
                       rec.interimResults = false
                       rec.onresult = (e) => {
                         const t = Array.from(e.results).map(r => r[0].transcript).join(' ')
                         setNoteText(prev => prev ? `${prev} ${t}` : t)
                       }
-                      rec.onend = () => setListening(false)
-                      rec.onerror = () => setListening(false)
+                      rec.onend = () => { recognitionRef.current = null; setListening(false) }
+                      rec.onerror = () => { recognitionRef.current = null; setListening(false) }
                       setListening(true)
                       rec.start()
                     }}

@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $action = trim($_GET['action'] ?? '');
 $body   = json_decode(file_get_contents('php://input'), true) ?? [];
 
-$pdo = getDbConnection();
+$pdo = getDB();
 
 // ── action=staff ─────────────────────────────────────────────────────────────
 if ($action === 'staff') {

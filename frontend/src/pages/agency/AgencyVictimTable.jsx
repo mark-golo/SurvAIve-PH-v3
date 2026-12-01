@@ -46,7 +46,7 @@ function AcknowledgmentPanel({ agencyType, agencyId }) {
 
       let q = supabase
         .from('sos_reports')
-        .select('id,barangay,municipality,status,rescue_status,service_type,created_at,name,ai_classification,ai_confidence,ai_review_status')
+        .select('id,barangay,municipality,status,rescue_status,service_type,created_at,name,ai_classification,ai_confidence,ai_review_status,lat,lng')
         .contains('service_type', [agencyType])
         .eq('rescue_status', 'pending')
         .order('created_at', { ascending: false })

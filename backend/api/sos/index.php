@@ -92,12 +92,14 @@ if ($method === 'POST') {
     }
 
     // Fallback: device-auth victims carry an offline token that fails JWT verify.
-    // Accept victim_id from the request body and look up the MySQL row instead.
-    if (!$userId && !empty($body['victim_id'])) {
-        $vs = $db->prepare("SELECT id FROM victims WHERE victim_id = ? LIMIT 1");
+    // Accept victim_id only when the request also supplies a matching device_key_hash,
+    // mirroring the two-factor check in victim-login.php to prevent victim impersonation.
+    if (!$userId && !empty($body['victim_id']) && !empty($body['device_key_hash'])) {
+        $vs = $db->prepare("SELECT id, device_key_hash FROM victims WHERE victim_id = ? LIMIT 1");
         $vs->execute([$body['victim_id']]);
         $vrow = $vs->fetch(PDO::FETCH_ASSOC);
-        if ($vrow) {
+        if ($vrow && !empty($vrow['device_key_hash'])
+            && hash_equals($vrow['device_key_hash'], $body['device_key_hash'])) {
             $userId     = $vrow['id'];
             $isVerified = true;
             $trustScore = 'MEDIUM';

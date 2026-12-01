@@ -96,7 +96,8 @@ export function RescueFeedback() {
 
   const responderAlreadyRated = existing.some(e => e.target_type === 'responder')
   const agencyAlreadyRated    = existing.some(e => e.target_type === 'agency')
-  const canSubmit = (!responderAlreadyRated && respRating > 0) || (!agencyAlreadyRated && agcRating > 0)
+  const canSubmit = (!responderAlreadyRated && respRating > 0 && !!report.assigned_responder_id) ||
+    (!agencyAlreadyRated && agcRating > 0)
 
   async function submit() {
     if (!canSubmit) return

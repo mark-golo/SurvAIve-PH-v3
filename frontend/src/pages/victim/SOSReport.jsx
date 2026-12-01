@@ -322,7 +322,10 @@ export function SOSReport() {
     // Probe actual backend reachability — catches captive portals and no-WAN Wi-Fi where
     // the OS reports "connected" but Supabase is unreachable. If the probe fails, switch
     // to the offline UI so the victim can choose SMS (which works on cellular).
-    const backendUp = await probeBackend()
+    // Wrapped in try/catch so a thrown exception (timeout, fetch error) also falls
+    // through to the offline path instead of permanently locking the submit button.
+    let backendUp = false
+    try { backendUp = await probeBackend() } catch {}
     if (!backendUp) {
       setOffline(true)
       setLoading(false)

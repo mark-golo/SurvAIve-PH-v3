@@ -34,6 +34,15 @@ if ($method === 'PUT') {
         'status', 'confirmed_by_role',
     ]);
     $allowed = ($auth['role'] === 'responder') ? $responderFields : $agencyFields;
+
+    // Validate rescue_status before building the SET clause
+    if (array_key_exists('rescue_status', $body)) {
+        $validStatuses = ['pending', 'acknowledged', 'en_route', 'on_scene', 'rescued', 'cannot_reach'];
+        if (!in_array($body['rescue_status'], $validStatuses, true)) {
+            errorResponse('Invalid rescue_status value', 400);
+        }
+    }
+
     $sets    = [];
     $params  = [];
     foreach ($allowed as $f) {

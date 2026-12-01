@@ -147,7 +147,7 @@ export function IncidentHistory() {
     }
   }
 
-  useEffect(() => { load() }, [reloadKey])
+  useEffect(() => { load() }, [reloadKey, isOnline])
 
   // Auto-refresh so completed rescues appear without manual navigation
   useEffect(() => {

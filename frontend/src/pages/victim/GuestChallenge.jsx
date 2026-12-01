@@ -109,7 +109,7 @@ export function GuestChallenge() {
                         </div>
                         <p className="text-sm text-[#22c55e] font-medium">GPS Location Detected</p>
                         <p className="text-xs text-slate-500">{coords.latitude.toFixed(4)}, {coords.longitude.toFixed(4)}</p>
-                        <button onClick={() => setLocMethod('manual')} className="text-xs text-slate-500 underline">
+                        <button onClick={() => { setLocMethod('manual'); setCoords(null) }} className="text-xs text-slate-500 underline">
                           Set location manually instead
                         </button>
                       </div>

@@ -5,7 +5,7 @@ const getPriority = (score) =>
   score >= 80 ? 'CRITICAL' : score >= 60 ? 'HIGH' : score >= 40 ? 'MODERATE' : 'LOW'
 
 export function analyzeZones(reports) {
-  if (!reports.length) return []
+  if (!Array.isArray(reports) || !reports.length) return []
 
   // Normalise each report (handle both Supabase and PHP API shapes)
   const normalised = reports.map(r => ({

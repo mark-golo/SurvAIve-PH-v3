@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Fragment } from 'react'
 import { Plus, Pencil, Trash2, Search, UserCog, ShieldCheck, Radio, Eye, EyeOff, CloudUpload } from 'lucide-react'
 
 import { GlassCard } from '../../components/ui/GlassCard'
@@ -230,8 +230,8 @@ function AdminTable({ rows, loading, editId, form, setForm, showPw, setShowPw, e
           : rows.length === 0
             ? <tr><td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-500">No admin accounts found</td></tr>
             : rows.map(row => (
-                <>
-                  <tr key={row.id} className="border-b border-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.02)]">
+                <Fragment key={row.id}>
+                  <tr className="border-b border-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.02)]">
                     <td className="px-4 py-3 text-sm font-medium text-white">
                       <div className="flex items-center gap-2"><UserCog size={13} className="text-[#00d4ff]" />{row.name}</div>
                     </td>
@@ -241,13 +241,13 @@ function AdminTable({ rows, loading, editId, form, setForm, showPw, setShowPw, e
                     <td className="px-4 py-3"><RowActions onEdit={() => onEdit(row)} onDelete={() => onDelete(row)} /></td>
                   </tr>
                   {editId === row.id && (
-                    <tr key={`edit-${row.id}`} className="bg-[rgba(0,212,255,0.03)]">
+                    <tr className="bg-[rgba(0,212,255,0.03)]">
                       <td colSpan={5} className="px-4 py-3">
                         <StaffForm isAdmin isAgency={false} isEdit title={`Edit — ${row.name}`} form={form} setForm={setForm} showPw={showPw} setShowPw={setShowPw} error={error} saving={saving} onSave={onSave} onCancel={onCancel} prov={prov} />
                       </td>
                     </tr>
                   )}
-                </>
+                </Fragment>
               ))
         }
       </tbody>
@@ -271,8 +271,8 @@ function AgencyTable({ rows, loading, editId, form, setForm, showPw, setShowPw, 
           : rows.length === 0
             ? <tr><td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-500">No agencies found</td></tr>
             : rows.map(row => (
-                <>
-                  <tr key={row.id} className="border-b border-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.02)]">
+                <Fragment key={row.id}>
+                  <tr className="border-b border-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.02)]">
                     <td className="px-4 py-3 text-sm font-medium text-white">
                       <div className="flex items-center gap-2"><ShieldCheck size={13} className="text-[#22c55e]" />{row.name}</div>
                     </td>
@@ -282,13 +282,13 @@ function AgencyTable({ rows, loading, editId, form, setForm, showPw, setShowPw, 
                     <td className="px-4 py-3"><RowActions onEdit={() => onEdit(row)} onDelete={() => onDelete(row)} /></td>
                   </tr>
                   {editId === row.id && (
-                    <tr key={`edit-${row.id}`} className="bg-[rgba(34,197,94,0.03)]">
+                    <tr className="bg-[rgba(34,197,94,0.03)]">
                       <td colSpan={5} className="px-4 py-3">
                         <StaffForm isAdmin={false} isAgency isEdit title={`Edit — ${row.name}`} form={form} setForm={setForm} showPw={showPw} setShowPw={setShowPw} error={error} saving={saving} onSave={onSave} onCancel={onCancel} prov={prov} />
                       </td>
                     </tr>
                   )}
-                </>
+                </Fragment>
               ))
         }
       </tbody>
@@ -312,8 +312,8 @@ function ResponderTable({ rows, loading, editId, form, setForm, showPw, setShowP
           : rows.length === 0
             ? <tr><td colSpan={6} className="px-4 py-8 text-center text-sm text-slate-500">No responders found</td></tr>
             : rows.map(row => (
-                <>
-                  <tr key={row.id} className="border-b border-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.02)]">
+                <Fragment key={row.id}>
+                  <tr className="border-b border-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.02)]">
                     <td className="px-4 py-3 text-sm font-medium text-white">
                       <div className="flex items-center gap-2"><Radio size={13} className="text-[#22c55e]" />{row.name}</div>
                     </td>
@@ -328,13 +328,13 @@ function ResponderTable({ rows, loading, editId, form, setForm, showPw, setShowP
                     <td className="px-4 py-3"><RowActions onEdit={() => onEdit(row)} onDelete={() => onDelete(row)} /></td>
                   </tr>
                   {editId === row.id && (
-                    <tr key={`edit-${row.id}`} className="bg-[rgba(34,197,94,0.03)]">
+                    <tr className="bg-[rgba(34,197,94,0.03)]">
                       <td colSpan={6} className="px-4 py-3">
                         <StaffForm isAdmin={false} isAgency={false} isEdit title={`Edit — ${row.name}`} form={form} setForm={setForm} showPw={showPw} setShowPw={setShowPw} error={error} saving={saving} onSave={onSave} onCancel={onCancel} prov={prov} />
                       </td>
                     </tr>
                   )}
-                </>
+                </Fragment>
               ))
         }
       </tbody>

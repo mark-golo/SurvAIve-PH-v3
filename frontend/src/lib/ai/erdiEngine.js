@@ -169,7 +169,8 @@ export function assessDelay(report = {}, events = [], responder = null, weatherR
   if (geoTier === 'rural')   factors.push({ label: 'Rural barangay — longer travel distances typical', type: 'inferred' })
 
   // Disaster-type-specific context factors (§4.1)
-  const svcType = report.service_type
+  // service_type may be a JSON array (from PHP/Supabase) or a plain string — normalise to string
+  const svcType = Array.isArray(report.service_type) ? report.service_type[0] : report.service_type
   if (svcType === 'bfp') {
     factors.push({ label: 'Active fire incident — smoke or fire spread may affect route safety', type: 'reported' })
   } else if (svcType === 'pcg') {
