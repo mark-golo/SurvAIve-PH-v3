@@ -12,46 +12,46 @@ export function resolveTheme(stored) {
   if (stored === 'system') {
     try {
       return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-    } catch { return 'dark' }
+    } catch { return 'light' }
   }
-  return stored ?? 'dark'
+  return stored ?? 'light'
 }
 
-/** Returns stored theme ('dark' | 'light' | 'system', default 'dark') — victim. */
+/** Returns stored theme ('dark' | 'light' | 'system', default 'light') — victim. */
 export const getVictimTheme = () => {
-  try { return localStorage.getItem(VICTIM_KEY) ?? 'dark' } catch { return 'dark' }
+  try { return localStorage.getItem(VICTIM_KEY) ?? 'light' } catch { return 'light' }
 }
 export const saveVictimTheme = (v) => {
   try { localStorage.setItem(VICTIM_KEY, v) } catch {}
 }
 
-/** Returns stored theme ('dark' | 'light' | 'system', default 'dark') — responder. */
+/** Returns stored theme ('dark' | 'light' | 'system', default 'light') — responder. */
 export const getResponderTheme = () => {
-  try { return localStorage.getItem(RESP_KEY) ?? 'dark' } catch { return 'dark' }
+  try { return localStorage.getItem(RESP_KEY) ?? 'light' } catch { return 'light' }
 }
 export const saveResponderTheme = (v) => {
   try { localStorage.setItem(RESP_KEY, v) } catch {}
 }
 
-/** Returns stored theme ('dark' | 'light' | 'system', default 'dark') — admin. */
+/** Returns stored theme ('dark' | 'light' | 'system', default 'light') — admin. */
 export const getAdminTheme = () => {
-  try { return localStorage.getItem(ADMIN_KEY) ?? 'dark' } catch { return 'dark' }
+  try { return localStorage.getItem(ADMIN_KEY) ?? 'light' } catch { return 'light' }
 }
 export const saveAdminTheme = (v) => {
   try { localStorage.setItem(ADMIN_KEY, v) } catch {}
 }
 
-/** Returns stored theme ('dark' | 'light' | 'system', default 'dark') — agency. */
+/** Returns stored theme ('dark' | 'light' | 'system', default 'light') — agency. */
 export const getAgencyTheme = () => {
-  try { return localStorage.getItem(AGENCY_KEY) ?? 'dark' } catch { return 'dark' }
+  try { return localStorage.getItem(AGENCY_KEY) ?? 'light' } catch { return 'light' }
 }
 export const saveAgencyTheme = (v) => {
   try { localStorage.setItem(AGENCY_KEY, v) } catch {}
 }
 
-/** Returns stored theme ('dark' | 'light' | 'system', default 'dark') — superadmin. */
+/** Returns stored theme ('dark' | 'light' | 'system', default 'light') — superadmin. */
 export const getSuperAdminTheme = () => {
-  try { return localStorage.getItem(SUPERADMIN_KEY) ?? 'dark' } catch { return 'dark' }
+  try { return localStorage.getItem(SUPERADMIN_KEY) ?? 'light' } catch { return 'light' }
 }
 export const saveSuperAdminTheme = (v) => {
   try { localStorage.setItem(SUPERADMIN_KEY, v) } catch {}

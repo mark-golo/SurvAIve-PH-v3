@@ -126,11 +126,12 @@ html, body {
   100% { top: 100%;  opacity: 0; }
 }
 
-/* ── Victim light theme ───────────────────────────────────────────────────── */
-/* Activated by adding .light-theme to the victim page wrapper div only.       */
+/* ── Light theme ──────────────────────────────────────────────────────────── */
+/* Activated by adding .light-theme to any role's page/layout wrapper div.     */
 /* Rules are outside @layer so they override Tailwind's @layer utilities.      */
 
 .light-theme {
+  color: #0f172a;
   --nav-bg: #e0eef8;
   --bg-card:             rgba(255, 255, 255, 0.88);
   --bg-surface:          rgba(240, 249, 255, 0.96);
