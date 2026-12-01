@@ -128,6 +128,7 @@ export function ResponseTracking() {
     try { return JSON.parse(localStorage.getItem('survAIve-voice-prefs'))?.lang ?? 'en' } catch { return 'en' }
   })
   const [lastAnnouncement, setLastAnnouncement] = useState(null)
+  const [voiceMuted,       setVoiceMuted]       = useState(false)
   const announcedRef     = useRef(new Set())
   const prevDistRef      = useRef(null)
   const prevErdiTierRef  = useRef(null)
@@ -274,7 +275,8 @@ export function ResponseTracking() {
       const closest = Math.min(...hits)
       const text = getMilestoneAnnouncement(closest, voiceLang)
       setLastAnnouncement(text)
-      if (voiceOn) speak(text, voiceLang)
+      const fresh = trackingFreshness(responder.last_seen_at)
+      if (voiceOn && !voiceMuted && fresh !== 'stale') speak(text, voiceLang)
     }
     prevDistRef.current = d
     setDist(d)
@@ -334,7 +336,7 @@ export function ResponseTracking() {
     try { localStorage.setItem(`survAIve-ann-${id}`, JSON.stringify([...announcedRef.current])) } catch {}
     const text = getMilestoneAnnouncement(0, voiceLang)
     setLastAnnouncement(text)
-    if (voiceOn) speak(text, voiceLang)
+    if (voiceOn && !voiceMuted) speak(text, voiceLang)
   }, [report?.rescue_status])
 
   // Build timeline steps — merge system events with derived steps
@@ -437,8 +439,40 @@ export function ResponseTracking() {
               </>
             )}
 
+            {/* Track My Responder — waiting states */}
+            {!report?.assigned_responder_id && report?.rescue_status !== 'rescued' && report?.rescue_status !== 'cannot_reach' && (
+              <div className="glass rounded-2xl p-4 border border-[rgba(255,255,255,0.06)] flex items-start gap-3">
+                <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-[rgba(0,212,255,0.08)] border border-[rgba(0,212,255,0.15)]">
+                  <Clock size={15} className="text-[#00d4ff]" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-white uppercase tracking-wider">Track My Responder</p>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                    Your emergency report is being reviewed. A responder will be assigned shortly.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {report?.assigned_responder_id && (!responder?.lat || !responder?.lng) && report?.rescue_status !== 'rescued' && report?.rescue_status !== 'cannot_reach' && (
+              <div className="glass rounded-2xl p-4 border border-[rgba(255,255,255,0.06)] flex items-start gap-3">
+                <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-[rgba(0,212,255,0.08)] border border-[rgba(0,212,255,0.15)]">
+                  <Map size={15} className="text-[#00d4ff]" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-white uppercase tracking-wider">Track My Responder</p>
+                  {responder?.unit_name && (
+                    <p className="text-xs text-[#00d4ff] mt-0.5">{responder.unit_name}</p>
+                  )}
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                    Your responder has been assigned and is preparing to depart. Live location will appear when they begin sharing.
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Responder Location — enhanced with distance, freshness, ETA, voice */}
-            {responder?.lat != null && responder?.lng != null && report?.rescue_status !== 'rescued' && (
+            {responder?.lat != null && responder?.lng != null && report?.rescue_status !== 'rescued' && report?.rescue_status !== 'cannot_reach' && (
               <div className="glass rounded-2xl overflow-hidden border border-[rgba(255,255,255,0.06)]">
 
                 {/* Header row */}
@@ -546,6 +580,19 @@ export function ResponseTracking() {
                         {voiceOn ? 'Voice On' : 'Voice Off'}
                       </button>
                       {voiceOn && (
+                        <button
+                          onClick={() => setVoiceMuted(m => !m)}
+                          className={`flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full border transition-all ${
+                            voiceMuted
+                              ? 'border-amber-400/40 text-amber-400 bg-[rgba(245,158,11,0.08)]'
+                              : 'border-slate-700 text-slate-500'
+                          }`}
+                        >
+                          {voiceMuted ? <VolumeX size={11} /> : <Volume2 size={11} />}
+                          {voiceMuted ? 'Muted' : 'Mute'}
+                        </button>
+                      )}
+                      {voiceOn && (
                         <div className="flex gap-1">
                           {[
                             { key: 'en',  label: 'EN'     },
@@ -567,7 +614,7 @@ export function ResponseTracking() {
                         </div>
                       )}
                     </div>
-                    {lastAnnouncement && voiceOn && (
+                    {lastAnnouncement && voiceOn && !voiceMuted && (
                       <button
                         onClick={() => speak(lastAnnouncement, voiceLang)}
                         className="text-[10px] text-slate-500 hover:text-[#00d4ff] transition-colors"
@@ -576,6 +623,32 @@ export function ResponseTracking() {
                       </button>
                     )}
                   </div>
+                </div>
+              </div>
+            )}
+
+            {/* Track My Responder — end state */}
+            {(report?.rescue_status === 'rescued' || report?.rescue_status === 'cannot_reach') && (
+              <div className={`glass rounded-2xl p-4 border flex items-start gap-3 ${report.rescue_status === 'rescued' ? 'border-green-500/20 bg-green-900/10' : 'border-amber-500/20 bg-amber-900/10'}`}>
+                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${report.rescue_status === 'rescued' ? 'bg-[rgba(34,197,94,0.1)] border border-green-500/30' : 'bg-[rgba(245,158,11,0.1)] border border-amber-500/30'}`}>
+                  {report.rescue_status === 'rescued'
+                    ? <CheckCircle size={15} className="text-green-400" />
+                    : <AlertOctagon size={15} className="text-amber-400" />
+                  }
+                </div>
+                <div>
+                  <p className={`text-xs font-semibold uppercase tracking-wider ${report.rescue_status === 'rescued' ? 'text-green-400' : 'text-amber-400'}`}>
+                    {report.rescue_status === 'rescued' ? 'Response Completed' : 'Response Closed'}
+                  </p>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                    {report.rescue_status === 'rescued'
+                      ? 'The emergency response has been completed. Live tracking has stopped.'
+                      : 'The emergency response was closed. Live tracking has stopped.'
+                    }
+                  </p>
+                  {report.confirmed_at && (
+                    <p className="text-[10px] text-slate-500 mt-1">{fmtTime(report.confirmed_at)}</p>
+                  )}
                 </div>
               </div>
             )}
