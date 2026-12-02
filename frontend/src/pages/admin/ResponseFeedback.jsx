@@ -48,9 +48,9 @@ const todayStr = () => new Date().toISOString().slice(0, 10)
 const daysAgo  = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10) }
 
 const MOD_STATUS = {
-  visible: { label: 'Visible',  bg: 'bg-green-900/40',  text: 'text-green-400' },
-  flagged: { label: 'Flagged',  bg: 'bg-amber-900/40',  text: 'text-amber-400' },
-  hidden:  { label: 'Hidden',   bg: 'bg-slate-700',     text: 'text-slate-400' },
+  visible: { label: 'Visible',  bg: 'border-green-400/70',  text: 'text-green-400' },
+  flagged: { label: 'Flagged',  bg: 'border-amber-400/70',  text: 'text-amber-400' },
+  hidden:  { label: 'Hidden',   bg: 'border-slate-400/60',  text: 'text-slate-400' },
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -275,10 +275,10 @@ export function ResponseFeedback() {
                         )}
                       </td>
                       <td className="px-4 py-3">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
                           row.target_type === 'responder'
-                            ? 'bg-blue-900/40 text-blue-400'
-                            : 'bg-violet-900/40 text-violet-400'
+                            ? 'border-blue-400/70 text-blue-400'
+                            : 'border-violet-400/70 text-violet-400'
                         }`}>
                           {row.target_type === 'responder' ? 'Responder' : 'Agency'}
                         </span>
@@ -289,7 +289,7 @@ export function ResponseFeedback() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${mod.bg} ${mod.text}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${mod.bg} ${mod.text}`}>
                             {mod.label}
                           </span>
                           <select
