@@ -34,15 +34,6 @@ export function SOSReport() {
   const location = useLocation()
   const { user, isGuest, token } = useAuthStore()
   const [isLight] = useState(() => getVictimTheme() === 'light')
-  const [isDark, setIsDark] = useState(
-    () => window.matchMedia('(prefers-color-scheme: dark)').matches
-  )
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)')
-    const handler = e => setIsDark(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
 
   // ── AI Assistant prefill — user reviewed it there; everything stays editable here
   const aiPrefill = location.state?.aiPrefill ?? null
@@ -641,7 +632,7 @@ export function SOSReport() {
                     height: '78px',
                     background: active
                       ? s.gradient
-                      : isDark
+                      : !isLight
                         ? `linear-gradient(rgba(5,10,24,0.85),rgba(5,10,24,0.85)) padding-box, ${s.gradient} border-box`
                         : `linear-gradient(rgba(255,255,255,0.88),rgba(255,255,255,0.88)) padding-box, ${s.gradient} border-box`,
                     border: active ? '1.5px solid rgba(255,255,255,0.25)' : '1.5px solid transparent',
@@ -656,7 +647,7 @@ export function SOSReport() {
                   />
                   <span
                     className="text-[8.5px] font-bold leading-tight text-center px-0.5 uppercase tracking-wide whitespace-pre-line"
-                    style={{ color: active ? 'rgba(255,255,255,0.95)' : isDark ? 'rgba(255,255,255,0.75)' : 'rgba(15,23,42,0.75)' }}
+                    style={{ color: active ? 'rgba(255,255,255,0.95)' : !isLight ? 'rgba(255,255,255,0.75)' : 'rgba(15,23,42,0.75)' }}
                   >
                     {s.label}
                   </span>
