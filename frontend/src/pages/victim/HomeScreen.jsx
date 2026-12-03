@@ -152,12 +152,12 @@ function HoldStatusButton({ option, onConfirm, disabled }) {
       </div>
 
       {/* Label */}
-      <span className="text-xs font-medium transition-colors" style={{ color: submitted ? 'white' : (pressing ? option.colorFrom : '#94a3b8') }}>
+      <span className="text-xs font-medium transition-colors" style={{ color: submitted ? option.colorFrom : (pressing ? option.colorFrom : 'var(--color-muted)') }}>
         {submitted ? option.label : option.label}
       </span>
 
       {/* Hint / progress text */}
-      <span className="text-[10px] leading-none" style={{ color: submitted ? 'white' : (pressing ? option.colorFrom : error ? '#ef4444' : '#475569') }}>
+      <span className="text-[10px] leading-none" style={{ color: submitted ? option.colorFrom : (pressing ? option.colorFrom : error ? '#ef4444' : '#475569') }}>
         {error
           ? 'Error'
           : saving

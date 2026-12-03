@@ -13,7 +13,7 @@ const TIER_ICONS = {
 function StageRow({ label, elapsed, baseline, overMs, ratio }) {
   if (elapsed === null) return null
   const isOver    = ratio > 1.0
-  const color     = ratio > 2.5 ? '#ef4444' : ratio > 1.5 ? '#f97316' : ratio > 1.0 ? '#f59e0b' : '#22c55e'
+  const color     = ratio > 2.5 ? 'var(--neon-red)' : ratio > 1.5 ? 'var(--neon-orange)' : ratio > 1.0 ? 'var(--neon-amber)' : 'var(--neon-green)'
   const pct       = Math.min(100, Math.round((elapsed / (baseline || 1)) * 100))
 
   return (
@@ -39,7 +39,7 @@ function StageRow({ label, elapsed, baseline, overMs, ratio }) {
 }
 
 function ConfidenceDot({ level }) {
-  const color = level === 'high' ? '#22c55e' : level === 'medium' ? '#f59e0b' : '#9ca3af'
+  const color = level === 'high' ? 'var(--neon-green)' : level === 'medium' ? 'var(--neon-amber)' : 'var(--color-muted)'
   return (
     <span className="inline-flex items-center gap-1 text-[10px]" style={{ color }}>
       <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ backgroundColor: color }} />
@@ -57,9 +57,9 @@ function ConfidenceDot({ level }) {
  *   className  — optional extra classes for the outer GlassCard
  */
 const FACTOR_TYPE_STYLES = {
-  observed: { symbol: '●', color: 'rgba(34,197,94,0.7)',   title: 'Confirmed — live system data' },
-  reported: { symbol: '!', color: 'rgba(251,191,36,0.8)',  title: 'Reported — from user or external source' },
-  inferred: { symbol: '~', color: 'rgba(148,163,184,0.6)', title: 'Possible (estimated) — derived from available context' },
+  observed: { symbol: '●', color: 'var(--neon-green)',  title: 'Confirmed — live system data' },
+  reported: { symbol: '!', color: 'var(--neon-amber)',  title: 'Reported — from user or external source' },
+  inferred: { symbol: '~', color: 'var(--color-muted)', title: 'Possible (estimated) — derived from available context' },
 }
 
 function fmtAgo(ts) {
