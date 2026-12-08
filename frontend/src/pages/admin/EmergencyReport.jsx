@@ -450,7 +450,7 @@ export function EmergencyReport() {
                           <div className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden" style={{ minWidth: 48 }}>
                             <div
                               className="h-full rounded-full"
-                              style={{ width: `${rate}%`, background: rate >= 70 ? '#22c55e' : rate >= 40 ? '#f59e0b' : '#ef4444' }}
+                              style={{ width: `${rate}%`, background: rate >= 70 ? 'var(--neon-green)' : rate >= 40 ? 'var(--neon-amber)' : 'var(--neon-red)' }}
                             />
                           </div>
                           <span className="text-[10px] text-slate-400 shrink-0">{rate}%</span>

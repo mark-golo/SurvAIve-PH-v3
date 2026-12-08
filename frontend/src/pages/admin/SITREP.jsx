@@ -23,7 +23,7 @@ const isNoResponse = r => r.rescue_status === 'cannot_reach'
 const isPending    = r => ['pending', 'en_route', 'on_scene'].includes(r.rescue_status)
 const isResolved   = r => r.rescue_status === 'rescued'
 
-const SEV_COLOR  = { CRITICAL: '#ef4444', ACTIVE: '#f59e0b', STABLE: '#22c55e' }
+const SEV_COLOR  = { CRITICAL: 'var(--neon-red)', ACTIVE: 'var(--neon-amber)', STABLE: 'var(--neon-green)' }
 const SEV_LABEL  = { CRITICAL: 'Critical', ACTIVE: 'Active', STABLE: 'Stable' }
 
 function severity(row) {

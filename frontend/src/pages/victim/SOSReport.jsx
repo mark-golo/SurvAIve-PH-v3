@@ -604,11 +604,11 @@ export function SOSReport() {
           <p className="text-[11px] text-slate-400 mb-3">Select all that apply</p>
           <div className="grid grid-cols-5 gap-1.5">
             {[
-              { value: 'mdrrmo',   label: 'Disaster',         gradient: 'linear-gradient(145deg,#1565C0,#42A5F5)', color: '#2196F3', Icon: CloudLightning },
-              { value: 'hospital', label: 'Medical',           gradient: 'linear-gradient(145deg,#006064,#26C6DA)', color: '#00ACC1', Icon: HeartPulse     },
-              { value: 'bfp',      label: 'Fire',              gradient: 'linear-gradient(145deg,#B71C1C,#EF5350)', color: '#F44336', Icon: Flame           },
-              { value: 'pnp',      label: 'Crime /\nSecurity', gradient: 'linear-gradient(145deg,#311B92,#7E57C2)', color: '#673AB7', Icon: Shield          },
-              { value: 'pcg',      label: 'Maritime',          gradient: 'linear-gradient(145deg,#0D47A1,#1E88E5)', color: '#1565C0', Icon: Anchor          },
+              { value: 'mdrrmo',   label: 'Disaster',         gradient: 'linear-gradient(145deg,#1565C0,#42A5F5)', color: 'var(--neon-blue)',   Icon: CloudLightning },
+              { value: 'hospital', label: 'Medical',           gradient: 'linear-gradient(145deg,#006064,#26C6DA)', color: 'var(--neon-blue)',   Icon: HeartPulse     },
+              { value: 'bfp',      label: 'Fire',              gradient: 'linear-gradient(145deg,#B71C1C,#EF5350)', color: 'var(--neon-red)',    Icon: Flame           },
+              { value: 'pnp',      label: 'Crime /\nSecurity', gradient: 'linear-gradient(145deg,#311B92,#7E57C2)', color: 'var(--neon-violet)', Icon: Shield          },
+              { value: 'pcg',      label: 'Maritime',          gradient: 'linear-gradient(145deg,#0D47A1,#1E88E5)', color: 'var(--neon-blue)',   Icon: Anchor          },
             ].map(s => {
               const active = Array.isArray(form.service_type)
                 ? form.service_type.includes(s.value)

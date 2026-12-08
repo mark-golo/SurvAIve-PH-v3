@@ -333,7 +333,7 @@ export function VictimTable() {
                         }
                         {r.source_channel === 'sms' && (
                           <span className="text-[9px] px-1.5 py-0.5 rounded-full font-semibold w-fit"
-                            style={{ background: 'rgba(245,158,11,0.15)', color: '#d97706' }}>
+                            style={{ background: 'rgba(245,158,11,0.15)', color: 'var(--neon-amber)' }}>
                             📱 SMS
                           </span>
                         )}

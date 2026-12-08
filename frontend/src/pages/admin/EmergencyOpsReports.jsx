@@ -9,6 +9,7 @@ import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/auth'
 import api from '../../lib/api'
 import { getNetworkOnline } from '../../lib/capacitor'
+import { getAdminTheme, resolveTheme } from '../../lib/victimTheme'
 
 const TABS = [
   { id: 'aar',        label: 'After-Action Report' },
@@ -21,9 +22,10 @@ const TABS = [
 
 const todayStr = () => new Date().toISOString().slice(0, 10)
 const priLabel = s => s >= 80 ? 'CRITICAL' : s >= 60 ? 'HIGH' : s >= 40 ? 'MODERATE' : 'LOW'
-const priColor = l => ({ CRITICAL: '#ef4444', HIGH: '#f97316', MODERATE: '#f59e0b', LOW: '#22c55e' })[l]
+const priColor = l => ({ CRITICAL: 'var(--neon-red)', HIGH: 'var(--neon-orange)', MODERATE: 'var(--neon-amber)', LOW: 'var(--neon-green)' })[l]
 
-const PIE_COLORS = ['#22c55e', '#f97316', '#f59e0b', '#ef4444']
+const PIE_COLORS_DARK  = ['#22c55e', '#f97316', '#f59e0b', '#ef4444']
+const PIE_COLORS_LIGHT = ['#16845B', '#c2410c', '#92400e', '#b91c1c']
 
 function StatCard({ label, value, color }) {
   return (
@@ -759,6 +761,7 @@ export function EmergencyOpsReports() {
   const { scope, role } = useAuthStore()
   const muni = scope?.municipality
   const prov = scope?.province
+  const PIE_COLORS = resolveTheme(getAdminTheme()) === 'light' ? PIE_COLORS_LIGHT : PIE_COLORS_DARK
 
   const [tab, setTab]           = useState('aar')
   const [fromDate, setFromDate] = useState(todayStr())

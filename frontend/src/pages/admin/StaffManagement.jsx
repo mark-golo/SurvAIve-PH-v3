@@ -14,7 +14,7 @@ const AGENCY_TYPES = [
   { value: 'hospital', label: 'Hospital / Medical',  color: 'var(--neon-green)' },
   { value: 'bfp',      label: 'BFP',                color: 'var(--neon-red)' },
   { value: 'pnp',      label: 'PNP',                color: 'var(--neon-violet)' },
-  { value: 'pcg',      label: 'PCG',                color: '#0ea5e9' },
+  { value: 'pcg',      label: 'PCG',                color: 'var(--neon-blue)' },
 ]
 
 const BLANK_ADMIN  = { name: '', contact_number: '', gmail: '', province: '', municipality: '', password: '', status: 'active' }

@@ -34,7 +34,7 @@ const SERVICES = [
 ]
 
 const PRIORITY_COLORS = {
-  CRITICAL: '#ef4444', HIGH: '#f59e0b', MODERATE: '#00d4ff', LOW: '#22c55e',
+  CRITICAL: 'var(--neon-red)', HIGH: 'var(--neon-amber)', MODERATE: 'var(--neon-blue)', LOW: 'var(--neon-green)',
 }
 
 // AI Personal Emergency Assistant — guest-accessible (guests have role 'victim').

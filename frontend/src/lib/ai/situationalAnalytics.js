@@ -44,22 +44,22 @@ export function analyzeZones(reports) {
     let tag, tagColor, recommendation, sortPriority
     if (criticalCount >= 3 || total >= 8 || (criticalPct >= 0.5 && total >= 4)) {
       tag           = 'CRITICAL CLUSTER'
-      tagColor      = '#ef4444'
+      tagColor      = 'var(--neon-red)'
       recommendation = 'Deploy maximum available rescue resources immediately. Establish incident command post on-site.'
       sortPriority  = 1
     } else if (isSurging || (total >= 5 && unrescued >= 4)) {
       tag           = 'SURGE ZONE'
-      tagColor      = '#f97316'
+      tagColor      = 'var(--neon-orange)'
       recommendation = 'Incident rate rising rapidly. Pre-position additional rescue teams and evacuation transport.'
       sortPriority  = 2
     } else if (total >= 3 || avgScore >= 65 || recentCritical >= 1) {
       tag           = 'HIGH RISK'
-      tagColor      = '#f59e0b'
+      tagColor      = 'var(--neon-amber)'
       recommendation = 'Assign a dedicated rescue unit. Maintain direct communication and prepare evacuation route.'
       sortPriority  = 3
     } else {
       tag           = 'ACTIVE'
-      tagColor      = '#22c55e'
+      tagColor      = 'var(--neon-green)'
       recommendation = 'Assign nearest available unit. Standard response protocol applies.'
       sortPriority  = 4
     }

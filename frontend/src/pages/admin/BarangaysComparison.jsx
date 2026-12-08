@@ -18,15 +18,15 @@ const todayStr = () => new Date().toISOString().slice(0, 10)
 const daysAgo  = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10) }
 
 function rateColor(rate) {
-  if (rate >= 80) return { bg: 'rgba(34,197,94,0.12)',  text: '#22c55e' }
-  if (rate >= 60) return { bg: 'rgba(245,158,11,0.12)', text: '#f59e0b' }
-  return              { bg: 'rgba(239,68,68,0.12)',  text: '#ef4444' }
+  if (rate >= 80) return { bg: 'rgba(34,197,94,0.12)',  text: 'var(--neon-green)' }
+  if (rate >= 60) return { bg: 'rgba(245,158,11,0.12)', text: 'var(--neon-amber)' }
+  return              { bg: 'rgba(239,68,68,0.12)',  text: 'var(--neon-red)' }
 }
 
 function hrsColor(hrs) {
-  if (hrs <= 24) return '#22c55e'
-  if (hrs <= 48) return '#f59e0b'
-  return '#ef4444'
+  if (hrs <= 24) return 'var(--neon-green)'
+  if (hrs <= 48) return 'var(--neon-amber)'
+  return 'var(--neon-red)'
 }
 
 function priorityLabel(score) {
@@ -37,7 +37,7 @@ function priorityLabel(score) {
 }
 
 function priorityColor(p) {
-  return { CRITICAL:'#ef4444', HIGH:'#f97316', MODERATE:'#f59e0b', LOW:'#22c55e' }[p] ?? '#64748b'
+  return { CRITICAL:'var(--neon-red)', HIGH:'var(--neon-orange)', MODERATE:'var(--neon-amber)', LOW:'var(--neon-green)' }[p] ?? 'var(--color-muted)'
 }
 
 function priorityReason(p) {

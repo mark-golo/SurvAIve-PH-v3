@@ -444,11 +444,11 @@ export function ResponderAssistant() {
                         className="flex items-start gap-3 p-2.5 rounded-xl glass border border-[rgba(255,255,255,0.06)]">
                         <div className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5"
                           style={{
-                            background: i === 0 ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.06)',
-                            border: `1px solid ${i === 0 ? 'rgba(239,68,68,0.4)' : 'rgba(255,255,255,0.1)'}`,
+                            background: i === 0 ? 'rgba(239,68,68,0.2)' : 'rgba(100,116,139,0.08)',
+                            border: `1px solid ${i === 0 ? 'rgba(239,68,68,0.4)' : 'rgba(100,116,139,0.2)'}`,
                           }}>
                           <span className="text-[11px] font-black"
-                            style={{ color: i === 0 ? '#ef4444' : '#94a3b8' }}>
+                            style={{ color: i === 0 ? 'var(--neon-red)' : 'var(--color-muted)' }}>
                             {step.order}
                           </span>
                         </div>

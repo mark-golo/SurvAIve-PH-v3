@@ -152,12 +152,12 @@ function HoldStatusButton({ option, onConfirm, disabled }) {
       </div>
 
       {/* Label */}
-      <span className="text-xs font-medium transition-colors" style={{ color: submitted ? option.colorFrom : (pressing ? option.colorFrom : 'var(--color-muted)') }}>
+      <span className="text-xs font-medium transition-colors" style={{ color: submitted ? option.safeTextColor : (pressing ? option.safeTextColor : 'var(--color-muted)') }}>
         {submitted ? option.label : option.label}
       </span>
 
       {/* Hint / progress text */}
-      <span className="text-[10px] leading-none" style={{ color: submitted ? option.colorFrom : (pressing ? option.colorFrom : error ? '#ef4444' : '#475569') }}>
+      <span className="text-[10px] leading-none" style={{ color: submitted ? option.safeTextColor : (pressing ? option.safeTextColor : error ? 'var(--neon-red)' : '#475569') }}>
         {error
           ? 'Error'
           : saving
@@ -174,8 +174,8 @@ function HoldStatusButton({ option, onConfirm, disabled }) {
 }
 
 const STATUS_OPTIONS = [
-  { label: 'SAFE',   colorFrom: 'rgb(34,197,94)',  colorTo: 'rgb(21,128,61)',  Icon: ShieldCheck, value: 'safe'   },
-  { label: 'UNSAFE', colorFrom: 'rgb(239,68,68)',  colorTo: 'rgb(185,28,28)', Icon: ShieldAlert, value: 'unsafe' },
+  { label: 'SAFE',   colorFrom: 'rgb(34,197,94)',  colorTo: 'rgb(21,128,61)',  safeTextColor: 'var(--neon-green)', Icon: ShieldCheck, value: 'safe'   },
+  { label: 'UNSAFE', colorFrom: 'rgb(239,68,68)',  colorTo: 'rgb(185,28,28)', safeTextColor: 'var(--neon-red)',   Icon: ShieldAlert, value: 'unsafe' },
 ]
 
 const NAV = [

@@ -459,3 +459,15 @@ html, body {
 .light-theme .hover\:border-\[rgba\(255\,255\,255\,0\.2\)\]:hover { border-color: #cbd5e1; }
 /* RespondersView assignment dropdown */
 .light-theme .bg-\[\#1a2035\] { background-color: #ffffff; }
+
+/* ── Recharts: dark tooltip + axis ticks ────────────────────────────────── */
+.light-theme .recharts-default-tooltip { background-color: #ffffff !important; border: 1px solid #e2e8f0 !important; color: #1e293b !important; }
+.light-theme .recharts-tooltip-label   { color: #1e293b !important; }
+.light-theme .recharts-tooltip-item    { color: #475569 !important; }
+.light-theme .recharts-cartesian-axis-tick text { fill: #475569 !important; }
+
+/* ── CommandCenter legend dot borders (border-white/50 invisible on white) */
+.light-theme .border-white\/50 { border-color: rgba(100,116,139,0.5); }
+
+/* ── Evacuation legend icon bg-[#22c55e] (1.84:1 on white) ──────────────── */
+.light-theme .bg-\[\#22c55e\] { background-color: #15803d !important; }

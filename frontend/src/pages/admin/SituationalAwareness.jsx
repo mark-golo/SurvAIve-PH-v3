@@ -525,10 +525,10 @@ export function SituationalAwareness() {
                       >
                         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="© OpenStreetMap contributors" />
                         {clusters.map((c, i) => {
-                          const color = c.priority === 'CRITICAL' ? '#ef4444'
-                                      : c.priority === 'HIGH'     ? '#f59e0b'
-                                      : c.priority === 'MODERATE' ? '#3b82f6'
-                                      :                             '#22c55e'
+                          const color = c.priority === 'CRITICAL' ? 'var(--neon-red)'
+                                      : c.priority === 'HIGH'     ? 'var(--neon-amber)'
+                                      : c.priority === 'MODERATE' ? 'var(--neon-blue)'
+                                      :                             'var(--neon-green)'
                           return (
                             <CircleMarker
                               key={i}
