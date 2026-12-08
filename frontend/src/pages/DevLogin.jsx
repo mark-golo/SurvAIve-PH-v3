@@ -1,4 +1,6 @@
-﻿import { useState } from 'react'
+﻿// DEVELOPMENT ONLY — This component must never be deployed to production.
+// The /dev route is excluded from production Vite builds via router.jsx (import.meta.env.DEV guard).
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/auth'
 import api from '../lib/api'

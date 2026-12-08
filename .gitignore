@@ -8,3 +8,4 @@
 .vscode
 backend/config/sms.php
 backend/config/supabase.php
+backend/config/database.php

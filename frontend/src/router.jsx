@@ -72,7 +72,9 @@ function RoleGuard({ allowed }) {
 
 export const router = createHashRouter([
   { path: '/',          element: <LandingAuth /> },
-  { path: '/dev',          element: <DevLogin /> },
+  // Development-only role selector — excluded from production builds at compile time.
+  // Never accessible at /#/dev in a production Vite build (import.meta.env.DEV === false).
+  ...(import.meta.env.DEV ? [{ path: '/dev', element: <DevLogin /> }] : []),
   { path: '/staff-login',  element: <StaffLogin /> },
   { path: '/login',     element: <ProfileLogin /> },
   { path: '/guest',     element: <GuestChallenge /> },
@@ -143,7 +145,8 @@ export const router = createHashRouter([
     ],
   },
 
-  // Super Admin routes
+  // Super Admin routes — legacy DOST/Superadmin role, kept for historical continuity.
+  // Per roadmap §1.2: classify as legacy, do not expand; pending reconciliation decision.
   {
     element: <RoleGuard allowed={['superadmin']} />,
     children: [
