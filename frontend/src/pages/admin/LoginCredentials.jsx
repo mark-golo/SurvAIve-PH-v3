@@ -7,9 +7,9 @@ import api from '../../lib/api'
 import { supabase } from '../../lib/supabase'
 
 const ROLE_COLORS = {
-  Admin:     { bg: 'rgba(0,212,255,0.12)',   border: 'rgba(0,212,255,0.3)',   text: '#00d4ff'  },
-  Agency:    { bg: 'rgba(139,92,246,0.12)',  border: 'rgba(139,92,246,0.3)',  text: '#8b5cf6'  },
-  Responder: { bg: 'rgba(34,197,94,0.12)',   border: 'rgba(34,197,94,0.3)',   text: '#22c55e'  },
+  Admin:     { bg: 'rgba(0,212,255,0.12)',   border: 'rgba(0,212,255,0.3)',   text: 'var(--neon-blue)'   },
+  Agency:    { bg: 'rgba(139,92,246,0.12)',  border: 'rgba(139,92,246,0.3)',  text: 'var(--neon-violet)' },
+  Responder: { bg: 'rgba(34,197,94,0.12)',   border: 'rgba(34,197,94,0.3)',   text: 'var(--neon-green)'  },
 }
 
 function RoleBadge({ role }) {

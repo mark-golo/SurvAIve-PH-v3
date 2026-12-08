@@ -11,6 +11,18 @@
   --neon-green: #22c55e;
   --neon-amber: #f59e0b;
 
+  /* v4 Ocean Blue brand tokens */
+  --brand-deep-navy:     #060A19;
+  --brand-electric-cyan: #00D3FF;
+  --brand-ocean-blue:    #1677B8;
+  --brand-aqua-teal:     #37C1D4;
+  --surface-pale-cyan:   #E8F8FC;
+  --surface-light-blue:  #E8F0FA;
+  --status-success:      #22c55e;
+  --status-warning:      #f59e0b;
+  --status-critical:     #ef4444;
+  --status-info:         #00d4ff;
+
   --bg-base: #050a18;
   --bg-surface: rgba(15, 23, 42, 0.6);
   --bg-card: rgba(30, 41, 59, 0.4);
@@ -314,3 +326,136 @@ html, body {
 .light-theme .border-white\/40 { border-color: rgba(100,116,139,0.4); }
 /* LocalMap Leaflet popup: bg-[#0f172a] stays near-black but light-theme turns text dark → collision */
 .light-theme .bg-\[\#0f172a\] { background-color: #ffffff; }
+
+/* ── v4 Ocean Blue brand tokens (added to :root inline; duplicated here for .light-theme semantic overrides) */
+.light-theme {
+  --brand-deep-navy:     #060A19;
+  --brand-electric-cyan: #00D3FF;
+  --brand-ocean-blue:    #1677B8;
+  --brand-aqua-teal:     #37C1D4;
+  --surface-pale-cyan:   #E8F8FC;
+  --surface-light-blue:  #E8F0FA;
+  /* Update primary action/nav accent to Ocean Blue */
+  --neon-blue:   #1677B8;
+  --neon-green:  #16845B;
+  /* v4 semantic status tokens */
+  --status-success:  #16845B;
+  --status-warning:  #D99A20;
+  --status-critical: #D83F4F;
+  --status-info:     #1677B8;
+}
+
+/* ── text-*-400/300/500 color overrides — fail WCAG AA on #ffffff ───────── */
+.light-theme .text-red-400    { color: #b91c1c; }
+.light-theme .text-amber-400  { color: #92400e; }
+.light-theme .text-amber-300  { color: #92400e; }
+.light-theme .text-orange-400 { color: #c2410c; }
+.light-theme .text-blue-400   { color: #1677B8; }
+.light-theme .text-green-400  { color: #15803d; }
+.light-theme .text-green-500  { color: #15803d; }
+.light-theme .text-violet-400 { color: #5b21b6; }
+.light-theme .text-violet-300 { color: #6d28d9; }
+.light-theme .text-cyan-400   { color: #0891b2; }
+.light-theme .text-indigo-400 { color: #3730a3; }
+.light-theme .text-pink-400   { color: #9d174d; }
+.light-theme .text-sky-400    { color: #0369a1; }
+/* Arbitrary hex shorthands for the same failing colors */
+.light-theme .text-\[#60a5fa\] { color: #1677B8; }
+.light-theme .text-\[#fbbf24\] { color: #92400e; }
+.light-theme .text-\[#4ade80\] { color: #15803d; }
+.light-theme .text-\[#a78bfa\] { color: #5b21b6; }
+.light-theme .text-\[#3b82f6\] { color: #1677B8; }
+
+/* ── bg-*-900/x badge chips — dark on white ─────────────────────────────── */
+.light-theme .bg-red-900\/40     { background-color: #fee2e2; }
+.light-theme .bg-red-900\/30     { background-color: #fee2e2; }
+.light-theme .bg-red-900\/20     { background-color: rgba(254,226,226,0.6); }
+.light-theme .bg-amber-900\/40   { background-color: #fef3c7; }
+.light-theme .bg-amber-900\/20   { background-color: rgba(254,243,199,0.6); }
+.light-theme .bg-orange-900\/40  { background-color: #ffedd5; }
+.light-theme .bg-orange-900\/20  { background-color: rgba(255,237,213,0.6); }
+.light-theme .bg-blue-900\/40    { background-color: #dbeafe; }
+.light-theme .bg-blue-900\/20    { background-color: rgba(219,234,254,0.6); }
+.light-theme .bg-green-900\/40   { background-color: #dcfce7; }
+.light-theme .bg-green-900\/60   { background-color: #bbf7d0; }
+.light-theme .bg-green-900\/20   { background-color: rgba(220,252,231,0.6); }
+.light-theme .bg-green-900\/10   { background-color: #f0fdf4; }
+.light-theme .bg-violet-900\/40  { background-color: #ede9fe; }
+.light-theme .bg-violet-900\/20  { background-color: rgba(237,233,254,0.6); }
+.light-theme .bg-cyan-900\/40    { background-color: #cffafe; }
+.light-theme .bg-sky-900\/40     { background-color: #e0f2fe; }
+.light-theme .bg-indigo-900\/40  { background-color: #e0e7ff; }
+.light-theme .bg-pink-900\/40    { background-color: #fce7f3; }
+.light-theme .bg-amber-900\/10   { background-color: #fffbeb; }
+.light-theme .bg-red-900\/50     { background-color: #fecaca; }
+
+/* ── Hover bg-*-900 button states ──────────────────────────────────────── */
+.light-theme .hover\:bg-green-900\/60:hover { background-color: #bbf7d0; }
+.light-theme .hover\:bg-red-900\/50:hover   { background-color: #fecaca; }
+
+/* ── Additional opacity gap variants ────────────────────────────────────── */
+.light-theme .bg-slate-800\/20       { background-color: #f1f5f9; }
+.light-theme .border-slate-700\/40   { border-color: #e2e8f0; }
+.light-theme .border-green-700\/40   { border-color: #86efac; }
+.light-theme .border-red-700\/30     { border-color: #fca5a5; }
+.light-theme .bg-black\/40           { background-color: rgba(241,245,249,0.95); }
+
+/* ── Gradient tile backgrounds — dark-on-dark → light tints ─────────────── */
+.light-theme .from-red-900\/30   { --tw-gradient-from: rgba(220,38,38,0.08) var(--tw-gradient-from-position,); }
+.light-theme .from-amber-900\/30 { --tw-gradient-from: rgba(217,119,6,0.08) var(--tw-gradient-from-position,); }
+.light-theme .from-blue-900\/30  { --tw-gradient-from: rgba(37,99,235,0.08) var(--tw-gradient-from-position,); }
+.light-theme .from-green-900\/30 { --tw-gradient-from: rgba(22,133,91,0.08) var(--tw-gradient-from-position,); }
+.light-theme .to-red-800\/20     { --tw-gradient-to: rgba(220,38,38,0.04) var(--tw-gradient-to-position,); }
+.light-theme .to-amber-800\/20   { --tw-gradient-to: rgba(217,119,6,0.04) var(--tw-gradient-to-position,); }
+.light-theme .to-blue-800\/20    { --tw-gradient-to: rgba(37,99,235,0.04) var(--tw-gradient-to-position,); }
+.light-theme .to-green-800\/20   { --tw-gradient-to: rgba(22,133,91,0.04) var(--tw-gradient-to-position,); }
+
+/* ── QR scanner / fixed dark overlay — reset inherited text overrides ────── */
+.light-theme .qr-scanner-overlay * { color: initial; }
+.light-theme .qr-scanner-overlay .text-white,
+.light-theme .qr-scanner-overlay .text-white\/70,
+.light-theme .qr-scanner-overlay .text-white\/80 { color: rgba(255,255,255,0.9) !important; }
+
+/* ── hover:text-white — invisible on white background ───────────────────── */
+.light-theme .hover\:text-white:hover { color: #1e293b; }
+/* hover:bg-white/5 — invisible hover on table rows */
+.light-theme .hover\:bg-white\/5:hover { background-color: #f8fafc; }
+
+/* ── hover:border-[rgba(255,255,255,x)] — invisible borders ─────────────── */
+.light-theme .hover\:border-\[rgba\(255\,255\,255\,0\.2\)\]:hover,
+.light-theme .hover\:border-\[rgba\(255\,255\,255\,0\.25\)\]:hover { border-color: rgba(100,116,139,0.4); }
+
+/* ── text-white slash variants not yet covered ───────────────────────────── */
+.light-theme .text-white\/70 { color: #334155; }
+.light-theme .text-white\/90 { color: #1e293b; }
+
+/* ── Table row borders in report pages ──────────────────────────────────── */
+.light-theme .border-white\/5 { border-color: #e2e8f0; }
+
+/* ── Colored border opacity variants on badges ──────────────────────────── */
+.light-theme .border-blue-400\/70   { border-color: #1677B8; }
+.light-theme .border-violet-400\/70 { border-color: #5b21b6; }
+.light-theme .border-green-400\/70  { border-color: #15803d; }
+.light-theme .border-amber-400\/70  { border-color: #92400e; }
+
+/* ── Star / progress bar colors ─────────────────────────────────────────── */
+.light-theme .fill-amber-400 { fill: #92400e; }
+.light-theme .bg-amber-400   { background-color: #d97706; }
+
+/* ── Agency / responder specific rgba patterns ──────────────────────────── */
+.light-theme .bg-\[rgba\(239\,68\,68\,0\.1\)\]      { background-color: #fee2e2; }
+.light-theme .bg-\[rgba\(239\,68\,68\,0\.15\)\]     { background-color: #fee2e2; }
+.light-theme .border-\[rgba\(239\,68\,68\,0\.2\)\]  { border-color: #fca5a5; }
+.light-theme .border-\[rgba\(239\,68\,68\,0\.35\)\] { border-color: #fca5a5; }
+.light-theme .border-\[rgba\(239\,68\,68\,0\.45\)\] { border-color: #f87171; }
+/* Near-black popup / notification card */
+.light-theme .bg-\[rgba\(12\,3\,3\,0\.93\)\] { background-color: #ffffff; }
+/* Cyan AI classification chip */
+.light-theme .bg-\[rgba\(0\,212\,255\,0\.08\)\]     { background-color: #e0f2fe; }
+.light-theme .border-\[rgba\(0\,212\,255\,0\.2\)\]  { border-color: #7dd3fc; }
+/* Amber star/stats card border */
+.light-theme .border-\[rgba\(245\,158\,11\,0\.2\)\] { border-color: #fcd34d; }
+/* hover:border-[rgba(255,255,255,0.2)] — Mute button */
+.light-theme .hover\:border-\[rgba\(255\,255\,255\,0\.2\)\]:hover { border-color: #cbd5e1; }
+/* RespondersView assignment dropdown */
+.light-theme .bg-\[\#1a2035\] { background-color: #ffffff; }

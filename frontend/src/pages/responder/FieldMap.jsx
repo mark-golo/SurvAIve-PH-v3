@@ -267,7 +267,9 @@ export function FieldMap() {
 
           {/* Hotspot cluster overlays */}
           {clusters.map((cl, idx) => {
-            const clusterColor = { CRITICAL: '#ef4444', HIGH: '#f97316', MODERATE: '#f59e0b', LOW: '#22c55e' }[cl.priority]
+            const clusterColor = isLight
+              ? { CRITICAL: '#b91c1c', HIGH: '#c2410c', MODERATE: '#92400e', LOW: '#15803d' }[cl.priority]
+              : { CRITICAL: '#ef4444', HIGH: '#f97316', MODERATE: '#f59e0b', LOW: '#22c55e' }[cl.priority]
             return (
               <Circle
                 key={`cluster-${idx}`}
@@ -282,11 +284,11 @@ export function FieldMap() {
                 }}
               >
                 <Popup>
-                  <div className="bg-[#0f172a] text-white text-xs p-2 rounded min-w-[140px]">
+                  <div style={{ background: isLight ? '#f8fafc' : '#0f172a', color: isLight ? '#1e293b' : 'white' }} className="text-xs p-2 rounded min-w-[140px]">
                     <p className="font-bold" style={{ color: clusterColor }}>Hotspot Cluster {idx + 1}</p>
-                    <p className="text-slate-400">{cl.count} reports · {cl.priority}</p>
+                    <p style={{ color: isLight ? '#475569' : '#94a3b8' }}>{cl.count} reports · {cl.priority}</p>
                     {cl.barangays.length > 0 && (
-                      <p className="text-slate-500 mt-0.5">{cl.barangays.slice(0, 2).join(', ')}</p>
+                      <p style={{ color: isLight ? '#64748b' : '#64748b' }} className="mt-0.5">{cl.barangays.slice(0, 2).join(', ')}</p>
                     )}
                   </div>
                 </Popup>

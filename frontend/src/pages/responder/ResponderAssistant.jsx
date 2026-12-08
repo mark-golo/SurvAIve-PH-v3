@@ -248,9 +248,9 @@ export function ResponderAssistant() {
               <GlassCard>
                 <p className="text-[10px] text-slate-500 uppercase tracking-wider">Capacity</p>
                 <p className="text-2xl font-black" style={{
-                  color: situation.depletion.alertLevel === 'OVERWHELMED' ? '#ef4444'
-                       : situation.depletion.alertLevel === 'AT_RISK'     ? '#f59e0b'
-                       : situation.depletion.alertLevel === 'ELEVATED'    ? '#f59e0b' : '#22c55e',
+                  color: situation.depletion.alertLevel === 'OVERWHELMED' ? 'var(--neon-red)'
+                       : situation.depletion.alertLevel === 'AT_RISK'     ? 'var(--neon-amber)'
+                       : situation.depletion.alertLevel === 'ELEVATED'    ? 'var(--neon-amber)' : 'var(--neon-green)',
                 }}>
                   {situation.depletion.alertLevel.replace('_', ' ')}
                 </p>

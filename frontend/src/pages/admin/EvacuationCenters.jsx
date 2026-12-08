@@ -670,7 +670,7 @@ export function EvacuationCenters() {
           {/* GIS Map */}
           {data.filter(c => c.lat && c.lng).length > 0 && (
             <div className="glass rounded-2xl overflow-hidden" style={{ height: 320 }}>
-              <MapContainer center={mapCenter} zoom={12} style={{ height: '100%', background: '#0a1628' }} zoomControl>
+              <MapContainer center={mapCenter} zoom={12} style={{ height: '100%' }} zoomControl>
                 <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="© OSM" />
                 {data.filter(c => c.lat && c.lng).map(c => (
                   <Marker key={c.id} position={[Number(c.lat), Number(c.lng)]}

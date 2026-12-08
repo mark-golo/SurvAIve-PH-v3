@@ -326,7 +326,7 @@ export function AdminSettings() {
               disabled={!soundEnabled}
               onChange={e => setVolume(+e.target.value)}
               className={`w-full h-1.5 rounded-full appearance-none cursor-pointer transition-opacity ${soundEnabled ? 'opacity-100' : 'opacity-30 cursor-not-allowed'}`}
-              style={{ background: `linear-gradient(to right, #ef4444 ${volume * 100}%, rgba(255,255,255,0.1) ${volume * 100}%)` }}
+              style={{ background: `linear-gradient(to right, #ef4444 ${volume * 100}%, ${theme === 'light' ? '#e2e8f0' : 'rgba(255,255,255,0.1)'} ${volume * 100}%)` }}
             />
             {!soundEnabled && (
               <p className="text-[10px] text-slate-600">Enable Emergency Sound to adjust volume</p>

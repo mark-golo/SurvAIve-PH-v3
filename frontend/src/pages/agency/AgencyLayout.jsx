@@ -77,6 +77,10 @@ export function AgencyLayout() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [agencyTheme, setAgencyTheme] = useState(() => getAgencyTheme())
+  const isLight = resolveTheme(agencyTheme) === 'light'
+  const safeAccent = isLight
+    ? ({ mdrrmo: '#0369a1', hospital: '#15803d', bfp: '#b91c1c', pnp: '#5b21b6', pcg: '#0369a1' }[agencyType] ?? '#0369a1')
+    : accentColor
   const [showLogoutDialog, setShowLogoutDialog] = useState(false)
 
   const { soundEnabled, visualEnabled, notificationEnabled, volume } = useAlertStore()
@@ -231,8 +235,8 @@ export function AgencyLayout() {
         <div className="p-4 border-b border-[rgba(255,255,255,0.08)]">
           <div className="flex items-center gap-2 mb-1">
             <div className="w-8 h-8 rounded-lg flex items-center justify-center"
-                 style={{ background: `${accentColor}22`, border: `1px solid ${accentColor}44` }}>
-              <span className="text-[9px] font-black" style={{ color: accentColor }}>
+                 style={{ background: `${safeAccent}22`, border: `1px solid ${safeAccent}44` }}>
+              <span className="text-[9px] font-black" style={{ color: safeAccent }}>
                 {agencyLabel.slice(0, 3).toUpperCase()}
               </span>
             </div>
@@ -256,9 +260,9 @@ export function AgencyLayout() {
                     : 'text-slate-400 hover:text-white hover:bg-[rgba(255,255,255,0.05)] border-transparent'
                 }`}
                 style={active ? {
-                  backgroundColor: `${accentColor}1a`,
-                  color:           accentColor,
-                  borderColor:     `${accentColor}33`,
+                  backgroundColor: `${safeAccent}1a`,
+                  color:           safeAccent,
+                  borderColor:     `${safeAccent}33`,
                 } : {}}
               >
                 <Icon size={16} className="shrink-0 mt-0.5" />

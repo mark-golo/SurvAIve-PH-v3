@@ -310,10 +310,10 @@ export default function AuditLogs() {
 // ── Sub-components ────────────────────────────────────────────────────────────
 
 const ROLE_COLORS = {
-  admin:           { bg: 'rgba(59,130,246,0.15)',  text: '#60a5fa', border: 'rgba(59,130,246,0.3)' },
-  superadmin:      { bg: 'rgba(139,92,246,0.15)',  text: '#a78bfa', border: 'rgba(139,92,246,0.3)' },
-  responder:       { bg: 'rgba(34,197,94,0.15)',   text: '#4ade80', border: 'rgba(34,197,94,0.3)'  },
-  response_agency: { bg: 'rgba(245,158,11,0.15)',  text: '#fbbf24', border: 'rgba(245,158,11,0.3)' },
+  admin:           { bg: 'rgba(59,130,246,0.15)',  text: 'var(--neon-blue)',   border: 'rgba(59,130,246,0.3)' },
+  superadmin:      { bg: 'rgba(139,92,246,0.15)',  text: 'var(--neon-violet)', border: 'rgba(139,92,246,0.3)' },
+  responder:       { bg: 'rgba(34,197,94,0.15)',   text: 'var(--neon-green)',  border: 'rgba(34,197,94,0.3)'  },
+  response_agency: { bg: 'rgba(245,158,11,0.15)',  text: 'var(--neon-amber)',  border: 'rgba(245,158,11,0.3)' },
 }
 
 function RoleBadge({ role }) {

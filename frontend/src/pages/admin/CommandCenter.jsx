@@ -421,7 +421,7 @@ export function CommandCenter() {
           <MapContainer
             center={mapCenter}
             zoom={mapZoom}
-            style={{ height: '100%', background: '#0a1628' }}
+            style={{ height: '100%' }}
             zoomControl={true}
           >
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="© OSM" />
@@ -649,23 +649,27 @@ export function CommandCenter() {
           <div className="px-3 py-2.5 border-b border-[rgba(255,255,255,0.08)]">
             {(() => {
               const f = resourceForecast
-              const color =
+              const colorHex =
                 f.alertLevel === 'OVERWHELMED' ? '#ef4444' :
                 f.alertLevel === 'AT_RISK'     ? '#f97316' :
                 f.alertLevel === 'ELEVATED'    ? '#f59e0b' : '#22c55e'
+              const color =
+                f.alertLevel === 'OVERWHELMED' ? 'var(--neon-red)' :
+                f.alertLevel === 'AT_RISK'     ? 'var(--neon-orange)' :
+                f.alertLevel === 'ELEVATED'    ? 'var(--neon-amber)' : 'var(--neon-green)'
               const pct = Math.min(f.loadRatio * 100, 100)
               return (
-                <div className="glass rounded-xl p-3 border" style={{ borderColor: `${color}40` }}>
+                <div className="glass rounded-xl p-3 border" style={{ borderColor: `${colorHex}40` }}>
                   <div className="flex items-center justify-between mb-1.5">
                     <p className="text-[10px] text-slate-500 uppercase tracking-wider font-medium">Resource Forecast</p>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                      style={{ background: `${color}20`, color }}>
+                      style={{ background: `${colorHex}20`, color }}>
                       {f.alertLevel}
                     </span>
                   </div>
                   <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden mb-1.5">
                     <div className="h-full rounded-full transition-all"
-                      style={{ width: `${pct}%`, background: color, boxShadow: `0 0 6px ${color}60` }} />
+                      style={{ width: `${pct}%`, background: colorHex, boxShadow: `0 0 6px ${colorHex}60` }} />
                   </div>
                   <p className="text-[10px] text-slate-400 mb-1">
                     {f.activeLoad} active / {f.capacity} capacity · {f.onDutyCount} on duty
@@ -730,7 +734,7 @@ export function CommandCenter() {
               {adjustedReports.filter(r => !r.dismissed).map(r => {
                 const isSelected = selectedSOS && r.lat === selectedSOS[0] && r.lng === selectedSOS[1]
                 const isRescued  = r.rescue_status === 'rescued'
-                const dotColor   = isRescued ? '#22c55e' : COLORS[r.priority]
+                const dotColor   = isRescued ? 'var(--neon-green)' : COLORS[r.priority]
                 const erdi       = isRescued ? null : assessDelay(r, [], null, weather, agencyCtx)
                 return (
                   <div

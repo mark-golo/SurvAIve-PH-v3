@@ -374,7 +374,7 @@ export function RescueDetail() {
                       {briefing.priority.factors.map((f, i) => (
                         <span key={i} className="text-[10px] px-2 py-0.5 rounded-full font-medium"
                           style={{
-                            color: f.points > 0 ? '#ef4444' : '#22c55e',
+                            color: f.points > 0 ? 'var(--neon-red)' : 'var(--neon-green)',
                             background: f.points > 0 ? 'rgba(239,68,68,0.1)' : 'rgba(34,197,94,0.1)',
                             border: `1px solid ${f.points > 0 ? 'rgba(239,68,68,0.3)' : 'rgba(34,197,94,0.3)'}`,
                           }}>

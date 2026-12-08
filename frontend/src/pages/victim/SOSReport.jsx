@@ -735,7 +735,7 @@ export function SOSReport() {
               >
                 <span
                   className="text-sm font-bold"
-                  style={{ color: ageGroup === opt.value ? '#050a18' : '#94a3b8' }}
+                  style={{ color: ageGroup === opt.value ? '#050a18' : (isLight ? '#475569' : '#94a3b8') }}
                 >
                   {opt.label}
                 </span>

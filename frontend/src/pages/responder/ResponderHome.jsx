@@ -386,12 +386,6 @@ export function ResponderHome() {
     }
   }, [showQRScanner])
 
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)')
-    const handler = () => setStoredTheme(prev => prev)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
 
   // ── Helpers ───────────────────────────────────────────────────────────────
   const name = profile?.name || 'Responder'
@@ -674,7 +668,7 @@ export function ResponderHome() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black flex flex-col"
+            className="qr-scanner-overlay fixed inset-0 z-50 bg-black flex flex-col"
           >
             <style>{`
               #qr-fs-responder,#qr-fs-responder>div{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important;border:none!important;background:transparent!important;}
