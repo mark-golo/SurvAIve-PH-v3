@@ -71,9 +71,8 @@ export function AgencyServiceFeedback() {
 
   if (!isOnline) {
     return (
-      <div className="p-4 flex flex-col items-center gap-3 mt-16 text-slate-500">
-        <WifiOff size={28} />
-        <p className="text-sm">Service Feedback is only available when online.</p>
+      <div className="p-4 mt-16">
+        <EmptyState icon={WifiOff} title="You are offline" description="Service Feedback is only available when online." />
       </div>
     )
   }

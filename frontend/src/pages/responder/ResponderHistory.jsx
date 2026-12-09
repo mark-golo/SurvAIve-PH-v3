@@ -139,10 +139,7 @@ export function ResponderHistory() {
 
       <main className="flex-1 px-4 pb-4 space-y-2">
         {!isOnline ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center text-slate-500">
-            <WifiOff size={28} className="mb-3" />
-            <p className="text-sm">Incident history requires an internet connection.</p>
-          </div>
+          <EmptyState icon={WifiOff} title="You are offline" description="Incident history requires an internet connection." />
         ) : loading ? (
           <LoadingState />
         ) : (

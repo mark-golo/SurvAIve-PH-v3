@@ -11,6 +11,7 @@ import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/auth'
 import api from '../../lib/api'
 import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 const todayStr = () => new Date().toISOString().slice(0, 10)
@@ -138,7 +139,7 @@ function SectionTitle({ children }) {
 }
 
 function Tbl({ heads, rows, empty = 'No data' }) {
-  if (!rows.length) return <p className="text-xs text-slate-500 py-4 text-center">{empty}</p>
+  if (!rows.length) return <EmptyState title={empty} />
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-xs">
@@ -470,7 +471,7 @@ export function SITREP() {
                 <div className="glass rounded-2xl p-4">
                   <p className="text-xs font-bold text-slate-300 mb-3">Most Affected Barangays</p>
                   {barangayRows.length === 0
-                    ? <p className="text-xs text-slate-500">No data</p>
+                    ? <EmptyState title="No data" />
                     : barangayRows.slice(0, 5).map((r, i) => {
                         const pct = Math.round((r.total / Math.max(1, barangayRows[0].total)) * 100)
                         return (
@@ -550,7 +551,7 @@ export function SITREP() {
                     <span className="ml-2 text-[10px] font-normal text-[#f59e0b]">{pendingAssistance.length} pending</span>
                   </p>
                   {pendingAssistance.length === 0
-                    ? <p className="text-xs text-slate-500">No pending SOS — all resolved or no data</p>
+                    ? <EmptyState title="No pending SOS" description="All incidents resolved or no data available." />
                     : (
                       <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5">
                         {pendingAssistance.map(r => (

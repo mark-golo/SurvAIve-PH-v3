@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css'
 import { Home, Map, Sparkles, Settings, MessageSquare, Navigation, AlertTriangle, Tent, LocateFixed, Route, Play, Square } from 'lucide-react'
 import { TopBar, MobileNavBar } from '../../components/ui/NavBar'
 import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import api from '../../lib/api'
 import { useAuthStore } from '../../store/auth'
 import { getVictimTheme } from '../../lib/victimTheme'
@@ -491,7 +492,9 @@ export function LocalMap() {
         <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">All Evacuation Centers</p>
         {loading
           ? <LoadingState message="Loading centers…" />
-          : centers.map(c => {
+          : centers.length === 0
+            ? <EmptyState icon={Tent} title="No evacuation centers found" description="No centers are registered for this area." />
+            : centers.map(c => {
               const isNearest = c.id === nearestId
               const dist = userPos ? haversine(userPos, [c.lat, c.lng]).toFixed(2) : null
               return (

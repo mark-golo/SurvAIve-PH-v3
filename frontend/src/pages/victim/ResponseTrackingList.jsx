@@ -167,10 +167,7 @@ export function ResponseTrackingList() {
 
       <main className="flex-1 overflow-y-auto px-4 pb-nav space-y-2 pt-2">
         {!isOnline ? (
-          <div className="flex flex-col items-center gap-3 mt-12 text-slate-500">
-            <WifiOff size={28} />
-            <p className="text-sm">Response tracking requires an internet connection.</p>
-          </div>
+          <EmptyState icon={WifiOff} title="No connection" description="Response tracking requires an internet connection." />
         ) : loading ? (
           <LoadingState />
         ) : displayed.length === 0 ? (

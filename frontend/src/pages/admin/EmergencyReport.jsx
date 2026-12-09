@@ -12,6 +12,7 @@ import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/auth'
 import api from '../../lib/api'
 import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 const todayStr = () => new Date().toISOString().slice(0, 10)
@@ -83,7 +84,7 @@ function SectionTitle({ children }) {
 }
 
 function Tbl({ heads, rows, empty = 'No data' }) {
-  if (!rows.length) return <p className="text-xs text-slate-500 py-4 text-center">{empty}</p>
+  if (!rows.length) return <EmptyState title={empty} />
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-xs">

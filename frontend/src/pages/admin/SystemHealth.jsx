@@ -6,6 +6,7 @@ import { db } from '../../lib/db'
 import { getAdminTheme } from '../../lib/victimTheme'
 import { useAuthStore } from '../../store/auth'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { LoadingState } from '../../components/ui/LoadingState'
 
 function HealthRow({ icon: Icon, label, value, status }) {
   const color = status === 'ok' ? 'var(--neon-green)' : status === 'warn' ? 'var(--neon-amber)' : 'var(--neon-red)'
@@ -82,7 +83,7 @@ export function SystemHealth() {
 
       <div className="glass rounded-2xl p-4">
         {!status ? (
-          <p className="text-xs text-slate-500 text-center py-6">Running checks…</p>
+          <LoadingState message="Running system checks…" />
         ) : (
           <>
             <HealthRow

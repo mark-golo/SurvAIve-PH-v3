@@ -983,7 +983,7 @@ export function EvacuationCenters() {
                   <button onClick={loadRecentEvents} className="text-[10px] text-[#00d4ff] hover:underline">Refresh</button>
                 </div>
                 {recentEvents.length === 0
-                  ? <p className="text-[11px] text-slate-600 text-center py-3">No events yet — use the buttons above to record arrivals or departures.</p>
+                  ? <EmptyState title="No events yet" description="Use the buttons above to record arrivals or departures." />
                   : recentEvents.map(ev => (
                     <div key={ev.id} className="flex items-center justify-between py-1.5 border-b border-[rgba(255,255,255,0.04)] last:border-0">
                       <div className="flex items-center gap-2 min-w-0">
@@ -1064,7 +1064,7 @@ export function EvacuationCenters() {
                   </table>
                 </div>
               )}
-              {resources.length === 0 && <p className="text-xs text-slate-600 text-center py-4">No resources recorded yet</p>}
+              {resources.length === 0 && <EmptyState title="No resources recorded" />}
             </GlassCard>
           )}
         </div>

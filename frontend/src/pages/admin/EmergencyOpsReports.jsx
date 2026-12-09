@@ -11,6 +11,7 @@ import api from '../../lib/api'
 import { getNetworkOnline } from '../../lib/capacitor'
 import { getAdminTheme, resolveTheme } from '../../lib/victimTheme'
 import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
 
 const TABS = [
@@ -43,7 +44,7 @@ function SectionTitle({ children }) {
 }
 
 function Tbl({ heads, rows, empty = 'No data' }) {
-  if (!rows.length) return <p className="text-xs text-slate-500 py-4 text-center">{empty}</p>
+  if (!rows.length) return <EmptyState title={empty} />
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-xs">
@@ -200,7 +201,7 @@ function AARReport({ muni, prov, fromDate, toDate }) {
                 <Tooltip />
               </PieChart>
             </ResponsiveContainer>
-          ) : <p className="text-xs text-slate-500 py-4 text-center">No priority data</p>}
+          ) : <EmptyState title="No priority data" />}
         </div>
         <div className="glass-bright rounded-2xl p-4">
           <SectionTitle>Barangay Breakdown (Top 10)</SectionTitle>
@@ -214,7 +215,7 @@ function AARReport({ muni, prov, fromDate, toDate }) {
                 <Bar dataKey="Pending" fill="var(--neon-red)" stackId="a" />
               </BarChart>
             </ResponsiveContainer>
-          ) : <p className="text-xs text-slate-500 py-4 text-center">No barangay data</p>}
+          ) : <EmptyState title="No barangay data" />}
         </div>
       </div>
       <div className="glass-bright rounded-2xl p-4">

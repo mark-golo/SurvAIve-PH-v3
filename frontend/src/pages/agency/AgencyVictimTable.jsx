@@ -8,6 +8,7 @@ import { fmtSosId } from '../../lib/format'
 import api from '../../lib/api'
 import { assessDelay, tierColor, tierLabel } from '../../lib/ai/erdiEngine'
 import { ERDIPanel } from '../../components/ui/ERDIPanel'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { fetchWeather } from '../../lib/weatherService'
 
 const AI_CATEGORY_LABELS = {
@@ -242,6 +243,10 @@ export function AgencyVictimTable() {
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
+      <PageHeader
+        title="Incident Acknowledgment"
+        description="Pending SOS reports awaiting agency acknowledgment and response."
+      />
       <div className="shrink-0 max-h-64 overflow-y-auto">
         <AcknowledgmentPanel agencyType={agencyType} agencyId={agencyId} />
       </div>
