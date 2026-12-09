@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { RefreshCw, WifiOff, ScrollText, Search, SlidersHorizontal } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
 import { useAuthStore } from '../../store/auth'
 
@@ -209,14 +211,11 @@ export default function AuditLogs() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={6} className="px-4 py-10 text-center text-sm text-slate-500">Loading audit records…</td></tr>
+                <tr><td colSpan={6} className="px-4 py-6"><LoadingState message="Loading audit records…" /></td></tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center">
-                    <div className="flex flex-col items-center gap-2 text-slate-500">
-                      <ScrollText size={24} className="opacity-40" />
-                      <span className="text-sm">No audit records found</span>
-                    </div>
+                  <td colSpan={6} className="px-4 py-6">
+                    <EmptyState title="No audit records found" icon={ScrollText} />
                   </td>
                 </tr>
               ) : filtered.map(row => (

@@ -1,5 +1,5 @@
 import { useNavigate, useLocation, Outlet } from 'react-router-dom'
-import { LayoutDashboard, Users, BookUser, BarChart2, Radio, UserCog, MapPin, LogOut, Menu, ClipboardList, FileBarChart, Settings2, Bell, Layers, ScrollText, Scale, ChevronDown, ChevronUp, Star, Activity, FileSearch } from 'lucide-react'
+import { LayoutDashboard, Users, BookUser, BarChart2, Radio, UserCog, MapPin, LogOut, Menu, ClipboardList, FileBarChart, Settings2, Bell, Layers, ScrollText, Scale, ChevronDown, ChevronUp, Star, Activity, FileSearch, Server } from 'lucide-react'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuthStore } from '../../store/auth'
@@ -56,6 +56,12 @@ const NAV_GROUPS = [
       { icon: ScrollText,      label: 'Audit Logs',               path: '/admin/audit-logs'           },
     ],
   },
+  {
+    label: 'SYSTEM',
+    items: [
+      { icon: Server,          label: 'System Health',            path: '/admin/system-health'        },
+    ],
+  },
 ]
 
 // ─── Page title lookup (used by single layout instance) ──────────────────────
@@ -75,7 +81,7 @@ const PAGE_TITLES = {
   '/admin/audit-logs':             'Audit Logs',
   '/admin/response-feedback':      'Response Feedback',
   '/admin/situational-awareness':  'Situational Analytics',
-
+  '/admin/system-health':          'System Health',
 }
 
 // ─── Web Audio alarm tone (synthesised — no audio file needed) ────────────────

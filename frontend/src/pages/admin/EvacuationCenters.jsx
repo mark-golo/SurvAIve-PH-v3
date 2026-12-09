@@ -13,6 +13,8 @@ import { GlassCard } from '../../components/ui/GlassCard'
 import { GlassInput, GlassSelect, GlassTextarea } from '../../components/ui/GlassInput'
 import { NeonButton } from '../../components/ui/NeonButton'
 import { StatCard } from '../../components/ui/StatCard'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import api from '../../lib/api'
 import { PROVINCES, getMunicipalities, getBarangays } from '../../lib/philippineLocations'
 import { useAuthStore } from '../../store/auth'
@@ -722,9 +724,9 @@ export function EvacuationCenters() {
                 </thead>
                 <tbody>
                   {loading
-                    ? <tr><td colSpan={7} className="px-4 py-8 text-center text-sm text-slate-500">Loading…</td></tr>
+                    ? <tr><td colSpan={7} className="px-4 py-6"><LoadingState /></td></tr>
                     : filtered.length === 0
-                      ? <tr><td colSpan={7} className="px-4 py-8 text-center text-sm text-slate-500">No evacuation centers found</td></tr>
+                      ? <tr><td colSpan={7} className="px-4 py-6"><EmptyState title="No evacuation centers found" /></td></tr>
                       : filtered.map(row => (
                           <>
                             <tr key={row.id} onClick={() => setSelectedId(row.id)}

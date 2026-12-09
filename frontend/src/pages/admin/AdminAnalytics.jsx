@@ -12,6 +12,9 @@ import {
 import { NeonButton } from '../../components/ui/NeonButton'
 import { GlassCard } from '../../components/ui/GlassCard'
 import { MetricCard } from '../../components/ui/MetricCard'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { PageHeader } from '../../components/ui/PageHeader'
 import api from '../../lib/api'
 import { getNetworkOnline, probeBackend, invalidateProbeCache, onNetworkChange } from '../../lib/capacitor'
 import { db } from '../../lib/db'
@@ -326,11 +329,7 @@ export function AdminAnalytics() {
   const surgeCount     = zones.filter(z => z.isSurging).length
   const totalUnrescued = zones.reduce((s, z) => s + z.unrescued, 0)
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-64 text-slate-400 text-sm">
-      <Brain size={16} className="mr-2 animate-pulse" /> Loading analytics…
-    </div>
-  )
+  if (loading) return <LoadingState message="Loading analytics…" />
 
   return (
     <>
@@ -351,6 +350,8 @@ export function AdminAnalytics() {
       )}
 
       <div className="p-4 space-y-4">
+
+        <PageHeader title="Situational Analytics" description="Real-time SOS data aggregation and emergency pattern analysis." />
 
         {/* ── SECTION A: Analytics ──────────────────────────────────────────── */}
 
@@ -476,13 +477,12 @@ export function AdminAnalytics() {
           ))}
         </div>
 
-        {/* Empty state */}
         {zones.length === 0 && (
-          <div className="glass rounded-2xl p-8 text-center border border-[rgba(255,255,255,0.06)]">
-            <Eye size={28} className="text-slate-600 mx-auto mb-3" />
-            <p className="text-sm text-slate-400 font-medium">No SOS reports received yet</p>
-            <p className="text-xs text-slate-600 mt-1">Situational analysis will appear as reports come in</p>
-          </div>
+          <EmptyState
+            title="No reports yet"
+            description="Situational analysis will appear as reports come in."
+            icon={Eye}
+          />
         )}
 
         {zones.length > 0 && (

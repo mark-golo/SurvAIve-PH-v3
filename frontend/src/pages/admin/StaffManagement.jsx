@@ -4,6 +4,9 @@ import { Plus, Pencil, Trash2, Search, UserCog, ShieldCheck, Radio, Eye, EyeOff,
 import { GlassCard } from '../../components/ui/GlassCard'
 import { GlassInput, GlassSelect } from '../../components/ui/GlassInput'
 import { NeonButton } from '../../components/ui/NeonButton'
+import { StatusBadge } from '../../components/ui/StatusBadge'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import api, { syncLocalStaffToCloud } from '../../lib/api'
 import { useAuthStore } from '../../store/auth'
 import { supabase } from '../../lib/supabase'
@@ -226,9 +229,9 @@ function AdminTable({ rows, loading, editId, form, setForm, showPw, setShowPw, e
       </thead>
       <tbody>
         {loading
-          ? <tr><td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-500">Loading…</td></tr>
+          ? <tr><td colSpan={5} className="px-4 py-6"><LoadingState /></td></tr>
           : rows.length === 0
-            ? <tr><td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-500">No admin accounts found</td></tr>
+            ? <tr><td colSpan={5} className="px-4 py-6"><EmptyState title="No admin accounts found" /></td></tr>
             : rows.map(row => (
                 <Fragment key={row.id}>
                   <tr className="border-b border-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.02)]">
@@ -267,9 +270,9 @@ function AgencyTable({ rows, loading, editId, form, setForm, showPw, setShowPw, 
       </thead>
       <tbody>
         {loading
-          ? <tr><td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-500">Loading…</td></tr>
+          ? <tr><td colSpan={5} className="px-4 py-6"><LoadingState /></td></tr>
           : rows.length === 0
-            ? <tr><td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-500">No agencies found</td></tr>
+            ? <tr><td colSpan={5} className="px-4 py-6"><EmptyState title="No agencies found" /></td></tr>
             : rows.map(row => (
                 <Fragment key={row.id}>
                   <tr className="border-b border-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.02)]">
@@ -308,9 +311,9 @@ function ResponderTable({ rows, loading, editId, form, setForm, showPw, setShowP
       </thead>
       <tbody>
         {loading
-          ? <tr><td colSpan={6} className="px-4 py-8 text-center text-sm text-slate-500">Loading…</td></tr>
+          ? <tr><td colSpan={6} className="px-4 py-6"><LoadingState /></td></tr>
           : rows.length === 0
-            ? <tr><td colSpan={6} className="px-4 py-8 text-center text-sm text-slate-500">No responders found</td></tr>
+            ? <tr><td colSpan={6} className="px-4 py-6"><EmptyState title="No responders found" /></td></tr>
             : rows.map(row => (
                 <Fragment key={row.id}>
                   <tr className="border-b border-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.02)]">
@@ -419,14 +422,6 @@ function TabBtn({ active, icon: Icon, label, onClick }) {
   )
 }
 
-function StatusBadge({ status }) {
-  const map = {
-    active:   { bg: 'bg-[rgba(34,197,94,0.1)]',   text: 'text-[#22c55e]', label: 'Active'   },
-    inactive: { bg: 'bg-[rgba(107,114,128,0.1)]', text: 'text-[#9ca3af]', label: 'Inactive' },
-  }
-  const s = map[status] ?? map.inactive
-  return <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${s.bg} ${s.text}`}>{s.label}</span>
-}
 
 function RowActions({ onEdit, onDelete }) {
   return (

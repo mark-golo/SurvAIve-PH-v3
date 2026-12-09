@@ -1,6 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Scale, RefreshCw, WifiOff, AlertTriangle, CheckCircle2, Clock, FileText, Printer, ChevronDown, ChevronUp, Info, Search, BookOpen, X } from 'lucide-react'
 import api, { logActivity } from '../../lib/api'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { searchPolicyKB } from '../../lib/ai/policyKnowledgeBase'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
 import { useAuthStore } from '../../store/auth'
@@ -601,14 +604,7 @@ export function PolicyIntelligence() {
   const policyAreas   = [...new Set(recommendations.map(r => r.category).filter(Boolean))].length
 
   // ── Render ────────────────────────────────────────────────────────────────
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64 text-slate-400 text-sm gap-2">
-        <Scale size={16} className="animate-pulse text-[#00d4ff]" />
-        Analyzing system data…
-      </div>
-    )
-  }
+  if (loading) return <LoadingState message="Analyzing system data…" />
 
   return (
     <>
@@ -630,31 +626,26 @@ export function PolicyIntelligence() {
       <div className="p-4 space-y-4">
 
         {/* Page header */}
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Scale size={16} className="text-[#00d4ff]" />
-              <h1 className="text-base font-bold text-white">Policy Intelligence Center</h1>
-            </div>
-            <p className="text-xs text-slate-400">Evidence-based disaster governance and strategic decision support.</p>
-            {dataRange && <p className="text-[10px] text-slate-600 mt-0.5">Data analyzed as of {dataRange}</p>}
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => { setBriefTime(new Date()); setShowBrief(v => !v) }}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-white bg-[rgba(0,212,255,0.15)] border border-[rgba(0,212,255,0.3)] hover:bg-[rgba(0,212,255,0.25)] transition-colors"
-            >
-              <FileText size={13} />
-              {showBrief ? 'Hide' : 'Generate'} Policy Brief
-            </button>
-            <button
-              onClick={() => load(true)}
-              disabled={refreshing}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs text-slate-400 border border-[rgba(255,255,255,0.1)] hover:text-white transition-colors disabled:opacity-40"
-            >
-              <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} /> Refresh
-            </button>
-          </div>
+        <PageHeader
+          title="Policy Intelligence Center"
+          description="Evidence-based disaster governance and strategic decision support."
+        />
+        {dataRange && <p className="text-[10px] text-slate-600 -mt-4">Data analyzed as of {dataRange}</p>}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => { setBriefTime(new Date()); setShowBrief(v => !v) }}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-white bg-[rgba(0,212,255,0.15)] border border-[rgba(0,212,255,0.3)] hover:bg-[rgba(0,212,255,0.25)] transition-colors"
+          >
+            <FileText size={13} />
+            {showBrief ? 'Hide' : 'Generate'} Policy Brief
+          </button>
+          <button
+            onClick={() => load(true)}
+            disabled={refreshing}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs text-slate-400 border border-[rgba(255,255,255,0.1)] hover:text-white transition-colors disabled:opacity-40"
+          >
+            <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} /> Refresh
+          </button>
         </div>
 
         {/* Situation snapshot — §5.6 current event summary */}
@@ -698,11 +689,11 @@ export function PolicyIntelligence() {
 
         {/* Recommendation cards */}
         {recommendations.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 py-16 text-slate-500">
-            <CheckCircle2 size={32} className="opacity-40 text-green-400" />
-            <p className="text-sm">No policy issues detected from current system records.</p>
-            <p className="text-xs text-slate-600">Record more emergency incidents, responder activity, or evacuation data for analysis.</p>
-          </div>
+          <EmptyState
+            title="No policy issues detected"
+            description="Record more emergency incidents, responder activity, or evacuation data for analysis."
+            icon={CheckCircle2}
+          />
         ) : (
           <div className="space-y-3">
             <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold">

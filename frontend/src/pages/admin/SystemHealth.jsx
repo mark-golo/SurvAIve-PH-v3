@@ -5,6 +5,7 @@ import { getNetworkOnline } from '../../lib/capacitor'
 import { db } from '../../lib/db'
 import { getAdminTheme } from '../../lib/victimTheme'
 import { useAuthStore } from '../../store/auth'
+import { PageHeader } from '../../components/ui/PageHeader'
 
 function HealthRow({ icon: Icon, label, value, status }) {
   const color = status === 'ok' ? 'var(--neon-green)' : status === 'warn' ? 'var(--neon-amber)' : 'var(--neon-red)'
@@ -73,21 +74,11 @@ export function SystemHealth() {
 
   return (
     <div className={`p-4 space-y-4${isLight ? ' light-theme' : ''}`}>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Activity size={16} style={{ color: 'var(--neon-blue)' }} />
-          <h2 className="text-sm font-bold text-white">System Health</h2>
-        </div>
-        <button
-          onClick={run}
-          disabled={loading}
-          aria-label="Refresh health status"
-          className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors disabled:opacity-50"
-        >
-          <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
-          {checkedAt ? `Checked at ${checkedAt}` : 'Check now'}
-        </button>
-      </div>
+      <PageHeader
+        title="System Health"
+        description="Real-time status of core platform services."
+        action={{ label: checkedAt ? `Checked at ${checkedAt}` : 'Check now', onClick: run }}
+      />
 
       <div className="glass rounded-2xl p-4">
         {!status ? (

@@ -10,6 +10,7 @@ import { TopBar, MobileNavBar } from '../../components/ui/NavBar'
 import { GlassCard } from '../../components/ui/GlassCard'
 import { NeonButton } from '../../components/ui/NeonButton'
 import { LogoutConfirmDialog } from '../../components/ui/LogoutConfirmDialog'
+import { LoadingState } from '../../components/ui/LoadingState'
 import { useAuthStore } from '../../store/auth'
 import { supabase } from '../../lib/supabase'
 import { setXamppHost, localFetch } from '../../lib/api'
@@ -240,7 +241,7 @@ export function ResponderSettings() {
   if (loading) return (
     <div className={`h-screen bg-mesh flex flex-col overflow-hidden${theme === 'light' ? ' light-theme' : ''}`}>
       <TopBar title="Settings" onBack />
-      <div className="flex items-center justify-center flex-1 text-slate-400 text-sm">Loading…</div>
+      <LoadingState />
       <MobileNavBar items={NAV} />
     </div>
   )

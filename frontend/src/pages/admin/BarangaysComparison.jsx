@@ -12,6 +12,8 @@ import {
 import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/auth'
 import api from '../../lib/api'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 /* ─── helpers ─── */
 const todayStr = () => new Date().toISOString().slice(0, 10)
@@ -462,18 +464,13 @@ export function BarangaysComparison() {
 
       {/* ─── empty / loading ─── */}
       {!data && !loading && (
-        <div className="text-center py-20 text-slate-500">
-          <Layers size={40} className="mx-auto mb-3 text-[#00d4ff] opacity-40" />
-          <p className="font-semibold">No municipality assigned to your account</p>
-          <p className="text-sm mt-1 text-slate-600">Contact your system administrator to assign a municipality</p>
-        </div>
+        <EmptyState
+          title="No municipality assigned"
+          description="Contact your system administrator to assign a municipality."
+          icon={Layers}
+        />
       )}
-      {loading && (
-        <div className="text-center py-20 text-[#00d4ff] animate-pulse">
-          <RefreshCw size={32} className="mx-auto mb-3 animate-spin" />
-          <p className="font-semibold">Aggregating municipal data…</p>
-        </div>
-      )}
+      {loading && <LoadingState message="Aggregating municipal data…" />}
 
       {hasData && (<>
 

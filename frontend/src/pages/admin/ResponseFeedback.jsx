@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Star, WifiOff, RefreshCw, SlidersHorizontal, MessageSquare } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
 import { useAuthStore } from '../../store/auth'
 import { logActivity } from '../../lib/api'
@@ -242,11 +244,9 @@ export function ResponseFeedback() {
       {/* Table */}
       <div className="glass rounded-2xl overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-slate-500 text-sm">Loading feedback…</div>
+          <LoadingState message="Loading feedback…" />
         ) : filtered.length === 0 ? (
-          <div className="p-8 text-center text-slate-500 text-sm">
-            No feedback records found for the selected filters.
-          </div>
+          <EmptyState title="No feedback records found" description="Try adjusting the filters." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">

@@ -11,6 +11,7 @@ import api from '../../lib/api'
 import { getNetworkOnline } from '../../lib/capacitor'
 import { getAdminTheme, resolveTheme } from '../../lib/victimTheme'
 import { LoadingState } from '../../components/ui/LoadingState'
+import { PageHeader } from '../../components/ui/PageHeader'
 
 const TABS = [
   { id: 'aar',        label: 'After-Action Report' },
@@ -791,15 +792,10 @@ export function EmergencyOpsReports() {
   return (
     <div className="p-4 space-y-4">
         {/* Header */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[rgba(0,212,255,0.1)] border border-[rgba(0,212,255,0.2)] flex items-center justify-center">
-            <FileText size={18} className="text-[#00d4ff]" />
-          </div>
-          <div>
-            <h1 className="text-base font-bold text-white">Emergency Operations Reports</h1>
-            <p className="text-[11px] text-slate-500">{muni ? `Municipality of ${muni}` : prov ? `Province of ${prov}` : 'All Jurisdictions'}</p>
-          </div>
-        </div>
+        <PageHeader
+          title="Emergency Operations Reports"
+          description={muni ? `Municipality of ${muni}` : prov ? `Province of ${prov}` : 'All Jurisdictions'}
+        />
 
         {/* Date range filter — hidden for Province Snapshots (has its own load button) */}
         {tab !== 'province' && <div className="glass-bright rounded-2xl p-4">

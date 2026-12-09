@@ -5,6 +5,8 @@ import {
   ChevronRight, Map, Sparkles, Settings, Home, MessageSquare,
 } from 'lucide-react'
 import { MobileNavBar, TopBar } from '../../components/ui/NavBar'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { useAuthStore } from '../../store/auth'
 import { getVictimTheme } from '../../lib/victimTheme'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
@@ -170,14 +172,9 @@ export function ResponseTrackingList() {
             <p className="text-sm">Response tracking requires an internet connection.</p>
           </div>
         ) : loading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="w-8 h-8 rounded-full border-2 border-[#00d4ff] border-t-transparent animate-spin" />
-          </div>
+          <LoadingState />
         ) : displayed.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 mt-12 text-slate-500">
-            <AlertOctagon size={28} />
-            <p className="text-sm text-center">No active incidents.</p>
-          </div>
+          <EmptyState title="No active incidents" icon={AlertOctagon} />
         ) : (
           displayed.map(r => {
             const st   = RESCUE_STATUS_LABELS[r.rescue_status] ?? { label: r.rescue_status, color: 'text-slate-400', bg: 'bg-slate-700' }

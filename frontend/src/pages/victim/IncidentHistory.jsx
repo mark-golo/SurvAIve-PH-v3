@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { Clock, ChevronRight, Map, Sparkles, Settings, Home, MessageSquare, RefreshCw } from 'lucide-react'
 import { MobileNavBar, TopBar } from '../../components/ui/NavBar'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { useAuthStore } from '../../store/auth'
 import { getVictimTheme } from '../../lib/victimTheme'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
@@ -204,16 +206,12 @@ export function IncidentHistory() {
 
       <main className="flex-1 overflow-y-auto px-4 pb-nav space-y-2 pt-2">
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="w-8 h-8 rounded-full border-2 border-[#00d4ff] border-t-transparent animate-spin" />
-          </div>
+          <LoadingState />
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 mt-12 text-slate-500">
-            <Clock size={28} />
-            <p className="text-sm text-center">
-              {tab === 'all' ? 'No SOS reports found.' : `No ${tab} incidents.`}
-            </p>
-          </div>
+          <EmptyState
+            title={tab === 'all' ? 'No SOS reports found' : `No ${tab} incidents`}
+            icon={Clock}
+          />
         ) : (
           filtered.map(r => {
             const st    = RESCUE_STATUS_LABELS[r.rescue_status] ?? { label: r.rescue_status, color: 'text-slate-400', bg: 'bg-slate-700' }

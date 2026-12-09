@@ -19,6 +19,7 @@ import { ERDIPanel } from '../../components/ui/ERDIPanel'
 import { AIReviewPanel } from '../../components/ui/AIReviewPanel'
 import { parseFieldNotes, summarizeSOS } from '../../lib/ai/responderIntelligence'
 import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 
 const ACTIONS = [
@@ -306,7 +307,7 @@ export function RescueDetail() {
   if (notFound || !victim) return (
     <div className={`min-h-screen bg-mesh flex flex-col pb-6${isLight ? ' light-theme' : ''}`}>
       <TopBar title="Rescue Detail" subtitle="Not found" onBack />
-      <div className="flex items-center justify-center flex-1 text-slate-400 text-sm">Victim not found</div>
+      <EmptyState title="Victim not found" description="This SOS report could not be loaded." />
       <MobileNavBar items={NAV} />
     </div>
   )

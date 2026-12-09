@@ -10,6 +10,7 @@ import {
 import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/auth'
 import api from '../../lib/api'
+import { LoadingState } from '../../components/ui/LoadingState'
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 const todayStr = () => new Date().toISOString().slice(0, 10)
@@ -364,11 +365,7 @@ export function SITREP() {
           </div>
         )}
 
-        {loading && (
-          <div className="flex-1 flex items-center justify-center">
-            <p className="text-slate-400 text-sm animate-pulse">Generating SITREP…</p>
-          </div>
-        )}
+        {loading && <LoadingState message="Generating SITREP…" />}
 
         {/* ── Report body ─────────────────────────────────────────────────── */}
         {hasData && !loading && (

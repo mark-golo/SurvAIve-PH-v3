@@ -5,6 +5,8 @@ import { Clock, WifiOff, Home, List, Map, Sparkles, Settings, RefreshCw } from '
 import { MobileNavBar, TopBar } from '../../components/ui/NavBar'
 import { PriorityCard } from '../../components/ui/PriorityCard'
 import { NeonButton } from '../../components/ui/NeonButton'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { getResponderTheme } from '../../lib/victimTheme'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
 import { supabase } from '../../lib/supabase'
@@ -142,9 +144,7 @@ export function ResponderHistory() {
             <p className="text-sm">Incident history requires an internet connection.</p>
           </div>
         ) : loading ? (
-          <div className="flex items-center justify-center py-16">
-            <div className="w-8 h-8 rounded-full border-2 border-[#00d4ff] border-t-transparent animate-spin" />
-          </div>
+          <LoadingState />
         ) : (
           <>
             <AnimatePresence>
@@ -164,10 +164,7 @@ export function ResponderHistory() {
             </AnimatePresence>
 
             {filtered.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-16 text-center">
-                <Clock size={28} className="text-slate-500 mb-3" />
-                <p className="text-slate-500 text-sm">No completed rescues in this filter</p>
-              </div>
+              <EmptyState title="No completed rescues" description="Rescues in this filter will appear here." icon={Clock} />
             )}
           </>
         )}

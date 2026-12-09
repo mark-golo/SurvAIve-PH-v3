@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Star, CheckCircle, WifiOff, AlertOctagon, Send, ChevronLeft, Home, MessageSquare, Map, Sparkles, Settings } from 'lucide-react'
 import { TopBar, MobileNavBar } from '../../components/ui/NavBar'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { useAuthStore } from '../../store/auth'
 import { getVictimTheme } from '../../lib/victimTheme'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
@@ -177,9 +179,7 @@ export function RescueFeedback() {
     return (
       <div className={`h-screen flex flex-col bg-mesh${isLight ? ' light-theme' : ''}`}>
         <TopBar title="Tell Us About Your Experience" onBack />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="w-8 h-8 rounded-full border-2 border-[#00d4ff] border-t-transparent animate-spin" />
-        </div>
+        <LoadingState />
         <MobileNavBar items={NAV} />
       </div>
     )
@@ -189,13 +189,12 @@ export function RescueFeedback() {
     return (
       <div className={`h-screen flex flex-col bg-mesh${isLight ? ' light-theme' : ''}`}>
         <TopBar title="Tell Us About Your Experience" onBack />
-        <div className="flex flex-col items-center gap-3 mt-16 text-slate-500 p-4">
-          <AlertOctagon size={28} />
-          <p className="text-sm text-center">
-            {!report ? 'SOS report not found.' : 'Feedback is only available after rescue is completed.'}
-          </p>
-          <button onClick={() => navigate(`/sos/${id}`)} className="text-xs text-[#00d4ff] underline">Back to Tracking</button>
-        </div>
+        <EmptyState
+          title={!report ? 'SOS report not found' : 'Feedback unavailable'}
+          description={!report ? undefined : 'Feedback is only available after rescue is completed.'}
+          icon={AlertOctagon}
+          action={{ label: 'Back to Tracking', onClick: () => navigate(`/sos/${id}`) }}
+        />
         <MobileNavBar items={NAV} />
       </div>
     )

@@ -4,6 +4,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { Home, Map, Sparkles, Settings, MessageSquare, Navigation, AlertTriangle, Tent, LocateFixed, Route, Play, Square } from 'lucide-react'
 import { TopBar, MobileNavBar } from '../../components/ui/NavBar'
+import { LoadingState } from '../../components/ui/LoadingState'
 import api from '../../lib/api'
 import { useAuthStore } from '../../store/auth'
 import { getVictimTheme } from '../../lib/victimTheme'
@@ -489,7 +490,7 @@ export function LocalMap() {
       <div className="px-4 pb-2 space-y-2">
         <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">All Evacuation Centers</p>
         {loading
-          ? <p className="text-xs text-slate-500">Loading centers…</p>
+          ? <LoadingState message="Loading centers…" />
           : centers.map(c => {
               const isNearest = c.id === nearestId
               const dist = userPos ? haversine(userPos, [c.lat, c.lng]).toFixed(2) : null

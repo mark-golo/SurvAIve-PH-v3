@@ -7,6 +7,7 @@ import { TopBar, MobileNavBar } from '../../components/ui/NavBar'
 import { PriorityCard } from '../../components/ui/PriorityCard'
 import { NeonButton } from '../../components/ui/NeonButton'
 import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import api from '../../lib/api'
 import { useAuthStore } from '../../store/auth'
 import { supabase } from '../../lib/supabase'
@@ -161,9 +162,7 @@ export function VictimQueue() {
         {loading ? (
           <LoadingState message="Loading queue…" />
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <p className="text-slate-500 text-sm">No victims in this filter</p>
-          </div>
+          <EmptyState title="No victims in this filter" description="Try a different priority filter." />
         ) : null}
       </main>
 

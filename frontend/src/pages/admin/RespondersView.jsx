@@ -2,6 +2,8 @@
 import { Radio, MapPin, ChevronDown } from 'lucide-react'
 
 import { StatusBadge } from '../../components/ui/StatusBadge'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import api from '../../lib/api'
 import { useAuthStore } from '../../store/auth'
 import { supabase } from '../../lib/supabase'
@@ -176,10 +178,9 @@ export function RespondersView() {
             ))}
           </div>
 
-          {sosLoading && <p className="text-sm text-slate-500 text-center py-8">Loading…</p>}
-
+          {sosLoading && <LoadingState message="Loading reports…" />}
           {!sosLoading && filteredReports.length === 0 && (
-            <p className="text-sm text-slate-500 text-center py-8">No SOS reports found</p>
+            <EmptyState title="No SOS reports found" />
           )}
 
           {filteredReports.map(r => {
@@ -271,13 +272,9 @@ export function RespondersView() {
         <aside className="w-full lg:w-72 glass border-t lg:border-t-0 lg:border-l border-[rgba(255,255,255,0.08)] p-4 space-y-3 overflow-y-auto">
           <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Rescue Teams</p>
 
-          {loading && <p className="text-sm text-slate-500 text-center py-8">Loading…</p>}
-
+          {loading && <LoadingState message="Loading responders…" />}
           {!loading && responders.length === 0 && (
-            <div className="text-center py-8">
-              <Radio size={24} className="text-slate-600 mx-auto mb-2" />
-              <p className="text-slate-500 text-sm">No responders found</p>
-            </div>
+            <EmptyState title="No responders found" icon={Radio} />
           )}
 
           {responders.map(r => (

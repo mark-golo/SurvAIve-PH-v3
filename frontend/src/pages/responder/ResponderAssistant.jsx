@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { TopBar, MobileNavBar } from '../../components/ui/NavBar'
 import { GlassCard } from '../../components/ui/GlassCard'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { GlassTextarea } from '../../components/ui/GlassInput'
 import { NeonButton } from '../../components/ui/NeonButton'
 import { useAuthStore } from '../../store/auth'
@@ -144,7 +145,7 @@ export function ResponderAssistant() {
         {/* ── Briefings ─────────────────────────────────────────────────────── */}
         {tab === 'briefings' && (
           briefings.length === 0 ? (
-            <GlassCard><p className="text-xs text-slate-400 text-center py-4">No active SOS reports to brief.</p></GlassCard>
+            <EmptyState title="No active SOS reports" description="Briefings will appear when new reports come in." />
           ) : briefings.map(({ id, s }) => (
             <motion.div key={id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
               <GlassCard>
@@ -228,7 +229,7 @@ export function ResponderAssistant() {
               )
             })}
             {ranked.length === 0 && (
-              <GlassCard><p className="text-xs text-slate-400 text-center py-4">No active reports to rank.</p></GlassCard>
+              <EmptyState title="No active reports to rank" />
             )}
             <p className="text-[10px] text-slate-500 text-center">
               Suggested order only — operational prioritization remains your decision.
@@ -535,9 +536,7 @@ export function ResponderAssistant() {
                 </GlassCard>
 
                 {kbResults.length === 0 ? (
-                  <GlassCard>
-                    <p className="text-xs text-slate-400 text-center py-3">No procedures match your search.</p>
-                  </GlassCard>
+                  <EmptyState title="No procedures match" description="Try a different search term." />
                 ) : kbResults.map(entry => (
                   <button key={entry.id} type="button" onClick={() => setKbEntry(entry)}
                     className="w-full text-left">

@@ -20,11 +20,13 @@ const SAFETY_STATUSES = new Set(['sos_sent', 'rescued', 'unknown'])
 
 export function ConstituentRegistry() {
   const { scope } = useAuthStore()
+  const PAGE_SIZE = 25
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [barangayFilter, setBarangayFilter] = useState('all')
+  const [page, setPage] = useState(0)
   const [showAdd, setShowAdd] = useState(false)
   const [editId, setEditId] = useState(null)
   const [editForm, setEditForm] = useState({})
@@ -138,6 +140,11 @@ export function ConstituentRegistry() {
     if (statusFilter !== 'all' && c.status !== statusFilter) return false
     return true
   })
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const safePage = Math.min(page, totalPages - 1)
+  const paged = filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE)
+
+  useEffect(() => { setPage(0) }, [search, barangayFilter, statusFilter])
 
   const summary = {
     total: data.length,
@@ -256,7 +263,7 @@ export function ConstituentRegistry() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map(c => {
+                {paged.map(c => {
                   return (
                     <>
                       <tr key={c.id} className="border-b border-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.02)]">
@@ -354,6 +361,29 @@ export function ConstituentRegistry() {
             </table>
           </div>
         </div>
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-xs text-slate-600">
+              Page {safePage + 1} of {totalPages} · {filtered.length} record{filtered.length !== 1 ? 's' : ''}
+            </span>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setPage(p => Math.max(0, p - 1))}
+                disabled={safePage === 0}
+                className="px-3 py-1 rounded-lg text-xs font-semibold glass border border-[rgba(255,255,255,0.08)] text-slate-400 hover:text-white transition-colors disabled:opacity-30"
+              >
+                Prev
+              </button>
+              <button
+                onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
+                disabled={safePage >= totalPages - 1}
+                className="px-3 py-1 rounded-lg text-xs font-semibold glass border border-[rgba(255,255,255,0.08)] text-slate-400 hover:text-white transition-colors disabled:opacity-30"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
         <p className="text-xs text-slate-600 text-right">{filtered.length} of {data.length} constituents</p>
       </div>
   )

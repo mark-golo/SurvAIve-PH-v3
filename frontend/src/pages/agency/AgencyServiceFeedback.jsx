@@ -4,6 +4,8 @@ import { supabase } from '../../lib/supabase'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
 import { useAuthStore } from '../../store/auth'
 import { fmtSosId } from '../../lib/format'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 
 function StarDisplay({ rating }) {
   if (!rating) return <span className="text-slate-500">—</span>
@@ -107,14 +109,9 @@ export function AgencyServiceFeedback() {
 
       {/* Reviews */}
       {loading ? (
-        <div className="space-y-2">
-          {[1,2,3].map(i => <div key={i} className="glass rounded-2xl h-16 animate-pulse" />)}
-        </div>
+        <LoadingState message="Loading feedback…" />
       ) : rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 mt-12 text-slate-500">
-          <Star size={28} />
-          <p className="text-sm">No feedback received yet.</p>
-        </div>
+        <EmptyState title="No feedback received yet" description="Feedback will appear after completed rescues." icon={Star} />
       ) : (
         <div className="space-y-2">
           {rows.map(r => (

@@ -10,6 +10,9 @@ import { fetchWeather } from '../../lib/weatherService'
 
 import { NeonButton } from '../../components/ui/NeonButton'
 import { GlassCard } from '../../components/ui/GlassCard'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { PageHeader } from '../../components/ui/PageHeader'
 import api, { logActivity } from '../../lib/api'
 import { getNetworkOnline, probeBackend, invalidateProbeCache, onNetworkChange } from '../../lib/capacitor'
 import { db } from '../../lib/db'
@@ -370,11 +373,7 @@ export function SituationalAwareness() {
   const surgeCount   = zones.filter(z => z.isSurging).length
   const totalUnrescued = zones.reduce((s, z) => s + z.unrescued, 0)
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-64 text-slate-400 text-sm">
-      <Brain size={16} className="mr-2 animate-pulse" /> Analysing SOS data…
-    </div>
-  )
+  if (loading) return <LoadingState message="Analysing SOS data…" />
 
   return (
     <>
@@ -397,27 +396,20 @@ export function SituationalAwareness() {
       <div className="p-4 space-y-4">
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 flex-wrap">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Brain size={18} className="text-violet-400" />
-              <h2 className="text-sm font-black text-white">AI-Assisted Situational Analytics</h2>
-            </div>
-            <p className="text-[11px] text-slate-400">
-              Aggregating {reports.length} SOS report{reports.length !== 1 ? 's' : ''} across {zones.length} barangay{zones.length !== 1 ? 's' : ''} · {muni ?? 'All municipalities'}
-            </p>
-          </div>
-          <div className="flex flex-col items-end gap-1">
-            {!offlineMode && lastFetchedAt && (
-              <span className="text-[10px] text-slate-500">
-                Last refreshed {lastFetchedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-              </span>
-            )}
-            <NeonButton size="sm" variant="ghost" onClick={load} loading={syncing}>
-              <RefreshCw size={12} className={syncing ? 'animate-spin' : ''} />
-              <span className="ml-1.5">Refresh</span>
-            </NeonButton>
-          </div>
+        <PageHeader
+          title="Situational Analytics"
+          description={`Aggregating ${reports.length} SOS report${reports.length !== 1 ? 's' : ''} across ${zones.length} barangay${zones.length !== 1 ? 's' : ''} · ${muni ?? 'All municipalities'}`}
+        />
+        <div className="flex items-center justify-end gap-2 -mt-4">
+          {!offlineMode && lastFetchedAt && (
+            <span className="text-[10px] text-slate-500">
+              Last refreshed {lastFetchedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            </span>
+          )}
+          <NeonButton size="sm" variant="ghost" onClick={load} loading={syncing}>
+            <RefreshCw size={12} className={syncing ? 'animate-spin' : ''} />
+            <span className="ml-1.5">Refresh</span>
+          </NeonButton>
         </div>
 
         {/* Summary stat cards */}
@@ -439,13 +431,12 @@ export function SituationalAwareness() {
           ))}
         </div>
 
-        {/* Empty state */}
         {zones.length === 0 && (
-          <div className="glass rounded-2xl p-8 text-center border border-[rgba(255,255,255,0.06)]">
-            <Eye size={28} className="text-slate-600 mx-auto mb-3" />
-            <p className="text-sm text-slate-400 font-medium">No SOS reports received yet</p>
-            <p className="text-xs text-slate-600 mt-1">Situational analysis will appear as reports come in</p>
-          </div>
+          <EmptyState
+            title="No reports yet"
+            description="Situational analysis will appear as reports come in."
+            icon={Eye}
+          />
         )}
 
         {zones.length > 0 && (

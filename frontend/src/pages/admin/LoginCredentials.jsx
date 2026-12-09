@@ -3,6 +3,8 @@ import { Search, KeyRound } from 'lucide-react'
 import { GlassCard } from '../../components/ui/GlassCard'
 import { GlassInput } from '../../components/ui/GlassInput'
 import { StatusBadge } from '../../components/ui/StatusBadge'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import api from '../../lib/api'
 import { supabase } from '../../lib/supabase'
 
@@ -69,9 +71,9 @@ export function LoginCredentials() {
         />
 
         {loading ? (
-          <p className="text-xs text-slate-500 text-center py-8">Loading…</p>
+          <LoadingState />
         ) : filtered.length === 0 ? (
-          <p className="text-xs text-slate-500 text-center py-8">No accounts found.</p>
+          <EmptyState title="No accounts found" />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">

@@ -205,6 +205,13 @@ export function FieldMap() {
     <div className={`min-h-screen bg-mesh flex flex-col pb-nav${isLight ? ' light-theme' : ''}`}>
       <TopBar title="Field Map" subtitle={profile?.assigned_zone ?? 'Field Map'} onBack />
 
+      {gpsError && (
+        <div className="mx-3 mt-2 flex items-center gap-2 px-3 py-2 rounded-xl bg-[rgba(245,158,11,0.12)] border border-[rgba(245,158,11,0.3)] text-[#f59e0b] text-xs">
+          <span className="font-semibold">GPS unavailable</span>
+          <span className="text-[#f59e0b]/70">— your position cannot be tracked. Check location permissions.</span>
+        </div>
+      )}
+
       {/* Map */}
       <div className="flex-1 mx-3 mt-2 mb-2 rounded-2xl overflow-hidden border border-[rgba(255,255,255,0.08)]" style={{ minHeight: '420px' }}>
         <MapContainer
