@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Star, CheckCircle, WifiOff, AlertOctagon, Send, ChevronLeft, Home, MessageSquare, Map, Sparkles, Settings } from 'lucide-react'
+import { Star, CheckCircle, WifiOff, AlertOctagon, Send, ChevronLeft, Home, MessageSquare, Map, Sparkles, Settings, Loader } from 'lucide-react'
 import { TopBar, MobileNavBar } from '../../components/ui/NavBar'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -305,7 +305,7 @@ export function RescueFeedback() {
               : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
           }`}>
           {submitting
-            ? <div className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />
+            ? <Loader size={15} className="animate-spin" />
             : <><Send size={15} /> Submit Feedback</>
           }
         </button>

@@ -5,6 +5,8 @@ import { NeonButton } from '../../components/ui/NeonButton'
 import { GlassInput, GlassSelect } from '../../components/ui/GlassInput'
 import { GlassCard } from '../../components/ui/GlassCard'
 import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { PageHeader } from '../../components/ui/PageHeader'
 import api, { localFetch } from '../../lib/api'
 import { generateVictimId } from '../../lib/deviceAuth'
 import { supabase } from '../../lib/supabase'
@@ -181,6 +183,7 @@ export function ConstituentRegistry() {
 
   return (
     <div className="p-4 space-y-4">
+        <PageHeader title="Constituent Registry" description="Registered community members and their account status." />
         {/* Summary cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <SummaryChip label="Registered"   value={summary.total}   color="var(--neon-blue)" />
@@ -263,6 +266,9 @@ export function ConstituentRegistry() {
                 </tr>
               </thead>
               <tbody>
+                {paged.length === 0 && (
+                  <tr><td colSpan={9} className="px-4 py-6"><EmptyState title="No constituents found" description="Try adjusting the search or filter." /></td></tr>
+                )}
                 {paged.map(c => {
                   return (
                     <>

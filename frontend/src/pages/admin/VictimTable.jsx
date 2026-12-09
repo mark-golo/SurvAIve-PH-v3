@@ -6,6 +6,7 @@ import { StatusBadge } from '../../components/ui/StatusBadge'
 import { NeonButton } from '../../components/ui/NeonButton'
 import { GlassInput, GlassSelect } from '../../components/ui/GlassInput'
 import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
 import api from '../../lib/api'
 import { useAuthStore } from '../../store/auth'
@@ -313,6 +314,9 @@ export function VictimTable() {
                 </tr>
               </thead>
               <tbody>
+                {displayed.length === 0 && (
+                  <tr><td colSpan={COLUMNS.length} className="px-4 py-6"><EmptyState title="No victims found" description="No matching records for the current filters." /></td></tr>
+                )}
                 {displayed.map((r, i) => (
                   <tr key={r.id}
                     className={`border-b border-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.02)] transition-colors ${

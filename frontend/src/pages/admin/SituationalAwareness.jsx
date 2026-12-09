@@ -502,9 +502,7 @@ export function SituationalAwareness() {
                 <div className="mt-3">
                   <p className="text-[10px] text-slate-500 uppercase tracking-wider mb-2 px-1">GPS Cluster Map</p>
                   {clusters.length === 0 ? (
-                    <div className="glass rounded-xl p-4 text-center border border-[rgba(255,255,255,0.06)]">
-                      <p className="text-xs text-slate-500">No GPS coordinates available for spatial clustering.</p>
-                    </div>
+                    <EmptyState title="No GPS data" description="GPS coordinates are needed for spatial clustering." />
                   ) : (
                     <div className="rounded-xl overflow-hidden border border-[rgba(255,255,255,0.08)]" style={{ height: 240 }}>
                       <MapContainer
@@ -940,7 +938,7 @@ export function SituationalAwareness() {
                     )}
                   </div>
                   {safetyAgg.length === 0 ? (
-                    <p className="text-xs text-slate-500 text-center py-6">No constituent records found.</p>
+                    <EmptyState title="No constituent records" description="Safety breakdown will appear once constituents are registered." />
                   ) : (
                     <div className="space-y-2.5">
                       {safetyAgg.map(row => (

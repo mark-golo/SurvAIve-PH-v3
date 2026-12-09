@@ -527,7 +527,7 @@ export function BarangaysComparison() {
                 </thead>
                 <tbody>
                   {tableRows.length === 0 && (
-                    <tr><td colSpan={10} className="text-center py-8 text-slate-600 text-sm">No barangays found</td></tr>
+                    <tr><td colSpan={10} className="px-4 py-6"><EmptyState title="No barangays found" /></td></tr>
                   )}
                   {tableRows.map((r, i) => {
                     const rc = rateColor(r.resolutionRate)
