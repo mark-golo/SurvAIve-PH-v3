@@ -108,7 +108,7 @@ function AARReport({ muni, prov, fromDate, toDate }) {
         .select('id, barangay, rescue_status, ai_priority_score, people_count')
         .gte('created_at', fromDate + 'T00:00:00')
         .lte('created_at', toDate + 'T23:59:59')
-      if (muni) q = q.or(`municipality.eq.${muni},municipality.is.null`)
+      if (muni) q = q.or(`municipality.eq."${muni}",municipality.is.null`)
       else if (prov) q = q.eq('province', prov)
       const { data: rows } = await q
 
@@ -244,7 +244,7 @@ function DailyReport({ muni, prov, fromDate }) {
 
       let sosQ = supabase.from('sos_reports').select('id, rescue_status')
         .gte('created_at', dayStart).lte('created_at', dayEnd)
-      if (muni) sosQ = sosQ.or(`municipality.eq.${muni},municipality.is.null`)
+      if (muni) sosQ = sosQ.or(`municipality.eq."${muni}",municipality.is.null`)
       else if (prov) sosQ = sosQ.eq('province', prov)
 
       let wcQ = supabase.from('welfare_checks').select('id', { count: 'exact', head: true })
@@ -414,7 +414,7 @@ function RespondersReport({ muni, prov, fromDate, toDate }) {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      let rQ = supabase.from('responders').select('id, name, unit, zone, duty_status')
+      let rQ = supabase.from('responders').select('id, name, unit_name, assigned_zone, duty_status')
       if (muni) rQ = rQ.eq('municipality', muni)
       else if (prov) rQ = rQ.eq('province', prov)
 
@@ -423,7 +423,7 @@ function RespondersReport({ muni, prov, fromDate, toDate }) {
         .not('assigned_responder_id', 'is', null)
         .gte('created_at', fromDate + 'T00:00:00')
         .lte('created_at', toDate + 'T23:59:59')
-      if (muni) sosQ = sosQ.or(`municipality.eq.${muni},municipality.is.null`)
+      if (muni) sosQ = sosQ.or(`municipality.eq."${muni}",municipality.is.null`)
       else if (prov) sosQ = sosQ.eq('province', prov)
 
       const [rRes, sosRes] = await Promise.all([rQ, sosQ])
@@ -452,7 +452,7 @@ function RespondersReport({ muni, prov, fromDate, toDate }) {
     if (!data) return
     const body = `
       <table><tr><th>Name</th><th>Unit</th><th>Zone</th><th>Duty Status</th><th>Cases Assigned</th><th>Rescued</th><th>Success Rate</th></tr>
-        ${data.map(r => `<tr><td>${r.name ?? '—'}</td><td>${r.unit ?? '—'}</td><td>${r.zone ?? '—'}</td><td>${r.duty_status ?? '—'}</td><td>${r.cases}</td><td>${r.rescued}</td><td>${r.cases > 0 ? Math.round(r.rescued/r.cases*100) + '%' : '—'}</td></tr>`).join('')}
+        ${data.map(r => `<tr><td>${r.name ?? '—'}</td><td>${r.unit_name ?? '—'}</td><td>${r.assigned_zone ?? '—'}</td><td>${r.duty_status ?? '—'}</td><td>${r.cases}</td><td>${r.rescued}</td><td>${r.cases > 0 ? Math.round(r.rescued/r.cases*100) + '%' : '—'}</td></tr>`).join('')}
       </table>`
     printReport('Responder Operations Report', muni, prov, body)
   }
@@ -480,8 +480,8 @@ function RespondersReport({ muni, prov, fromDate, toDate }) {
           heads={['Name', 'Unit', 'Zone', 'Duty Status', 'Cases', 'Rescued', 'Success Rate']}
           rows={data.map(r => [
             r.name ?? '—',
-            r.unit ?? '—',
-            r.zone ?? '—',
+            r.unit_name ?? '—',
+            r.assigned_zone ?? '—',
             r.duty_status ?? '—',
             r.cases,
             r.rescued,
@@ -610,7 +610,7 @@ function AIReport({ muni, prov, fromDate, toDate }) {
         .gte('created_at', fromDate + 'T00:00:00')
         .lte('created_at', toDate + 'T23:59:59')
         .not('ai_priority_score', 'is', null)
-      if (muni) q = q.or(`municipality.eq.${muni},municipality.is.null`)
+      if (muni) q = q.or(`municipality.eq."${muni}",municipality.is.null`)
       else if (prov) q = q.eq('province', prov)
       const { data: rows } = await q
 

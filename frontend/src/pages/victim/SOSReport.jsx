@@ -14,6 +14,7 @@ import { NeonButton } from '../../components/ui/NeonButton'
 import { useAuthStore } from '../../store/auth'
 import { db } from '../../lib/db'
 import api from '../../lib/api'
+import { supabase } from '../../lib/supabase'
 import { getVictimTheme } from '../../lib/victimTheme'
 import { getNetworkOnline, onNetworkChange, probeBackend } from '../../lib/capacitor'
 import { sendEmergencySMS, openSMSApp, isSMSCapable } from '../../lib/smsPlugin'
@@ -328,11 +329,23 @@ export function SOSReport() {
     try {
       const res = await api.post('/sos', payload)
       setPriorityScore(res.ai_priority_score)
-      if (res.id != null) setNewSosId(res.id)
+      let resolvedId = res.id ?? null
+      if (resolvedId == null) {
+        try {
+          const since = new Date(Date.now() - 60000).toISOString()
+          const { data: found } = await supabase
+            .from('sos_reports').select('id')
+            .eq('mesh_packet_id', realPacketId)
+            .gte('created_at', since)
+            .single()
+          if (found?.id) resolvedId = found.id
+        } catch {}
+      }
+      if (resolvedId != null) setNewSosId(resolvedId)
       // Cache locally so SOSCenter can show it immediately without Supabase SELECT access.
       db.addConfirmedSOS({
         ...payload,
-        id:                res.id ?? null,
+        id:                resolvedId,
         rescue_status:     'pending',
         ai_priority_score: res.ai_priority_score ?? 50,
         created_at:        new Date().toISOString(),
@@ -675,6 +688,7 @@ export function SOSReport() {
             <option value="trapped">Trapped</option>
             <option value="injured">Injured</option>
             <option value="missing">Missing</option>
+            <option value="stranded">Stranded</option>
             <option value="safe">Safe / Need Supplies</option>
           </GlassSelect>
         </GlassCard>

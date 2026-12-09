@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -55,6 +55,7 @@ export function VictimAssistant() {
   const [geoLocation, setGeoLocation] = useState(null)  // { barangay, city } from Nominatim
   const [coords,      setCoords]      = useState(null)  // { latitude, longitude }
   const [micActive,   setMicActive]   = useState(false)
+  const recognitionRef = useRef(null)
 
   const hasSpeech = typeof window !== 'undefined' &&
     ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)
@@ -165,7 +166,11 @@ export function VictimAssistant() {
                 type="button"
                 title={micActive ? 'Stop dictation' : 'Dictate description'}
                 onClick={() => {
-                  if (micActive) return
+                  if (micActive) {
+                    recognitionRef.current?.stop()
+                    setMicActive(false)
+                    return
+                  }
                   const SR = window.SpeechRecognition ?? window.webkitSpeechRecognition
                   const rec = new SR()
                   rec.lang = 'en-PH'
@@ -176,6 +181,7 @@ export function VictimAssistant() {
                   }
                   rec.onend = () => setMicActive(false)
                   rec.onerror = () => setMicActive(false)
+                  recognitionRef.current = rec
                   setMicActive(true)
                   rec.start()
                 }}

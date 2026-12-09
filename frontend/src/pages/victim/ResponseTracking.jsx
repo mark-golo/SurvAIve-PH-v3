@@ -204,11 +204,22 @@ export function ResponseTracking() {
 
       // Fetch assigned responder's current GPS location
       if (r?.assigned_responder_id && isOnline) {
+        let responderData = null
         try {
           const { data } = await supabase
             .rpc('get_responder_location_for_sos', { p_sos_id: Number(id) })
-          setResponder(data?.[0] ?? null)
+          responderData = data?.[0] ?? null
         } catch {}
+        if (!responderData) {
+          try {
+            const { data } = await supabase.from('responders')
+              .select('id, name, lat, lng, last_seen_at')
+              .eq('id', r.assigned_responder_id)
+              .single()
+            responderData = data ?? null
+          } catch {}
+        }
+        setResponder(responderData)
       }
       setLastSync(new Date())
     } catch (err) {

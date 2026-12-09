@@ -168,6 +168,7 @@ export function ResponderHome() {
   // ── GPS location tracking ─────────────────────────────────────────────────
   useEffect(() => {
     let watchId = null
+    let active = true
     Geolocation.watchPosition({ enableHighAccuracy: true }, (pos, err) => {
       if (err) return
       const id = responderIdRef.current
@@ -186,8 +187,14 @@ export function ResponderHome() {
       lastGpsUpdateRef.current = { ts: now, lat, lng }
       supabase.from('responders').update({ lat, lng, last_seen_at: new Date().toISOString() })
         .eq('id', id).then(() => {})
-    }).then(id => { watchId = id })
-    return () => { if (watchId !== null) Geolocation.clearWatch({ id: watchId }) }
+    }).then(id => {
+      if (!active) { Geolocation.clearWatch({ id }); return }
+      watchId = id
+    })
+    return () => {
+      active = false
+      if (watchId !== null) Geolocation.clearWatch({ id: watchId })
+    }
   }, [])
 
   // ── Load SOS list ─────────────────────────────────────────────────────────

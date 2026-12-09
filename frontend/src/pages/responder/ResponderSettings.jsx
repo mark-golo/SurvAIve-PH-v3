@@ -219,7 +219,8 @@ export function ResponderSettings() {
         // Only fall through to Supabase Auth when XAMPP is completely unreachable
         // (no HTTP response = no status code). A 401 from XAMPP means the current
         // password was wrong — do NOT bypass that check by falling through.
-        if (!localErr.status && getNetworkOnline()) {
+        const isTimeout = localErr.name === 'AbortError' || String(localErr.message).includes('timeout')
+        if (!isTimeout && !localErr.status && getNetworkOnline()) {
           const { error: updErr } = await supabase.auth.updateUser({ password: newPw })
           if (updErr) throw new Error(updErr.message ?? 'Failed to change password.')
         } else {

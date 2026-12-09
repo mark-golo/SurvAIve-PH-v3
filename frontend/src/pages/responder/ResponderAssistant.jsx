@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
@@ -65,7 +65,7 @@ export function ResponderAssistant() {
   const [listening,  setListening]  = useState(false)
   const recognitionRef = useRef(null)
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     setLoading(true)
     try {
       const url = muni
@@ -78,9 +78,9 @@ export function ResponderAssistant() {
     try { setResponders(await api.get('/responders') ?? []) } catch { setResponders([]) }
     try { setCenters(await api.get('/evacuation_centers') ?? []) } catch { setCenters([]) }
     setLoading(false)
-  }
+  }, [muni])
 
-  useEffect(() => { refresh() }, [])
+  useEffect(() => { refresh() }, [refresh])
 
   // Stop SpeechRecognition on unmount to prevent hanging microphone sessions
   useEffect(() => {

@@ -198,7 +198,7 @@ export function BarangaysComparison() {
         if (r.rescue_status === 'cannot_reach') s.cannotReach++
         if (['pending','en_route','on_scene'].includes(r.rescue_status)) s.pending++
         if ((r.special_conditions ?? '').trim()) s.assistance++
-        s.hoursSum += (Date.now() - new Date(r.created_at).getTime()) / 3_600_000
+        if (r.created_at) s.hoursSum += (Date.now() - new Date(r.created_at).getTime()) / 3_600_000
       })
 
       const brgyRows = Object.entries(brgyStats).map(([name, s]) => ({

@@ -193,10 +193,11 @@ export function SITREP() {
       const url = muni ? `/sos?municipality=${encodeURIComponent(muni)}` : '/sos'
       const [allSos, vicRes] = await Promise.all([
         api.get(url),
-        supabase
-          .from('victims')
-          .select('id, barangay')
-          .eq('municipality', muni ?? ''),
+        (() => {
+          let vicQ = supabase.from('victims').select('id, barangay')
+          if (muni) vicQ = vicQ.eq('municipality', muni)
+          return vicQ
+        })(),
       ])
       const sosList = (allSos ?? []).filter(r => {
         const ts = r.created_at ?? r.timestamp ?? null

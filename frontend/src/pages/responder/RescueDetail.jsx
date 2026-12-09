@@ -83,6 +83,7 @@ export function RescueDetail() {
           priority: row.priority ?? 'HIGH',
           people_count: row.people_count,
           barangay: row.barangay,
+          municipality: row.municipality ?? null,
           lat: row.lat, lng: row.lng,
           notes: row.notes,
           contact: row.contact_number,
@@ -239,7 +240,7 @@ export function RescueDetail() {
         payload.confirmed_at = new Date().toISOString()
       }
       if (newStatus === 'acknowledged') {
-        payload.confirmed_by_name = responderProfile?.name ?? 'responder'
+        payload.confirmed_by_name = responderProfile?.name ?? null
       }
       try {
         await api.put(`/sos/${victim.id}`, payload)

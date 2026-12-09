@@ -69,6 +69,7 @@ export function SOSButton({ onTrigger, disabled = false }) {
           onMouseLeave={cancelPress}
           onTouchStart={startPress}
           onTouchEnd={cancelPress}
+          onTouchCancel={cancelPress}
           disabled={disabled}
           className={`
             relative w-32 h-32 rounded-full font-black text-2xl tracking-widest

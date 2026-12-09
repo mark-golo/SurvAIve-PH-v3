@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { setXamppHost, localFetch } from '../../lib/api'
 import { loadLocalCredentials, storeLocalCredentials, hashPIN, generateSalt } from '../../lib/deviceAuth'
 import api from '../../lib/api'
+import { supabase } from '../../lib/supabase'
 import { QRCodeSVG } from 'qrcode.react'
 import {
   User, Shield, Settings, Home, Map, MessageSquare, Sparkles,
@@ -200,10 +201,17 @@ export function VictimSettings() {
       })
       // Keep phone's offline PIN in sync with the XAMPP change
       const existing = loadLocalCredentials()
+      const newSalt = generateSalt()
+      const newHash = await hashPIN(newPin, newSalt)
       if (existing) {
-        const newSalt = generateSalt()
-        const newHash = await hashPIN(newPin, newSalt)
         storeLocalCredentials(existing.victimId, newHash, newSalt, existing.deviceKey, existing.user)
+      }
+      // Sync new hash to Supabase so online login stays valid
+      if (user?.victim_id) {
+        supabase.from('victims')
+          .update({ pin_hash: newHash, pin_salt: newSalt })
+          .eq('victim_id', user.victim_id)
+          .then(() => {}).catch(() => {})
       }
       setCurrentPin(''); setNewPin(''); setConfirmPin('')
       setPinMsg({ ok: true, text: 'PIN changed successfully.' })

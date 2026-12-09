@@ -85,9 +85,9 @@ export default function AuditLogs() {
       if (toDate)   q = q.lte('created_at', toDate + 'T23:59:59')
       if (roleFilter) q = q.eq('actor_role', roleFilter)
 
-      // Scope admin view to own municipality
+      // Scope admin view to own municipality — include global events (null municipality) too
       if (scope?.municipality) {
-        q = q.eq('details->>municipality', scope.municipality)
+        q = q.or(`details->>municipality.eq.${scope.municipality},details->>municipality.is.null`)
       }
 
       const { data, error, count } = await q

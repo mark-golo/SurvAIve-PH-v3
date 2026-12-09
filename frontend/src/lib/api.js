@@ -154,7 +154,7 @@ const TABLE = {
 const FILTER_COLS = new Set([
   'municipality', 'province', 'barangay', 'status',
   'rescue_status', 'is_verified', 'duty_status',
-  'center_id', 'victim_id', 'evacuee_id',
+  'center_id', 'victim_id', 'evacuee_id', 'assigned_to',
 ])
 
 function parsePath(rawPath) {
@@ -428,6 +428,19 @@ async function get(path) {
     if (muni)    q = q.or(`municipality.eq."${muni}",municipality.is.null`)
     if (prov)    q = q.or(`province.eq."${prov}",province.is.null`)
     if (svcType) q = q.contains('service_type', [svcType])
+    // assigned_to=me: filter by the current responder's integer ID
+    const assignedTo = params.get('assigned_to')
+    if (assignedTo === 'me') {
+      try {
+        const { data: { user: authUser } } = await supabase.auth.getUser()
+        const contact = authUser?.user_metadata?.contact_number
+        if (contact) {
+          const { data: rdr } = await supabase
+            .from('responders').select('id').eq('contact_number', contact).single()
+          if (rdr?.id) q = q.eq('assigned_responder_id', rdr.id)
+        }
+      } catch { /* fall through without filter rather than crash */ }
+    }
     const { data, error } = await q
     if (error) sbThrow(error)
     const sbRows = (data ?? []).map(normalizeSos)

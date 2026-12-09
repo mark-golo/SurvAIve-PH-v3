@@ -112,6 +112,13 @@ export function AgencyLayout() {
 
   const acknowledgeAlert = useCallback((id) => {
     api.put('/sos/' + id, { rescue_status: 'acknowledged' }).catch(() => {})
+    supabase.from('sos_response_assignments').insert({
+      sos_id: id,
+      agency_type: agencyType,
+      status: 'acknowledged',
+      acknowledged_at: new Date().toISOString(),
+      acknowledged_by: 'Agency',
+    }).then(() => {}).catch(() => {})
     setAlertQueue(prev => {
       const next = prev.filter(a => a.id !== id)
       if (next.length === 0) {
@@ -122,7 +129,7 @@ export function AgencyLayout() {
       }
       return next
     })
-  }, [])
+  }, [agencyType])
 
   const muteCurrentAlert = useCallback(() => {
     setMuteActive(true)

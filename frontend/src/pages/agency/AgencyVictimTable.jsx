@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { VictimTable } from '../admin/VictimTable'
 import { CheckCircle, XCircle, Users, RefreshCw } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
-import { getNetworkOnline } from '../../lib/capacitor'
+import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
 import { useAuthStore } from '../../store/auth'
 import { fmtSosId } from '../../lib/format'
 import api from '../../lib/api'
@@ -31,10 +31,11 @@ function AcknowledgmentPanel({ agencyType, agencyId }) {
   const [erdiWeather, setErdiWeather] = useState(null)
   const [onDutyCount, setOnDutyCount] = useState(0)
   const [eventsCache, setEventsCache] = useState({})
-  const [actionError, setActionError] = useState(null)
+  const [actionErrors, setActionErrors] = useState({})
   const [unableId,    setUnableId]    = useState(null)
   const [unableReason,setUnableReason]= useState('')
-  const isOnline = getNetworkOnline()
+  const [isOnline, setIsOnline] = useState(getNetworkOnline)
+  useEffect(() => onNetworkChange(setIsOnline), [])
   const { scope }  = useAuthStore()
   const muni = scope?.municipality
 
@@ -69,6 +70,18 @@ function AcknowledgmentPanel({ agencyType, agencyId }) {
   }
 
   useEffect(() => { load() }, [agencyType, muni])
+
+  // Realtime: re-load panel when new SOS INSERT arrives for this municipality
+  useEffect(() => {
+    if (!agencyType) return
+    const ch = supabase.channel('ack-panel-sos-insert')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sos_reports' }, payload => {
+        if (muni && payload.new?.municipality !== muni) return
+        load()
+      })
+      .subscribe()
+    return () => { supabase.removeChannel(ch) }
+  }, [agencyType, muni])
 
   // Fetch weather once (using first SOS with coords) for ERDI assessments
   useEffect(() => {
@@ -131,7 +144,7 @@ function AcknowledgmentPanel({ agencyType, agencyId }) {
       setUnableReason('')
     } catch (err) {
       console.error('[AcknowledgmentPanel] acknowledge failed:', err)
-      setActionError('Action failed. Please try again.')
+      setActionErrors(prev => ({ ...prev, [sosId]: 'Action failed. Please try again.' }))
     } finally {
       setActioning(null)
     }
@@ -211,7 +224,7 @@ function AcknowledgmentPanel({ agencyType, agencyId }) {
                       size="sm"
                       disabled={actioning === sos.id}
                       loading={actioning === sos.id}
-                      onClick={() => { setActionError(null); acknowledge(sos.id, 'acknowledged') }}
+                      onClick={() => { setActionErrors(prev => ({ ...prev, [sos.id]: null })); acknowledge(sos.id, 'acknowledged') }}
                     >
                       <CheckCircle size={12} className="mr-1" />
                       Acknowledge
@@ -220,7 +233,7 @@ function AcknowledgmentPanel({ agencyType, agencyId }) {
                       variant="red"
                       size="sm"
                       disabled={actioning === sos.id}
-                      onClick={() => { setActionError(null); setUnableId(unableId === sos.id ? null : sos.id); setUnableReason('') }}
+                      onClick={() => { setActionErrors(prev => ({ ...prev, [sos.id]: null })); setUnableId(unableId === sos.id ? null : sos.id); setUnableReason('') }}
                     >
                       <XCircle size={12} className="mr-1" />
                       Unable
@@ -245,7 +258,7 @@ function AcknowledgmentPanel({ agencyType, agencyId }) {
                     />
                     <div className="flex gap-2">
                       <NeonButton variant="red" size="sm" className="flex-1" loading={actioning === sos.id}
-                        onClick={() => { setActionError(null); acknowledge(sos.id, 'unable_to_respond', unableReason || null) }}>
+                        onClick={() => { setActionErrors(prev => ({ ...prev, [sos.id]: null })); acknowledge(sos.id, 'unable_to_respond', unableReason || null) }}>
                         Confirm Unable
                       </NeonButton>
                       <NeonButton variant="ghost" size="sm" onClick={() => { setUnableId(null); setUnableReason('') }}>
@@ -254,8 +267,8 @@ function AcknowledgmentPanel({ agencyType, agencyId }) {
                     </div>
                   </div>
                 )}
-                {actionError && (
-                  <p className="text-xs text-[#ef4444] mt-1">{actionError}</p>
+                {actionErrors[sos.id] && (
+                  <p className="text-xs text-[#ef4444] mt-1">{actionErrors[sos.id]}</p>
                 )}
                 {isExpanded && (
                   <ERDIPanel assessment={erdi} role="agency" isOnline={isOnline} className="mt-3" />

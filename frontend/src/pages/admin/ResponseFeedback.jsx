@@ -100,13 +100,16 @@ export function ResponseFeedback() {
       if (fromDate) q = q.gte('created_at', fromDate)
       if (toDate)   q = q.lte('created_at', toDate + 'T23:59:59')
       if (minRating) {
-        q = q.eq('rating', Number(minRating))
+        q = q.gte('rating', Number(minRating))
       }
       if (tab !== 'all') q = q.eq('target_type', tab === 'responder' ? 'responder' : 'agency')
 
       const { data, error } = await q
       if (error) throw error
-      setRows(data ?? [])
+      const filtered = scope?.municipality
+        ? (data ?? []).filter(r => !r.sos?.municipality || r.sos.municipality === scope.municipality)
+        : (data ?? [])
+      setRows(filtered)
     } catch (err) {
       console.error('[ResponseFeedback] fetch failed:', err)
     } finally {

@@ -26,6 +26,7 @@ export function VictimTable() {
   const [loading, setLoading] = useState(true)
   const [confirmRemoveId, setConfirmRemoveId] = useState(null)  // UI-only remove confirmation
   const [rescueError, setRescueError] = useState(null)
+  const [actioning,   setActioning]   = useState(null)
   const [page, setPage] = useState(0)
   const PAGE_SIZE = 25
 
@@ -182,6 +183,7 @@ export function VictimTable() {
     const confirmedName = user?.name ?? null
     const confirmedRole = role ?? null
     setRescueError(null)
+    setActioning(id)
     try {
       await api.put(`/sos/${id}`, {
         rescue_status:      'rescued',
@@ -196,6 +198,8 @@ export function VictimTable() {
     } catch (err) {
       console.error('[markRescued]', err)
       setRescueError(err?.message ?? 'Failed to save rescue status. Check your connection.')
+    } finally {
+      setActioning(null)
     }
   }
 
@@ -388,11 +392,13 @@ export function VictimTable() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1.5">
                         <button onClick={() => markRescued(r.id)} title="Mark Rescued"
-                          className="p-1.5 rounded-lg hover:bg-[rgba(34,197,94,0.2)] text-slate-500 hover:text-[#22c55e] transition-all">
+                          disabled={actioning === r.id}
+                          className="p-1.5 rounded-lg hover:bg-[rgba(34,197,94,0.2)] text-slate-500 hover:text-[#22c55e] transition-all disabled:opacity-40 disabled:cursor-not-allowed">
                           <UserCheck size={13} />
                         </button>
                         <button onClick={() => flagSuspicious(r.id)} title="Flag Suspicious"
-                          className="p-1.5 rounded-lg hover:bg-[rgba(239,68,68,0.2)] text-slate-500 hover:text-[#ef4444] transition-all">
+                          disabled={actioning === r.id}
+                          className="p-1.5 rounded-lg hover:bg-[rgba(239,68,68,0.2)] text-slate-500 hover:text-[#ef4444] transition-all disabled:opacity-40 disabled:cursor-not-allowed">
                           <Flag size={13} />
                         </button>
                         <button
@@ -409,7 +415,8 @@ export function VictimTable() {
                         <button
                           onClick={() => dismissSOS(r.id)}
                           title="Dismiss"
-                          className="p-1.5 rounded-lg hover:bg-[rgba(239,68,68,0.15)] text-slate-500 hover:text-[#ef4444] transition-all">
+                          disabled={actioning === r.id}
+                          className="p-1.5 rounded-lg hover:bg-[rgba(239,68,68,0.15)] text-slate-500 hover:text-[#ef4444] transition-all disabled:opacity-40 disabled:cursor-not-allowed">
                           <Trash2 size={13} />
                         </button>
                         {/* Remove from UI — only visible in the Dismissed tab */}

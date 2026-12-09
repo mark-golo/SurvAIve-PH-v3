@@ -50,6 +50,7 @@ export function AgencyServiceFeedback() {
         .eq('target_type', 'agency')
         .eq('target_id', agencyType ?? '')
         .eq('moderation_status', 'visible')
+        .not('rating', 'is', null)
         .order('created_at', { ascending: false })
         .limit(100)
       if (error) throw error
@@ -65,7 +66,7 @@ export function AgencyServiceFeedback() {
 
   const stats = useMemo(() => {
     if (rows.length === 0) return null
-    const avg = rows.reduce((s, r) => s + r.rating, 0) / rows.length
+    const avg = rows.reduce((s, r) => s + (r.rating ?? 0), 0) / rows.length
     const dist = [1,2,3,4,5].map(n => ({ star: n, count: rows.filter(r => r.rating === n).length }))
     return { avg: avg.toFixed(1), total: rows.length, dist }
   }, [rows])
@@ -125,7 +126,7 @@ export function AgencyServiceFeedback() {
               </div>
               {r.comments && (
                 <p className="text-xs text-slate-400 italic">
-                  "{r.display_anonymously ? r.comments : r.comments}"
+                  "{r.display_anonymously ? '(anonymous)' : r.comments}"
                 </p>
               )}
               {r.sos?.id && (

@@ -195,6 +195,10 @@ export function HomeScreen() {
   const [gpsState, setGpsState] = useState('unknown') // 'active' | 'denied' | 'unknown'
   const [battery, setBattery]   = useState(null)      // null = API not available
   const [unsafeSuggestion, setUnsafeSuggestion] = useState(false)
+  const permResultRef = useRef(null)
+  const gpsHandlerRef = useRef(null)
+  const batObjectRef  = useRef(null)
+  const batHandlerRef = useRef(null)
 
   useEffect(() => {
     document.title = 'SurvAIve PH – Home'
@@ -203,21 +207,32 @@ export function HomeScreen() {
 
     if (navigator.permissions) {
       const stateMap = { granted: 'active', denied: 'denied', prompt: 'unknown' }
+      gpsHandlerRef.current = () => setGpsState(stateMap[permResultRef.current?.state] ?? 'unknown')
       navigator.permissions.query({ name: 'geolocation' }).then(result => {
+        permResultRef.current = result
         setGpsState(stateMap[result.state] ?? 'unknown')
-        result.addEventListener('change', () => setGpsState(stateMap[result.state] ?? 'unknown'))
+        result.addEventListener('change', gpsHandlerRef.current)
       }).catch(() => {})
     }
 
     if (navigator.getBattery) {
+      batHandlerRef.current = () => { if (batObjectRef.current) setBattery(Math.round(batObjectRef.current.level * 100)) }
       navigator.getBattery().then(bat => {
-        const update = () => setBattery(Math.round(bat.level * 100))
-        update()
-        bat.addEventListener('levelchange', update)
+        batObjectRef.current = bat
+        setBattery(Math.round(bat.level * 100))
+        bat.addEventListener('levelchange', batHandlerRef.current)
       }).catch(() => {})
     }
 
-    return () => { handlePromise.then(h => h.remove()).catch(() => {}) }
+    return () => {
+      handlePromise.then(h => h.remove()).catch(() => {})
+      if (permResultRef.current && gpsHandlerRef.current) {
+        permResultRef.current.removeEventListener('change', gpsHandlerRef.current)
+      }
+      if (batObjectRef.current && batHandlerRef.current) {
+        batObjectRef.current.removeEventListener('levelchange', batHandlerRef.current)
+      }
+    }
   }, [])
 
   useEffect(() => {
@@ -309,10 +324,9 @@ export function HomeScreen() {
                   key={s.value}
                   option={s}
                   onConfirm={async () => {
-                    const dbStatus = s.value === 'safe' ? 'rescued' : 'sos_sent'
                     const { error } = await supabase.rpc('update_victim_safety_status', {
                       p_victim_id: user.victim_id,
-                      p_new_status: dbStatus,
+                      p_new_status: s.value,
                     })
                     if (error) throw error
                     if (s.value === 'unsafe') setUnsafeSuggestion(true)

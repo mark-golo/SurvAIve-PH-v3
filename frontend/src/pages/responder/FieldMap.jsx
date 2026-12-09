@@ -88,7 +88,7 @@ export function FieldMap() {
       .catch(() => {})
   }
 
-  useEffect(() => { loadCenters() }, [])
+  useEffect(() => { loadCenters() }, [muni])
 
   useEffect(() => {
     api.get(muni ? `/sos?municipality=${encodeURIComponent(muni)}` : '/sos')
@@ -104,7 +104,7 @@ export function FieldMap() {
       }))))
       .catch(() => setAssigned([]))
       .finally(() => setMapLoading(false))
-  }, [])
+  }, [muni])
 
   useEffect(() => {
     const ch = supabase.channel('fm-sos-status')
@@ -183,11 +183,10 @@ export function FieldMap() {
             if (now - lastPushRef.current < 10_000 && dist < 10) return
             lastPushRef.current = now
             lastCoordRef.current = [lat, lng]
-            supabase.rpc('update_responder_location', {
-              p_contact_number: contact,
-              p_lat: lat,
-              p_lng: lng,
-            }).then(() => {})
+            supabase.from('responders')
+              .update({ lat, lng, last_seen_at: new Date().toISOString() })
+              .eq('contact_number', contact)
+              .then(() => {}).catch(() => {})
           }).then(id => {
             if (!active) {
               // Cleanup ran before Promise resolved — clear the watch immediately

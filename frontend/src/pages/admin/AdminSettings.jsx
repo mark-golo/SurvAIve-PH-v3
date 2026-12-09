@@ -137,7 +137,9 @@ export function AdminSettings() {
         const { error: pe } = await supabase.from('profiles').update({ name: trimmed }).eq('id', user.id)
         if (pe) throw new Error(pe.message ?? 'Failed to update name.')
         const tbl = ROLE_TABLE[role]
-        if (tbl) void supabase.from(tbl).update({ name: trimmed }).eq('id', user.id)
+        if (tbl && user?.contact_number) {
+          void supabase.from(tbl).update({ name: trimmed }).eq('contact_number', user.contact_number)
+        }
         localFetch('profile', { method: 'PUT', body: JSON.stringify({ name: trimmed }) }).catch(() => {})
       } else {
         await localFetch('profile', { method: 'PUT', body: JSON.stringify({ name: trimmed }) })
