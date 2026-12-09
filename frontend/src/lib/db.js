@@ -1,7 +1,7 @@
 import { openDB } from 'idb'
 
 const DB_NAME    = 'survAIve-ph'
-const DB_VERSION = 5
+const DB_VERSION = 6
 
 function getDB() {
   return openDB(DB_NAME, DB_VERSION, {
@@ -20,9 +20,9 @@ function getDB() {
           db.deleteObjectStore('sos_queue')
         }
         const q = db.createObjectStore('sos_queue', { keyPath: 'localId', autoIncrement: true })
-        q.createIndex('synced',        'synced',        { unique: false })
-        q.createIndex('meshPacketId',  'meshPacketId',  { unique: false })
-        q.createIndex('retryCount',    'retryCount',    { unique: false })
+        q.createIndex('synced',      'synced',      { unique: false })
+        q.createIndex('dedupeId',    'dedupeId',    { unique: false })
+        q.createIndex('retryCount',  'retryCount',  { unique: false })
 
         // Persistent mesh event log — survives app restarts (max 200 rows enforced in writes)
         const evtStore = db.createObjectStore('mesh_event_log', { keyPath: 'id', autoIncrement: true })
@@ -43,7 +43,6 @@ function getDB() {
       }
 
       // ── Version 3: mesh communication removed — drop its stores ────────────────
-      // (sos_queue keeps its meshPacketId index: it's the client SOS dedup UUID.)
       if (oldVersion < 3) {
         if (db.objectStoreNames.contains('mesh_event_log')) db.deleteObjectStore('mesh_event_log')
         if (db.objectStoreNames.contains('mesh_state'))     db.deleteObjectStore('mesh_state')
@@ -75,6 +74,21 @@ function getDB() {
         aq.createIndex('state',       'state',       { unique: false })
         aq.createIndex('nextRetryAt', 'nextRetryAt', { unique: false })
       }
+
+      // ── Version 6: rename meshPacketId index to dedupeId ──────────────────────
+      // The column was renamed from mesh_packet_id to sos_dedup_id in the DB;
+      // the in-memory field name on queue records changes from meshPacketId to dedupeId.
+      if (oldVersion < 6) {
+        if (db.objectStoreNames.contains('sos_queue')) {
+          const store = transaction.objectStore('sos_queue')
+          if (store.indexNames.contains('meshPacketId')) {
+            store.deleteIndex('meshPacketId')
+          }
+          if (!store.indexNames.contains('dedupeId')) {
+            store.createIndex('dedupeId', 'dedupeId', { unique: false })
+          }
+        }
+      }
     },
   })
 }
@@ -91,7 +105,7 @@ export const db = {
       retryCount:    0,
       lastAttemptAt: null,
       nextRetryAt:   null,
-      meshPacketId:  report.meshPacketId ?? report.mesh_packet_id ?? null,
+      dedupeId:      report.dedupeId ?? report.sos_dedup_id ?? null,
       smsStatus:     report.smsStatus ?? null,
       source:        report.source    ?? null,
     })
@@ -128,7 +142,7 @@ export const db = {
       retryCount:    0,
       lastAttemptAt: null,
       nextRetryAt:   null,
-      meshPacketId:  record.mesh_packet_id ?? record.meshPacketId ?? null,
+      dedupeId:      record.sos_dedup_id ?? record.dedupeId ?? null,
     })
   },
 

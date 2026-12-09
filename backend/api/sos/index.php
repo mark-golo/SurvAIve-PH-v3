@@ -66,20 +66,20 @@ if ($method === 'POST') {
         if ($payload) { $userId = $payload['id']; $isVerified = true; $trustScore = 'HIGH'; }
     }
 
-    // Idempotency: if mesh_packet_id was supplied and a record already exists, return it.
-    $meshPacketId = isset($body['mesh_packet_id']) ? substr(trim($body['mesh_packet_id']), 0, 36) : null;
-    if ($meshPacketId) {
-        $exists = $db->prepare("SELECT id, ai_priority_score FROM sos_reports WHERE mesh_packet_id = ? LIMIT 1");
-        $exists->execute([$meshPacketId]);
+    // Idempotency: if sos_dedup_id was supplied and a record already exists, return it.
+    $sosDedupeId = isset($body['sos_dedup_id']) ? substr(trim($body['sos_dedup_id']), 0, 36) : null;
+    if ($sosDedupeId) {
+        $exists = $db->prepare("SELECT id, ai_priority_score FROM sos_reports WHERE sos_dedup_id = ? LIMIT 1");
+        $exists->execute([$sosDedupeId]);
         $existingRow = $exists->fetch(PDO::FETCH_ASSOC);
         if (!$existingRow) {
             // Cross-channel dedup: if an SMS inbound already stored this report under its
             // SVP-{first 8 chars of UUID} short ID, treat it as the same record.
-            $noHyphens = str_replace('-', '', strtoupper($meshPacketId));
+            $noHyphens = str_replace('-', '', strtoupper($sosDedupeId));
             if (strlen($noHyphens) >= 8) {
                 $shortId   = 'SVP-' . substr($noHyphens, 0, 8);
                 $existsSms = $db->prepare(
-                    "SELECT id, ai_priority_score FROM sos_reports WHERE mesh_packet_id = ? AND source_channel = 'sms' LIMIT 1"
+                    "SELECT id, ai_priority_score FROM sos_reports WHERE sos_dedup_id = ? AND source_channel = 'sms' LIMIT 1"
                 );
                 $existsSms->execute([$shortId]);
                 $existingRow = $existsSms->fetch(PDO::FETCH_ASSOC) ?: null;
@@ -184,7 +184,7 @@ if ($method === 'POST') {
           (user_id, name, barangay, municipality, province, lat, lng, status, people_count,
            victim_age_group, special_conditions, notes,
            is_verified, trust_score, ai_priority_score, rescue_status,
-           service_type, mesh_packet_id, timestamp, source_channel,
+           service_type, sos_dedup_id, timestamp, source_channel,
            ai_classification, ai_confidence, ai_rules_version)
         VALUES (?,?,?,?,?,?,?,?,?, ?,?,?, ?,?,?,'pending', ?, ?, NOW(), 'internet', ?,?,?)
     ");
@@ -207,7 +207,7 @@ if ($method === 'POST') {
             $trustScore,
             $score,
             $serviceTypeJson,
-            $meshPacketId,
+            $sosDedupeId,
             $aiPrimary,
             $aiConfidence,
             '1.0',
@@ -221,9 +221,9 @@ if ($method === 'POST') {
     } catch (\PDOException $e) {
         $db->rollBack();
         if (str_starts_with((string)$e->getCode(), '23') || str_contains($e->getMessage(), '1062')) {
-            if ($meshPacketId) {
-                $dup = $db->prepare("SELECT id, ai_priority_score FROM sos_reports WHERE mesh_packet_id = ? LIMIT 1");
-                $dup->execute([$meshPacketId]);
+            if ($sosDedupeId) {
+                $dup = $db->prepare("SELECT id, ai_priority_score FROM sos_reports WHERE sos_dedup_id = ? LIMIT 1");
+                $dup->execute([$sosDedupeId]);
                 $dupRow = $dup->fetch(PDO::FETCH_ASSOC);
                 if ($dupRow) {
                     jsonResponse(['id' => $dupRow['id'], 'ai_priority_score' => $dupRow['ai_priority_score'], 'idempotent' => true], 200);

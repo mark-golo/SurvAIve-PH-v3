@@ -302,14 +302,14 @@ async function get(path) {
         try {
           const phpRows = await localFetch('sos/mine', {}, 1000)
           if (Array.isArray(phpRows) && phpRows.length) {
-            // Keyed by mesh_packet_id — MySQL and Supabase use independent integer sequences,
+            // Keyed by sos_dedup_id — MySQL and Supabase use independent integer sequences,
             // so bare integer id cannot be used for cross-store dedup or status lookup.
             const phpMap = new Map(
-              phpRows.filter(r => r.mesh_packet_id).map(r => [r.mesh_packet_id, r])
+              phpRows.filter(r => r.sos_dedup_id).map(r => [r.sos_dedup_id, r])
             )
-            const sbMeshIds = new Set(supaRows.map(r => r.mesh_packet_id).filter(Boolean))
+            const sbDedupeIds = new Set(supaRows.map(r => r.sos_dedup_id).filter(Boolean))
             supaRows = supaRows.map(r => {
-              const ph = r.mesh_packet_id ? phpMap.get(r.mesh_packet_id) : null
+              const ph = r.sos_dedup_id ? phpMap.get(r.sos_dedup_id) : null
               if (ph && ph.rescue_status && ph.rescue_status !== 'pending' && ph.rescue_status !== r.rescue_status) {
                 return { ...r, rescue_status: ph.rescue_status, confirmed_at: ph.confirmed_at ?? r.confirmed_at }
               }
@@ -317,7 +317,7 @@ async function get(path) {
             })
             // Append rows that exist only in MySQL (not yet synced to Supabase)
             const phpOnly = phpRows
-              .filter(r => !r.mesh_packet_id || !sbMeshIds.has(r.mesh_packet_id))
+              .filter(r => !r.sos_dedup_id || !sbDedupeIds.has(r.sos_dedup_id))
               .map(normalizeSos)
             if (phpOnly.length) supaRows = [...supaRows, ...phpOnly]
           }
@@ -454,13 +454,13 @@ async function get(path) {
       mysqlRows = (Array.isArray(raw) ? raw : []).map(normalizeSos)
     } catch { /* not on XAMPP network — ignore */ }
 
-    // Merge: MySQL rows not already in Supabase, deduped by mesh_packet_id.
+    // Merge: MySQL rows not already in Supabase, deduped by sos_dedup_id.
     // MySQL and Supabase use independent auto-increment sequences so bare integer id
     // cannot be used for dedup — the same integer may refer to different reports.
-    const sbMeshIds = new Set(sbRows.map(r => r.mesh_packet_id).filter(Boolean))
+    const sbDedupeIds = new Set(sbRows.map(r => r.sos_dedup_id).filter(Boolean))
     return [
       ...sbRows,
-      ...mysqlRows.filter(r => !r.mesh_packet_id || !sbMeshIds.has(r.mesh_packet_id)),
+      ...mysqlRows.filter(r => !r.sos_dedup_id || !sbDedupeIds.has(r.sos_dedup_id)),
     ]
   }
 
@@ -885,7 +885,7 @@ async function post(path, body = {}) {
       rescue_status:       'pending',
       is_verified:         isVerified,
       trust_score:         trustScore,
-      mesh_packet_id:      body.mesh_packet_id      ?? null,
+      sos_dedup_id:        body.sos_dedup_id        ?? null,
       service_type:        Array.isArray(body.service_type)
                              ? body.service_type
                              : (body.service_type ? [body.service_type] : null),
@@ -922,12 +922,12 @@ async function post(path, body = {}) {
     // Best-effort: retrieve the integer ID for the "Track Response" link.
     // Works for OTP-authenticated victims (Supabase session present); returns null for anon.
     let newId = null
-    if (body.mesh_packet_id) {
+    if (body.sos_dedup_id) {
       try {
         const { data: idRow } = await supabase
           .from('sos_reports')
           .select('id')
-          .eq('mesh_packet_id', body.mesh_packet_id)
+          .eq('sos_dedup_id', body.sos_dedup_id)
           .maybeSingle()
         newId = idRow?.id ?? null
       } catch {}

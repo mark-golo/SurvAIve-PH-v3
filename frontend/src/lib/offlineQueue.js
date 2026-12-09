@@ -34,9 +34,9 @@ export async function drainOfflineQueue() {
       try {
         const serverResponse = await api.post('/sos', {
           ...item,
-          // mesh_packet_id is the client-generated dedup UUID (legacy name) — the
-          // backend's UNIQUE constraint uses it to reject duplicate submissions.
-          mesh_packet_id: item.meshPacketId ?? null,
+          // sos_dedup_id is the client-generated dedup UUID — the backend's UNIQUE
+          // constraint uses it to reject duplicate submissions.
+          sos_dedup_id: item.dedupeId ?? null,
         })
         await db.markSOSSynced(item.localId, serverResponse?.id)
         console.log('[offlineQueue] drained localId', item.localId)
@@ -81,7 +81,7 @@ export async function drainSMSPendingQueue() {
       // Accept smsStatus 'pending' (explicit first-attempt) or null (no explicit status set)
       // source='sms' is already guaranteed by getSMSPendingSOS — no need to re-check here
       if (r.smsStatus !== 'pending' && r.smsStatus != null) return false
-      const key = r.meshPacketId ?? r.mesh_packet_id ?? String(r.localId)
+      const key = r.dedupeId ?? r.sos_dedup_id ?? String(r.localId)
       if (seen.has(key)) return false
       seen.add(key)
       return true
@@ -98,7 +98,7 @@ export async function drainSMSPendingQueue() {
         const svcArr = Array.isArray(item.service_type) ? item.service_type : [item.service_type ?? 'mdrrmo']
         const lines = [
           'SURVAIvePH SOS',
-          `ID: SVP-${((item.meshPacketId ?? item.mesh_packet_id ?? '') || String(item.localId).padStart(8, '0')).slice(0, 8).toUpperCase()}`,
+          `ID: SVP-${((item.dedupeId ?? item.sos_dedup_id ?? '') || String(item.localId).padStart(8, '0')).slice(0, 8).toUpperCase()}`,
           `TYPE: ${svcArr.map(s => s?.toUpperCase()).filter(Boolean).join('+') || 'GENERAL'}`,
           `STATUS: ${(item.status ?? 'unknown').toUpperCase()}`,
           `LOC: ${[item.barangay, item.municipality].filter(Boolean).join(', ') || 'UNKNOWN'}`,
@@ -109,7 +109,7 @@ export async function drainSMSPendingQueue() {
         const recipients = await getSMSRecipients(item.municipality, item.province)
         for (const recipient of recipients) {
           await sendEmergencySMS({
-            reportId:  item.meshPacketId ?? item.mesh_packet_id ?? String(item.localId),
+            reportId:  item.dedupeId ?? item.sos_dedup_id ?? String(item.localId),
             recipient,
             message,
           })

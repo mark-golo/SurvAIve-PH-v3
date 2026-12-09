@@ -82,16 +82,16 @@ export function ResponseTrackingList() {
         rows = Array.isArray(data) ? data : []
       } catch {}
 
-      // Stage B — guest: query Supabase by mesh_packet_id from IndexedDB
+      // Stage B — guest: query Supabase by sos_dedup_id from IndexedDB
       if (rows.length === 0 && isOnline) {
         try {
           const local = await db.getAllSOS()
-          const meshIds = local.map(r => r.mesh_packet_id ?? r.meshPacketId).filter(Boolean)
-          if (meshIds.length > 0) {
+          const dedupeIds = local.map(r => r.sos_dedup_id ?? r.dedupeId).filter(Boolean)
+          if (dedupeIds.length > 0) {
             const { data } = await supabase
               .from('sos_reports')
               .select('*')
-              .in('mesh_packet_id', meshIds)
+              .in('sos_dedup_id', dedupeIds)
               .order('created_at', { ascending: false })
             if (Array.isArray(data) && data.length > 0) {
               rows = data.map(r => ({
@@ -120,11 +120,11 @@ export function ResponseTrackingList() {
         try {
           const allLocal = await db.getAllSOS()
           const serverIds     = new Set(rows.map(r => r.id).filter(Boolean))
-          const serverPackets = new Set(rows.map(r => r.mesh_packet_id).filter(Boolean))
+          const serverPackets = new Set(rows.map(r => r.sos_dedup_id).filter(Boolean))
           const localOnly = allLocal
             .filter(p =>
               !serverIds.has(p.id) &&
-              !serverPackets.has(p.mesh_packet_id ?? p.meshPacketId)
+              !serverPackets.has(p.sos_dedup_id ?? p.dedupeId)
             )
             .map(p => ({
               ...p,

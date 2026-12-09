@@ -181,8 +181,8 @@ export function SOSReport() {
   const stopVoice = () => { recognitionRef.current?.stop(); setListening(false) }
 
   // ── SMS message builder ───────────────────────────────────────────────────────
-  const buildSMSMessage = ({ meshPacketId, service_type, status, barangay, municipality, lat, lng, notes }) => {
-    const id   = (meshPacketId ?? '').slice(0, 8).toUpperCase()
+  const buildSMSMessage = ({ dedupeId, service_type, status, barangay, municipality, lat, lng, notes }) => {
+    const id   = (dedupeId ?? '').slice(0, 8).toUpperCase()
     const type = Array.isArray(service_type) && service_type.length > 0
       ? service_type.map(s => s?.toUpperCase()).filter(Boolean).join('+')
       : 'GENERAL'
@@ -228,25 +228,25 @@ export function SOSReport() {
       victim_id:           user?.victim_id ?? null,
       name:                user?.name      ?? null,
     }
-    // Client-generated dedup UUID — kept under its legacy column name mesh_packet_id.
+    // Client-generated dedup UUID stored as sos_dedup_id.
     // The backend's UNIQUE constraint uses it to reject duplicate submissions, and
     // guest victims use it to look up their own SOS after syncing.
-    const realPacketId = (() => {
+    const clientDedupeId = (() => {
       try { return crypto.randomUUID() } catch {}
       const b = new Uint8Array(16)
       crypto.getRandomValues(b)
       b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80
       return [...b].map((x, i) => ([4,6,8,10].includes(i)?'-':'') + x.toString(16).padStart(2,'0')).join('')
     })()
-    payload.mesh_packet_id = realPacketId
+    payload.sos_dedup_id = clientDedupeId
 
     if (offline || !getNetworkOnline()) {
       try {
         const queuePayload = {
           ...payload,
-          meshPacketId: realPacketId,
+          dedupeId:  clientDedupeId,
           isGuest,
-          timestamp:    Date.now(),
+          timestamp: Date.now(),
           smsStatus:    useSMS ? 'pending' : null,
           source:       useSMS ? 'sms'     : 'queue_sync',
         }
@@ -254,14 +254,14 @@ export function SOSReport() {
 
         // If the user chose SMS and the device has native SMS capability, send it now.
         if (useSMS && isSMSCapable()) {
-          const smsMessage = buildSMSMessage({ ...payload, meshPacketId: realPacketId })
+          const smsMessage = buildSMSMessage({ ...payload, dedupeId: clientDedupeId })
           // Resolve dynamic recipients — agencies/admins for the victim's municipality.
           // Falls back to PHILSMS_RECEIVING_NUMBER if none are registered for the area.
           const recipients = await getSMSRecipients(form.municipality, form.province)
           try {
             let smsResult
             for (const recipient of recipients) {
-              smsResult = await sendEmergencySMS({ reportId: realPacketId, recipient, message: smsMessage })
+              smsResult = await sendEmergencySMS({ reportId: clientDedupeId, recipient, message: smsMessage })
             }
             if (smsResult?.status === 'submitted') {
               await db.markSMSSent(localId)
@@ -275,7 +275,7 @@ export function SOSReport() {
             if (String(smsErr?.message).includes('PERMISSION_DENIED') && isSMSCapable()) {
               try {
                 // Intent fallback only supports one recipient
-                await openSMSApp({ reportId: realPacketId, recipient: recipients[0], message: smsMessage })
+                await openSMSApp({ reportId: clientDedupeId, recipient: recipients[0], message: smsMessage })
                 await db.markSMSLaunched(localId)
                 setSmsDelivery('launched')
               } catch {
@@ -335,7 +335,7 @@ export function SOSReport() {
           const since = new Date(Date.now() - 60000).toISOString()
           const { data: found } = await supabase
             .from('sos_reports').select('id')
-            .eq('mesh_packet_id', realPacketId)
+            .eq('sos_dedup_id', clientDedupeId)
             .gte('created_at', since)
             .single()
           if (found?.id) resolvedId = found.id
@@ -358,7 +358,7 @@ export function SOSReport() {
       // Internet delivery failed — fall back to the offline queue.
       // Wrapped in its own try/catch so a queueSOS failure doesn't lock the form.
       try {
-        await db.queueSOS({ ...payload, meshPacketId: realPacketId, isGuest, timestamp: Date.now(), smsStatus: null, source: 'queue_sync' })
+        await db.queueSOS({ ...payload, dedupeId: clientDedupeId, isGuest, timestamp: Date.now(), smsStatus: null, source: 'queue_sync' })
         setSosError(`Delivery failed (${err?.message ?? 'unknown'}) — saved on this device. It will sync automatically when connection returns.`)
         setSubmitted(true)
       } catch {

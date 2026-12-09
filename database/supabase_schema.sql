@@ -145,9 +145,9 @@ CREATE TABLE IF NOT EXISTS sos_reports (
   flagged               BOOLEAN NOT NULL DEFAULT FALSE,
   removed_from_view     BOOLEAN NOT NULL DEFAULT FALSE,
   service_type          TEXT[],
-  -- Client-generated SOS dedup UUID (legacy name) — also the guest lookup key
-  mesh_packet_id        TEXT DEFAULT NULL,
-  UNIQUE (mesh_packet_id),
+  -- Client-generated SOS dedup UUID — also the guest lookup key
+  sos_dedup_id          TEXT DEFAULT NULL,
+  CONSTRAINT uq_sos_reports_sos_dedup_id UNIQUE (sos_dedup_id),
   -- AI Emergency Intelligence traceability fields (Blueprint §6.1)
   ai_classification     TEXT,
   ai_confidence         SMALLINT,
@@ -797,10 +797,11 @@ ALTER TABLE profiles     ADD COLUMN IF NOT EXISTS agency_type  TEXT;
 -- Multi-select service_type: drop old TEXT column, replace with TEXT[] array
 ALTER TABLE sos_reports  DROP COLUMN IF EXISTS service_type;
 ALTER TABLE sos_reports  ADD COLUMN IF NOT EXISTS service_type TEXT[];
--- Client SOS dedup UUID (legacy column name mesh_packet_id)
-ALTER TABLE sos_reports  ADD COLUMN IF NOT EXISTS mesh_packet_id TEXT DEFAULT NULL;
+-- Client SOS dedup UUID (renamed from legacy mesh_packet_id)
+ALTER TABLE sos_reports  ADD COLUMN IF NOT EXISTS sos_dedup_id TEXT DEFAULT NULL;
 ALTER TABLE sos_reports  DROP CONSTRAINT IF EXISTS sos_reports_mesh_packet_id_key;
-ALTER TABLE sos_reports  ADD CONSTRAINT sos_reports_mesh_packet_id_key UNIQUE (mesh_packet_id);
+ALTER TABLE sos_reports  DROP CONSTRAINT IF EXISTS uq_sos_reports_sos_dedup_id;
+ALTER TABLE sos_reports  ADD CONSTRAINT uq_sos_reports_sos_dedup_id UNIQUE (sos_dedup_id);
 
 -- ── Realtime publications ─────────────────────────────────────────────────────
 -- Required for Supabase .on('postgres_changes', ...) subscriptions to fire.

@@ -16,7 +16,7 @@ export function isSMSCapable() {
  * Send an emergency SMS via the native Android SmsManager.
  *
  * @param {object} opts
- * @param {string} opts.reportId  Client UUID (mesh_packet_id) used for correlation
+ * @param {string} opts.reportId  Client UUID (sos_dedup_id) used for correlation
  * @param {string} opts.recipient Destination number (the PhilSMS inbound number)
  * @param {string} opts.message   Plain-text SMS body
  * @returns {Promise<{reportId: string, status: 'submitted'}>}

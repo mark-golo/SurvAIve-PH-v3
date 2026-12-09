@@ -138,10 +138,10 @@ $statusMap  = ['unsafe' => 'trapped', 'safe' => 'safe', 'trapped' => 'trapped',
                'injured' => 'injured', 'missing' => 'missing'];
 $statusVal  = $statusMap[strtolower($parsed['status'] ?? '')] ?? 'unknown';
 
-// mesh_packet_id is derived from the SVP- token so the record can be deduped
+// sos_dedup_id is derived from the SVP- token so the record can be deduped
 // if the victim later syncs the same report over the internet.
 // Regex now enforces exactly 8 chars so no truncation needed; just uppercase the full token.
-$meshPacketId = isset($parsed['report_id']) ? strtoupper($parsed['report_id']) : null;
+$sosDedupeId = isset($parsed['report_id']) ? strtoupper($parsed['report_id']) : null;
 
 // ── Idempotency check + atomic INSERT ────────────────────────────────────
 try {
@@ -152,9 +152,9 @@ try {
     $db->exec('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
     $db->beginTransaction();
 
-    if ($meshPacketId) {
-        $dup = $db->prepare("SELECT id FROM sos_reports WHERE mesh_packet_id = ? LIMIT 1");
-        $dup->execute([$meshPacketId]);
+    if ($sosDedupeId) {
+        $dup = $db->prepare("SELECT id FROM sos_reports WHERE sos_dedup_id = ? LIMIT 1");
+        $dup->execute([$sosDedupeId]);
         if ($dup->fetch()) {
             $db->rollBack();
             try { PhilSMSService::logInbound($senderNumber, $providerMsgId, null, 'duplicate'); } catch (\Throwable) {}
@@ -162,11 +162,11 @@ try {
         }
         // Reverse cross-channel dedup: internet-first row stores a full UUID (e.g. 'abcd1234-e5f6-...').
         // The SMS short ID 'SVP-ABCD1234' won't match it exactly, so do a hex-prefix search.
-        $shortHex = strtolower(substr(str_replace('SVP-', '', $meshPacketId), 0, 8));
+        $shortHex = strtolower(substr(str_replace('SVP-', '', $sosDedupeId), 0, 8));
         if (strlen($shortHex) === 8 && ctype_xdigit($shortHex)) {
             $dupRev = $db->prepare(
                 "SELECT id FROM sos_reports
-                 WHERE REPLACE(LOWER(mesh_packet_id), '-', '') LIKE ?
+                 WHERE REPLACE(LOWER(sos_dedup_id), '-', '') LIKE ?
                    AND source_channel = 'internet' LIMIT 1"
             );
             $dupRev->execute([$shortHex . '%']);
@@ -192,7 +192,7 @@ try {
     }
 
     // Last-resort dedup: same sender + SOS within last 60 s when both dedup IDs are absent.
-    if (!$meshPacketId && !$providerMsgId) {
+    if (!$sosDedupeId && !$providerMsgId) {
         $dupFallback = $db->prepare(
             "SELECT id FROM sos_reports
              WHERE source_channel = 'sms'
@@ -228,7 +228,7 @@ try {
         INSERT INTO sos_reports
           (name, barangay, municipality, notes, lat, lng, status, people_count,
            is_verified, trust_score, ai_priority_score, rescue_status,
-           service_type, mesh_packet_id, timestamp, source_channel,
+           service_type, sos_dedup_id, timestamp, source_channel,
            sms_sender_number, sms_provider_msg_id,
            ai_classification, ai_confidence, ai_rules_version)
         VALUES (?, ?, ?, ?, ?, ?, ?, 1,
@@ -247,7 +247,7 @@ try {
         $statusVal,
         $score,
         $serviceTypeJson,
-        $meshPacketId,
+        $sosDedupeId,
         $insertTime,
         $senderNumber,
         $providerMsgId,
@@ -290,7 +290,7 @@ try {
             'ai_priority_score' => $score,
             'rescue_status'     => 'pending',
             'service_type'      => [$svcType],
-            'mesh_packet_id'    => $meshPacketId,
+            'sos_dedup_id'      => $sosDedupeId,
             'source_channel'      => 'sms',
             'sms_sender_number'   => $senderNumber,
             'sms_provider_msg_id' => $providerMsgId,

@@ -166,7 +166,7 @@ CREATE TABLE IF NOT EXISTS sos_reports (
   field_notes            TEXT             DEFAULT NULL,
   service_type           JSON             DEFAULT NULL,
   -- SOS dedup UUID (client-generated; also the guest SOS lookup key)
-  mesh_packet_id         VARCHAR(36)      DEFAULT NULL,
+  sos_dedup_id           VARCHAR(36)      DEFAULT NULL,
   -- offline-tracking columns (not in Supabase)
   dismissed              TINYINT(1)       NOT NULL DEFAULT 0,
   flagged                TINYINT(1)       NOT NULL DEFAULT 0,
@@ -187,7 +187,7 @@ CREATE TABLE IF NOT EXISTS sos_reports (
   INDEX idx_rescue_status (rescue_status),
   INDEX idx_priority (ai_priority_score),
   INDEX idx_verified (is_verified),
-  UNIQUE KEY uk_mesh_packet_id (mesh_packet_id),
+  UNIQUE KEY uk_sos_dedup_id (sos_dedup_id),
   FOREIGN KEY (user_id)               REFERENCES victims(id)    ON DELETE SET NULL,
   FOREIGN KEY (assigned_responder_id) REFERENCES responders(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
@@ -384,12 +384,12 @@ ALTER TABLE sos_reports
   ADD COLUMN IF NOT EXISTS dismissed             TINYINT(1)   NOT NULL DEFAULT 0 AFTER confirmed_at,
   ADD COLUMN IF NOT EXISTS synced_to_cloud       TINYINT(1)   NOT NULL DEFAULT 0 AFTER dismissed,
   ADD COLUMN IF NOT EXISTS synced_at             TIMESTAMP    NULL DEFAULT NULL AFTER synced_to_cloud,
-  ADD COLUMN IF NOT EXISTS mesh_packet_id        VARCHAR(36)  DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS sos_dedup_id          VARCHAR(36)  DEFAULT NULL,
   -- service_type: replace VARCHAR with JSON for multi-select array storage
   MODIFY COLUMN service_type JSON DEFAULT NULL;
 
 ALTER TABLE sos_reports
-  ADD UNIQUE KEY IF NOT EXISTS uk_mesh_packet_id (mesh_packet_id);
+  ADD UNIQUE KEY IF NOT EXISTS uk_sos_dedup_id (sos_dedup_id);
 
 ALTER TABLE evacuation_centers
   ADD COLUMN IF NOT EXISTS address        TEXT        DEFAULT NULL AFTER barangay,

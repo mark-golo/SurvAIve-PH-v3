@@ -81,17 +81,17 @@ export function SOSCenter() {
       }
 
       // Guest path: no victim_id but local SOS records exist → check live status in Supabase
-      // by mesh_packet_id. The 15-second poll re-runs load() so the tile updates within 15 s.
+      // by sos_dedup_id. The 15-second poll re-runs load() so the tile updates within 15 s.
       if (isOnline && !victimId && local.length > 0) {
         try {
-          const meshIds = local
-            .map(r => r.mesh_packet_id ?? r.meshPacketId)
+          const dedupeIds = local
+            .map(r => r.sos_dedup_id ?? r.dedupeId)
             .filter(Boolean)
-          if (meshIds.length > 0) {
+          if (dedupeIds.length > 0) {
             const { data } = await supabase
               .from('sos_reports')
-              .select('id, mesh_packet_id, rescue_status, confirmed_by_name, confirmed_at, notes, assigned_responder_id')
-              .in('mesh_packet_id', meshIds)
+              .select('id, sos_dedup_id, rescue_status, confirmed_by_name, confirmed_at, notes, assigned_responder_id')
+              .in('sos_dedup_id', dedupeIds)
             if (Array.isArray(data) && data.length > 0) {
               confirmed = data.map(r => ({
                 ...r,
@@ -105,13 +105,13 @@ export function SOSCenter() {
       }
 
       // Merge: Supabase/server records take precedence (have live status updates).
-      // Deduplicate by both id and mesh_packet_id so synced local records don't
+      // Deduplicate by both id and sos_dedup_id so synced local records don't
       // appear alongside their confirmed server counterpart.
       const confirmedIds     = new Set(confirmed.map(r => r.id).filter(Boolean))
-      const confirmedPackets = new Set(confirmed.map(r => r.mesh_packet_id).filter(Boolean))
+      const confirmedPackets = new Set(confirmed.map(r => r.sos_dedup_id).filter(Boolean))
       const localOnly = local.filter(p =>
         !confirmedIds.has(p.id) &&
-        !confirmedPackets.has(p.mesh_packet_id ?? p.meshPacketId)
+        !confirmedPackets.has(p.sos_dedup_id ?? p.dedupeId)
       )
 
       if (!cancelled) {
