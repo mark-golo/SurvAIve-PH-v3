@@ -422,23 +422,57 @@ export function CommandCenter() {
       <div className="flex flex-col h-[calc(100vh-56px)]">
 
         {/* ── Top operational summary ──────────────────────────────────────── */}
-        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 px-4 py-2.5 border-b border-[rgba(255,255,255,0.08)] shrink-0">
-          {[
-            { label: 'Active',      value: activeCount,            icon: AlertTriangle, color: 'var(--neon-blue)'   },
-            { label: 'Critical',    value: criticalCount,          icon: Shield,        color: 'var(--neon-red)'    },
-            { label: 'Unassigned',  value: unassignedCount,         icon: Clock,        color: 'var(--neon-amber)'  },
-            { label: 'Rescued',     value: rescuedCount,            icon: CheckCircle,  color: 'var(--neon-green)'  },
-            { label: 'Responders',  value: activeResponders.length, icon: Radio,        color: 'var(--neon-violet)' },
-            { label: 'Evac. Attn.', value: centersAttention,       icon: MapPin,        color: 'var(--neon-orange)' },
-          ].map(({ label, value, icon: Icon, color }) => (
-            <div key={label} className="glass rounded-xl px-3 py-2 flex items-center gap-2.5">
-              <Icon size={15} style={{ color }} className="shrink-0 opacity-80" />
+        <div className="flex items-center gap-2 px-4 py-2.5 border-b border-[rgba(255,255,255,0.08)] shrink-0">
+          <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 flex-1 min-w-0">
+            {[
+              { label: 'Active',      value: activeCount,             icon: AlertTriangle, color: 'var(--neon-blue)'   },
+              { label: 'Critical',    value: criticalCount,           icon: Shield,        color: 'var(--neon-red)'    },
+              { label: 'Unassigned',  value: unassignedCount,         icon: Clock,         color: 'var(--neon-amber)'  },
+              { label: 'Rescued',     value: rescuedCount,            icon: CheckCircle,   color: 'var(--neon-green)'  },
+              { label: 'Responders',  value: activeResponders.length, icon: Radio,         color: 'var(--neon-violet)' },
+              { label: 'Evac. Attn.', value: centersAttention,        icon: MapPin,        color: 'var(--neon-orange)' },
+            ].map(({ label, value, icon: Icon, color }) => (
+              <div key={label} className="glass rounded-xl px-3 py-2 flex items-center gap-2.5">
+                <Icon size={15} style={{ color }} className="shrink-0 opacity-80" />
+                <div>
+                  <p className="text-base font-black leading-none" style={{ color }}>{value}</p>
+                  <p className="text-[9px] text-slate-500 uppercase tracking-wider mt-0.5">{label}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          {/* LIVE STATS control card */}
+          <div className="glass rounded-xl px-3 py-2 shrink-0">
+            <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-base font-black leading-none" style={{ color }}>{value}</p>
-                <p className="text-[9px] text-slate-500 uppercase tracking-wider mt-0.5">{label}</p>
+                <p className="text-[9px] text-slate-400 font-semibold uppercase tracking-wider leading-none">Live Stats</p>
+                <p className="text-[9px] text-slate-600 mt-0.5">
+                  Today · {new Date().toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}
+                </p>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => setShowHistory(v => !v)}
+                  title="Daily report history"
+                  className={`p-1 rounded-lg transition-all ${
+                    showHistory
+                      ? 'bg-[rgba(0,212,255,0.15)] text-[#00d4ff]'
+                      : 'text-slate-500 hover:text-[#00d4ff] hover:bg-[rgba(0,212,255,0.08)]'
+                  }`}
+                >
+                  <CalendarDays size={11} />
+                </button>
+                <button
+                  onClick={sync}
+                  disabled={syncing}
+                  title="Refresh data"
+                  className="p-1 rounded-lg text-slate-500 hover:text-[#00d4ff] hover:bg-[rgba(0,212,255,0.08)] transition-all disabled:opacity-40"
+                >
+                  <RefreshCw size={11} className={syncing ? 'animate-spin' : ''} />
+                </button>
               </div>
             </div>
-          ))}
+          </div>
         </div>
 
         {/* ── Map + Sidebar ─────────────────────────────────────────────────── */}
