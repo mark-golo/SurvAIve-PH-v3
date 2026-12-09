@@ -66,9 +66,10 @@ import { AgencyLayout }           from './pages/agency/AgencyLayout'
 import { AgencyCommandCenter }    from './pages/agency/AgencyCommandCenter'
 import { AgencyVictimTable }      from './pages/agency/AgencyVictimTable'
 import { AgencyEmergencyReport }  from './pages/agency/AgencyEmergencyReport'
-import { AgencyAnalytics }        from './pages/agency/AgencyAnalytics'
 import { AgencySettings }         from './pages/agency/AgencySettings'
 import { AgencyServiceFeedback }  from './pages/agency/AgencyServiceFeedback'
+// AgencyAnalytics wraps AdminAnalytics — lazy-load to prevent pulling AdminAnalytics into the main bundle
+const AgencyAnalytics = lazy(() => import('./pages/agency/AgencyAnalytics').then(m => ({ default: m.AgencyAnalytics })))
 
 
 function RoleGuard({ allowed }) {
@@ -174,7 +175,7 @@ export const router = createHashRouter([
           { path: '/agency',            element: <AgencyCommandCenter />   },
           { path: '/agency/victims',    element: <AgencyVictimTable />     },
           { path: '/agency/reports',    element: <AgencyEmergencyReport /> },
-          { path: '/agency/analytics',  element: <AgencyAnalytics />       },
+          { path: '/agency/analytics',  element: <Lazy><AgencyAnalytics /></Lazy> },
           { path: '/agency/settings',          element: <AgencySettings />         },
           { path: '/agency/service-feedback',  element: <AgencyServiceFeedback />  },
         ],
