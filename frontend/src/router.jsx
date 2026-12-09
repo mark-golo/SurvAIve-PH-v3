@@ -1,4 +1,5 @@
-import { createHashRouter, Navigate, Outlet, Suspense, lazy } from 'react-router-dom'
+import { createHashRouter, Navigate, Outlet } from 'react-router-dom'
+import { Suspense, lazy } from 'react'
 import { useAuthStore } from './store/auth'
 import { DevLogin }   from './pages/DevLogin'
 import { StaffLogin } from './pages/StaffLogin'
