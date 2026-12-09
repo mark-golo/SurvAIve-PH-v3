@@ -422,11 +422,12 @@ export function CommandCenter() {
       <div className="flex flex-col h-[calc(100vh-56px)]">
 
         {/* ── Top operational summary ──────────────────────────────────────── */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 px-4 py-2.5 border-b border-[rgba(255,255,255,0.08)] shrink-0">
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 px-4 py-2.5 border-b border-[rgba(255,255,255,0.08)] shrink-0">
           {[
             { label: 'Active',      value: activeCount,            icon: AlertTriangle, color: 'var(--neon-blue)'   },
             { label: 'Critical',    value: criticalCount,          icon: Shield,        color: 'var(--neon-red)'    },
-            { label: 'Unassigned',  value: unassignedCount,        icon: Clock,         color: 'var(--neon-amber)'  },
+            { label: 'Unassigned',  value: unassignedCount,         icon: Clock,        color: 'var(--neon-amber)'  },
+            { label: 'Rescued',     value: rescuedCount,            icon: CheckCircle,  color: 'var(--neon-green)'  },
             { label: 'Responders',  value: activeResponders.length, icon: Radio,        color: 'var(--neon-violet)' },
             { label: 'Evac. Attn.', value: centersAttention,       icon: MapPin,        color: 'var(--neon-orange)' },
           ].map(({ label, value, icon: Icon, color }) => (
