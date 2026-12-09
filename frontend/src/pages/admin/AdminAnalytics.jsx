@@ -11,6 +11,7 @@ import {
 
 import { NeonButton } from '../../components/ui/NeonButton'
 import { GlassCard } from '../../components/ui/GlassCard'
+import { MetricCard } from '../../components/ui/MetricCard'
 import api from '../../lib/api'
 import { getNetworkOnline, probeBackend, invalidateProbeCache, onNetworkChange } from '../../lib/capacitor'
 import { db } from '../../lib/db'
@@ -35,14 +36,6 @@ const CustomTooltip = ({ active, payload, label }) => {
   )
 }
 
-function MetricCard({ label, value, color }) {
-  return (
-    <div className="glass rounded-xl p-3">
-      <p className="text-xl font-black" style={{ color }}>{value}</p>
-      <p className="text-[10px] text-slate-500 mt-0.5 uppercase tracking-wider">{label}</p>
-    </div>
-  )
-}
 
 function InsightCard({ insight, delay = 0 }) {
   return (

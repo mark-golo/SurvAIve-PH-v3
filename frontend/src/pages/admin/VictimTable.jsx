@@ -5,6 +5,7 @@ import { Search, Filter, MapPin, UserCheck, Flag, RefreshCw, ChevronUp, ChevronD
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { NeonButton } from '../../components/ui/NeonButton'
 import { GlassInput, GlassSelect } from '../../components/ui/GlassInput'
+import { LoadingState } from '../../components/ui/LoadingState'
 import api from '../../lib/api'
 import { useAuthStore } from '../../store/auth'
 import { supabase } from '../../lib/supabase'
@@ -234,9 +235,7 @@ export function VictimTable() {
     navigate(role === 'response_agency' ? '/agency' : '/admin')
   }
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-64 text-slate-400 text-sm">Loading reports…</div>
-  )
+  if (loading) return <LoadingState message="Loading reports…" />
 
   return (
     <>

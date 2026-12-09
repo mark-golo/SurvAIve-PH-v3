@@ -10,6 +10,7 @@ import { useAuthStore } from '../../store/auth'
 import api from '../../lib/api'
 import { getNetworkOnline } from '../../lib/capacitor'
 import { getAdminTheme, resolveTheme } from '../../lib/victimTheme'
+import { LoadingState } from '../../components/ui/LoadingState'
 
 const TABS = [
   { id: 'aar',        label: 'After-Action Report' },
@@ -162,7 +163,7 @@ function AARReport({ muni, prov, fromDate, toDate }) {
       <RefreshCw size={12} /> Generate Report
     </button>
   )
-  if (loading) return <p className="text-xs text-slate-400 py-6 text-center">Loading…</p>
+  if (loading) return <LoadingState />
 
   const { rows, rescued, unresolved, cannotReach, bMap, priMap, responderCount } = data
   const bRows = Object.entries(bMap).sort((a,b) => b[1].total - a[1].total)
@@ -293,7 +294,7 @@ function DailyReport({ muni, prov, fromDate }) {
       <RefreshCw size={12} /> Generate Report
     </button>
   )
-  if (loading) return <p className="text-xs text-slate-400 py-6 text-center">Loading…</p>
+  if (loading) return <LoadingState />
 
   const { opened, closed, active, wc, victims, responders, ecOpen, ecTotal } = data
   return (
@@ -365,7 +366,7 @@ function VictimsReport({ muni, prov, fromDate, toDate }) {
       <RefreshCw size={12} /> Generate Report
     </button>
   )
-  if (loading) return <p className="text-xs text-slate-400 py-6 text-center">Loading…</p>
+  if (loading) return <LoadingState />
 
   const statusCount = {}
   data.forEach(v => { statusCount[v.status ?? 'unknown'] = (statusCount[v.status ?? 'unknown'] ?? 0) + 1 })
@@ -458,7 +459,7 @@ function RespondersReport({ muni, prov, fromDate, toDate }) {
       <RefreshCw size={12} /> Generate Report
     </button>
   )
-  if (loading) return <p className="text-xs text-slate-400 py-6 text-center">Loading…</p>
+  if (loading) return <LoadingState />
 
   return (
     <div className="space-y-4">
@@ -552,7 +553,7 @@ function WelfareReport({ muni, prov, fromDate, toDate }) {
       <RefreshCw size={12} /> Generate Report
     </button>
   )
-  if (loading) return <p className="text-xs text-slate-400 py-6 text-center">Loading…</p>
+  if (loading) return <LoadingState />
 
   const { rows, totalChecks, totalVictims } = data
 
@@ -641,7 +642,7 @@ function AIReport({ muni, prov, fromDate, toDate }) {
       <RefreshCw size={12} /> Generate Report
     </button>
   )
-  if (loading) return <p className="text-xs text-slate-400 py-6 text-center">Loading…</p>
+  if (loading) return <LoadingState />
 
   const { stats, total } = data
   const chartData = stats.filter(s => s.total > 0)
@@ -725,7 +726,7 @@ function ProvinceSnapshotsReport({ prov }) {
       <RefreshCw size={12} /> Load Snapshots
     </button>
   )
-  if (loading) return <p className="text-xs text-slate-400 py-6 text-center">Loading…</p>
+  if (loading) return <LoadingState />
 
   return (
     <div className="space-y-4">

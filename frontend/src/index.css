@@ -471,3 +471,13 @@ html, body {
 
 /* ── Evacuation legend icon bg-[#22c55e] (1.84:1 on white) ──────────────── */
 .light-theme .bg-\[\#22c55e\] { background-color: #15803d !important; }
+
+/* ── Reduced-motion: suppress decorative transitions for accessibility ───── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

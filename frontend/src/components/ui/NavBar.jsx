@@ -41,8 +41,8 @@ export function TopBar({ title, subtitle, rightSlot, leftSlot, onBack }) {
     >
       <div className="flex items-center gap-3">
         {onBack && (
-          <button onClick={() => navigate(-1)} className="text-slate-400 hover:text-slate-200 transition-colors">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <button onClick={() => navigate(-1)} aria-label="Go back" className="text-slate-400 hover:text-slate-200 transition-colors">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M19 12H5M12 5l-7 7 7 7" />
             </svg>
           </button>

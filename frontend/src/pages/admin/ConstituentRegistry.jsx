@@ -4,6 +4,7 @@ import { Search, Download, Plus, UserCheck, Pencil, Trash2 } from 'lucide-react'
 import { NeonButton } from '../../components/ui/NeonButton'
 import { GlassInput, GlassSelect } from '../../components/ui/GlassInput'
 import { GlassCard } from '../../components/ui/GlassCard'
+import { LoadingState } from '../../components/ui/LoadingState'
 import api, { localFetch } from '../../lib/api'
 import { generateVictimId } from '../../lib/deviceAuth'
 import { supabase } from '../../lib/supabase'
@@ -169,9 +170,7 @@ export function ConstituentRegistry() {
     URL.revokeObjectURL(url)
   }
 
-  if (loading) return (
-    <div className="flex items-center justify-center h-64 text-slate-400 text-sm">Loading constituents…</div>
-  )
+  if (loading) return <LoadingState message="Loading constituents…" />
 
   return (
     <div className="p-4 space-y-4">

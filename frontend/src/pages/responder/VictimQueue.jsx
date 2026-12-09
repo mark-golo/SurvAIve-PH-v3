@@ -6,6 +6,7 @@ import { Home, List, Map, Sparkles, Settings, RefreshCw, SortAsc } from 'lucide-
 import { TopBar, MobileNavBar } from '../../components/ui/NavBar'
 import { PriorityCard } from '../../components/ui/PriorityCard'
 import { NeonButton } from '../../components/ui/NeonButton'
+import { LoadingState } from '../../components/ui/LoadingState'
 import api from '../../lib/api'
 import { useAuthStore } from '../../store/auth'
 import { supabase } from '../../lib/supabase'
@@ -158,9 +159,7 @@ export function VictimQueue() {
         </AnimatePresence>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-16">
-            <p className="text-slate-500 text-sm">Loading queue…</p>
-          </div>
+          <LoadingState message="Loading queue…" />
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <p className="text-slate-500 text-sm">No victims in this filter</p>

@@ -27,6 +27,7 @@ export function LogoutConfirmDialog({ role, onConfirm, onCancel }) {
           </div>
           <button
             onClick={onCancel}
+            aria-label="Close dialog"
             className="text-slate-500 hover:text-white transition-colors shrink-0 mt-0.5"
           >
             <X size={16} />

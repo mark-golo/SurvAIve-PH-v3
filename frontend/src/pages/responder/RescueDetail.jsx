@@ -18,6 +18,7 @@ import { assessDelay } from '../../lib/ai/erdiEngine'
 import { ERDIPanel } from '../../components/ui/ERDIPanel'
 import { AIReviewPanel } from '../../components/ui/AIReviewPanel'
 import { parseFieldNotes, summarizeSOS } from '../../lib/ai/responderIntelligence'
+import { LoadingState } from '../../components/ui/LoadingState'
 
 
 const ACTIONS = [
@@ -297,7 +298,7 @@ export function RescueDetail() {
   if (dataLoading) return (
     <div className={`min-h-screen bg-mesh flex flex-col pb-6${isLight ? ' light-theme' : ''}`}>
       <TopBar title="Rescue Detail" subtitle="Loading…" onBack />
-      <div className="flex items-center justify-center flex-1 text-slate-400 text-sm">Loading…</div>
+      <LoadingState />
       <MobileNavBar items={NAV} />
     </div>
   )
