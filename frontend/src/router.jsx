@@ -1,7 +1,15 @@
-import { createHashRouter, Navigate, Outlet } from 'react-router-dom'
+import { createHashRouter, Navigate, Outlet, Suspense, lazy } from 'react-router-dom'
 import { useAuthStore } from './store/auth'
 import { DevLogin }   from './pages/DevLogin'
 import { StaffLogin } from './pages/StaffLogin'
+import { LoadingState } from './components/ui/LoadingState'
+
+// Heavy route groups are lazy-loaded to keep the main bundle lean.
+const SituationalAwareness = lazy(() => import('./pages/admin/SituationalAwareness').then(m => ({ default: m.SituationalAwareness })))
+const AdminAnalytics       = lazy(() => import('./pages/admin/AdminAnalytics').then(m => ({ default: m.AdminAnalytics })))
+const ResponderAssistant   = lazy(() => import('./pages/responder/ResponderAssistant').then(m => ({ default: m.ResponderAssistant })))
+
+const Lazy = ({ children }) => <Suspense fallback={<LoadingState />}>{children}</Suspense>
 
 // Victim pages
 import { LandingAuth }     from './pages/victim/LandingAuth'
@@ -25,7 +33,6 @@ import { ResponderHome }     from './pages/responder/ResponderHome'
 import { VictimQueue }       from './pages/responder/VictimQueue'
 import { RescueDetail }      from './pages/responder/RescueDetail'
 import { FieldMap }          from './pages/responder/FieldMap'
-import { ResponderAssistant } from './pages/responder/ResponderAssistant'
 import { ResponderSettings } from './pages/responder/ResponderSettings'
 import { ResponderHistory }  from './pages/responder/ResponderHistory'
 
@@ -47,11 +54,11 @@ import { AdminSettings }          from './pages/admin/AdminSettings'
 import AuditLogs                  from './pages/admin/AuditLogs'
 import { ResponseFeedback }       from './pages/admin/ResponseFeedback'
 import { BarangaysComparison }    from './pages/admin/BarangaysComparison'
-import { SituationalAwareness }   from './pages/admin/SituationalAwareness'
 
 
 // SuperAdmin pages
 import { SuperAdminHome } from './pages/admin/SuperAdminHome'
+import { SystemHealth }  from './pages/admin/SystemHealth'
 
 // Agency pages
 import { AgencyLayout }           from './pages/agency/AgencyLayout'
@@ -109,7 +116,7 @@ export const router = createHashRouter([
         { path: '/responder/queue/history', element: <ResponderHistory /> },
         { path: '/responder/rescue/:id',   element: <RescueDetail /> },
         { path: '/responder/map',          element: <FieldMap /> },
-        { path: '/responder/assistant',    element: <ResponderAssistant /> },
+        { path: '/responder/assistant',    element: <Lazy><ResponderAssistant /></Lazy> },
         { path: '/responder/settings',     element: <ResponderSettings /> },
       ],
     }],
@@ -138,7 +145,9 @@ export const router = createHashRouter([
           { path: '/admin/settings',             element: <AdminSettings /> },
           { path: '/admin/audit-logs',           element: <AuditLogs /> },
           { path: '/admin/response-feedback',      element: <ResponseFeedback /> },
-          { path: '/admin/situational-awareness', element: <SituationalAwareness /> },
+          { path: '/admin/analytics',             element: <Lazy><AdminAnalytics /></Lazy> },
+          { path: '/admin/situational-awareness', element: <Lazy><SituationalAwareness /></Lazy> },
+          { path: '/admin/system-health',         element: <SystemHealth /> },
 
         ],
       },

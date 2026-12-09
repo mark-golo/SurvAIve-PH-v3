@@ -40,6 +40,8 @@ const daysAgo  = n => { const d = new Date(); d.setDate(d.getDate() - n); return
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
+const PAGE_SIZE = 25
+
 export default function AuditLogs() {
   const { scope } = useAuthStore()
   const [logs,      setLogs]      = useState([])
@@ -49,6 +51,8 @@ export default function AuditLogs() {
   const [preset,    setPreset]    = useState('today')
   const [fromDate,  setFromDate]  = useState(todayStr)
   const [toDate,    setToDate]    = useState(todayStr)
+  const [page,      setPage]      = useState(0)
+  const [totalCount, setTotalCount] = useState(0)
   const [isOnline, setIsOnline] = useState(getNetworkOnline())
   useEffect(() => {
     const h = onNetworkChange(connected => setIsOnline(connected))
@@ -57,6 +61,7 @@ export default function AuditLogs() {
 
   function applyPreset(p) {
     setPreset(p)
+    setPage(0)
     const t = todayStr()
     if (p === 'today') { setFromDate(t);          setToDate(t) }
     if (p === '7d')    { setFromDate(daysAgo(7));  setToDate(t) }
@@ -66,11 +71,12 @@ export default function AuditLogs() {
   const load = useCallback(async () => {
     setLoading(true)
     try {
+      const offset = page * PAGE_SIZE
       let q = supabase
         .from('activity_logs')
-        .select('*')
+        .select('*', { count: 'exact' })
         .order('created_at', { ascending: false })
-        .limit(200)
+        .range(offset, offset + PAGE_SIZE - 1)
 
       if (fromDate) q = q.gte('created_at', fromDate)
       if (toDate)   q = q.lte('created_at', toDate + 'T23:59:59')
@@ -81,15 +87,16 @@ export default function AuditLogs() {
         q = q.eq('details->>municipality', scope.municipality)
       }
 
-      const { data, error } = await q
+      const { data, error, count } = await q
       if (error) throw error
       setLogs(data ?? [])
+      setTotalCount(count ?? 0)
     } catch (err) {
       console.error('[AuditLogs] fetch failed:', err)
     } finally {
       setLoading(false)
     }
-  }, [fromDate, toDate, roleFilter, scope?.municipality])
+  }, [fromDate, toDate, roleFilter, scope?.municipality, page])
 
   useEffect(() => { if (isOnline) load() }, [load, isOnline])
 
@@ -102,6 +109,8 @@ export default function AuditLogs() {
       (r.target_table ?? '').toLowerCase().includes(q)
     )
   }, [logs, search])
+
+  const totalPages = Math.ceil(totalCount / PAGE_SIZE)
 
   // ── Offline guard ─────────────────────────────────────────────────────────
   if (!isOnline) {
@@ -302,7 +311,35 @@ export default function AuditLogs() {
         </div>
       </div>
 
-      <p className="text-xs text-slate-600 text-right">{filtered.length} of {logs.length} records</p>
+      {/* Pagination controls */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs text-slate-500">
+            Page {page + 1} of {totalPages} · {totalCount} records
+          </p>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setPage(p => Math.max(0, p - 1))}
+              disabled={page === 0 || loading}
+              aria-label="Previous page"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[rgba(255,255,255,0.08)] text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              ← Prev
+            </button>
+            <button
+              onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
+              disabled={page >= totalPages - 1 || loading}
+              aria-label="Next page"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[rgba(255,255,255,0.08)] text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              Next →
+            </button>
+          </div>
+        </div>
+      )}
+      {totalPages <= 1 && (
+        <p className="text-xs text-slate-600 text-right">{filtered.length} of {totalCount} records</p>
+      )}
     </div>
   )
 }

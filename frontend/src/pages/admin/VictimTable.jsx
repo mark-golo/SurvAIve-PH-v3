@@ -24,6 +24,8 @@ export function VictimTable() {
   const [loading, setLoading] = useState(true)
   const [confirmRemoveId, setConfirmRemoveId] = useState(null)  // UI-only remove confirmation
   const [rescueError, setRescueError] = useState(null)
+  const [page, setPage] = useState(0)
+  const PAGE_SIZE = 25
 
   const muni = scope?.municipality
 
@@ -130,6 +132,9 @@ export function VictimTable() {
   // Initial load — and re-load if municipality changes
   useEffect(() => { load() }, [load])
 
+  // Reset to page 0 when filters change
+  useEffect(() => { setPage(0) }, [filter, barangayFilter, search, sortBy])
+
   const PRIORITY_RANK = { CRITICAL: 4, HIGH: 3, MODERATE: 2, LOW: 1 }
 
   const COLUMNS = [
@@ -145,7 +150,7 @@ export function VictimTable() {
     { label: 'Actions',      sortKey: null },
   ]
 
-  const displayed = data
+  const allFiltered = data
     .filter(r => {
       if (barangayFilter !== 'all' && r.barangay !== barangayFilter) return false
       const passFilter = (() => {
@@ -166,6 +171,9 @@ export function VictimTable() {
       if (sortBy === 'barangay') return (a.barangay ?? '').localeCompare(b.barangay ?? '')
       return a.minutes_ago - b.minutes_ago   // 'time' default — latest first
     })
+
+  const totalPages = Math.ceil(allFiltered.length / PAGE_SIZE)
+  const displayed  = allFiltered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
 
   const markRescued = async (id) => {
     const confirmedAt   = new Date().toISOString()
@@ -415,7 +423,34 @@ export function VictimTable() {
           </div>
         </div>
 
-        <p className="text-xs text-slate-600 text-right">{displayed.length} records</p>
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between gap-2 px-1 pt-1">
+            <p className="text-xs text-slate-500">
+              Page {page + 1} of {totalPages} · {allFiltered.length} records
+            </p>
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => setPage(p => Math.max(0, p - 1))}
+                disabled={page === 0}
+                aria-label="Previous page"
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[rgba(255,255,255,0.08)] text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                ← Prev
+              </button>
+              <button
+                onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
+                disabled={page >= totalPages - 1}
+                aria-label="Next page"
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[rgba(255,255,255,0.08)] text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+        )}
+        {totalPages <= 1 && (
+          <p className="text-xs text-slate-600 text-right">{displayed.length} records</p>
+        )}
       </div>
 
       {/* ── Remove-from-UI confirmation modal ─────────────────────────────── */}
