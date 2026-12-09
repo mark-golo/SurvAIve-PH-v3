@@ -3,6 +3,7 @@ import { supabase, signupClient } from './supabase'
 import { hashPIN, createOfflineToken, storeStaffOfflineCredentials, verifyStaffOffline } from './deviceAuth'
 import { getNetworkOnline } from './capacitor'
 import { classifyIncident } from './ai/emergencyIntelligence'
+import { db } from './db'
 
 const AI_RULES_VERSION = '1.0'
 
@@ -1369,7 +1370,7 @@ export async function syncLocalStaffToCloud() {
 // ── AI Human Review — blueprint §3.6, §3.8, §6.1 ─────────────────────────────
 // Updates the AI review status for an SOS report.
 // Online: writes directly to Supabase.
-// Offline: queues in localStorage; drainPendingReviews() in offlineQueue.js syncs on reconnect.
+// Offline: queues in IndexedDB via db.queueAIReview(); drainPendingReviews() syncs on reconnect.
 export async function reviewAIPriority(reportId, status, note, reviewerName) {
   const payload = {
     ai_review_status: status,
@@ -1386,13 +1387,9 @@ export async function reviewAIPriority(reportId, status, note, reviewerName) {
     logActivity('PUT', 'sos', 'sos_reports', reportId, { ai_review_status: status })
     return { offline: false }
   }
-  // Offline path — queue for sync when connectivity returns
+  // Offline path — queue in IndexedDB; drainPendingReviews() in offlineQueue.js syncs on reconnect.
   try {
-    const queue = JSON.parse(localStorage.getItem('survAIve-pending-reviews') ?? '[]')
-    // Replace any prior pending review for the same report
-    const filtered = queue.filter(q => q.reportId !== reportId)
-    filtered.push({ reportId, payload })
-    localStorage.setItem('survAIve-pending-reviews', JSON.stringify(filtered))
+    await db.queueAIReview(reportId, payload)
   } catch { /* storage unavailable */ }
   return { offline: true }
 }

@@ -8,6 +8,7 @@ import { getSMSRecipients } from './smsRecipients'
 
 const MAX_RETRY_COUNT     = 5
 const MAX_SMS_RETRY_COUNT = 3  // lower cap for SMS — each retry costs real money
+const MAX_AI_REVIEW_RETRY = 5
 
 export async function drainOfflineQueue() {
   try {
@@ -16,9 +17,18 @@ export async function drainOfflineQueue() {
     console.log('[offlineQueue] draining', pending.length, 'queued SOS record(s)')
     let drained = 0
     for (const item of pending) {
-      // Skip permanently failed items
+      // Skip permanently failed items (400/403 from server — will not succeed on retry)
+      if (item.permanentError) {
+        console.warn('[offlineQueue] skipping localId', item.localId, '— permanent error:', item.permanentErrorCode)
+        continue
+      }
+      // Skip items that have exhausted the retry budget
       if ((item.retryCount ?? 0) >= MAX_RETRY_COUNT) {
         console.warn('[offlineQueue] skipping localId', item.localId, '— exceeded max retries')
+        continue
+      }
+      // Skip items scheduled for a future retry (exponential backoff)
+      if (item.nextRetryAt && item.nextRetryAt > Date.now()) {
         continue
       }
       try {
@@ -37,6 +47,10 @@ export async function drainOfflineQueue() {
         if (e?.status === 409 || String(e?.message).includes('409')) {
           try { await db.markSOSSynced(item.localId, null) } catch {}
           drained++
+        } else if (e?.status === 400 || e?.status === 403) {
+          // Permanent validation/authorization error — stop retrying immediately
+          console.warn('[offlineQueue] permanent error for localId', item.localId, 'HTTP', e.status, e?.message)
+          try { await db.markPermanentError(item.localId, e.status, e?.message ?? 'unknown') } catch {}
         } else {
           console.warn('[offlineQueue] drain failed for localId', item.localId, e?.message)
           // Don't consume SMS retry budget for internet failures on SMS-sourced records
@@ -117,34 +131,52 @@ export async function drainSMSPendingQueue() {
   }
 }
 
-// Drain pending AI review updates that were queued in localStorage while offline.
+// Drain pending AI review updates queued in IndexedDB while offline.
+// Includes a one-time migration from the legacy localStorage store (v5+).
 export async function drainPendingReviews() {
-  let queue = []
+  // One-time migration: move any items from localStorage to IndexedDB
   try {
-    queue = JSON.parse(localStorage.getItem('survAIve-pending-reviews') ?? '[]')
-  } catch { return }
-  if (!queue.length) return
+    const legacy = JSON.parse(localStorage.getItem('survAIve-pending-reviews') ?? '[]')
+    if (legacy.length) {
+      for (const item of legacy) {
+        await db.queueAIReview(item.reportId, item.payload)
+      }
+      localStorage.removeItem('survAIve-pending-reviews')
+      console.log('[offlineQueue] migrated', legacy.length, 'AI review(s) from localStorage to IndexedDB')
+    }
+  } catch { /* storage unavailable or migration already done */ }
 
-  console.log('[offlineQueue] draining', queue.length, 'pending AI review(s)')
-  const failed = []
-  for (const item of queue) {
+  let pending = []
+  try {
+    pending = await db.getPendingAIReviews()
+  } catch { return }
+  if (!pending.length) return
+
+  console.log('[offlineQueue] draining', pending.length, 'pending AI review(s)')
+  for (const item of pending) {
+    if ((item.retryCount ?? 0) >= MAX_AI_REVIEW_RETRY) {
+      try { await db.markAIReviewPermanentError(item.localId, 'max_retries_exceeded') } catch {}
+      console.warn('[offlineQueue] AI review localId', item.localId, '— exceeded max retries')
+      continue
+    }
+    if (item.nextRetryAt && item.nextRetryAt > Date.now()) {
+      continue
+    }
     try {
       const { error } = await supabase
         .from('sos_reports')
         .update(item.payload)
         .eq('id', item.reportId)
       if (error) throw new Error(error.message)
+      await db.markAIReviewSynced(item.localId)
       console.log('[offlineQueue] synced AI review for reportId', item.reportId)
     } catch (e) {
       console.warn('[offlineQueue] AI review sync failed for reportId', item.reportId, e?.message)
-      failed.push(item)
+      if (e?.status === 400 || e?.status === 403) {
+        try { await db.markAIReviewPermanentError(item.localId, e?.message ?? 'unknown') } catch {}
+      } else {
+        try { await db.addAIReviewRetry(item.localId, e?.message ?? 'unknown') } catch {}
+      }
     }
   }
-  try {
-    if (failed.length) {
-      localStorage.setItem('survAIve-pending-reviews', JSON.stringify(failed))
-    } else {
-      localStorage.removeItem('survAIve-pending-reviews')
-    }
-  } catch { /* ignore */ }
 }

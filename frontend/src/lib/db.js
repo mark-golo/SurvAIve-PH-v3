@@ -1,7 +1,7 @@
 import { openDB } from 'idb'
 
 const DB_NAME    = 'survAIve-ph'
-const DB_VERSION = 4
+const DB_VERSION = 5
 
 function getDB() {
   return openDB(DB_NAME, DB_VERSION, {
@@ -60,6 +60,21 @@ function getDB() {
           }
         }
       }
+
+      // ── Version 5: add nextRetryAt index to sos_queue; create ai_review_queue ──
+      // nextRetryAt enables exponential backoff — records ready sooner are drained first.
+      // ai_review_queue replaces the localStorage 'survAIve-pending-reviews' approach.
+      if (oldVersion < 5) {
+        if (db.objectStoreNames.contains('sos_queue')) {
+          const store = transaction.objectStore('sos_queue')
+          if (!store.indexNames.contains('nextRetryAt')) {
+            store.createIndex('nextRetryAt', 'nextRetryAt', { unique: false })
+          }
+        }
+        const aq = db.createObjectStore('ai_review_queue', { keyPath: 'localId', autoIncrement: true })
+        aq.createIndex('state',       'state',       { unique: false })
+        aq.createIndex('nextRetryAt', 'nextRetryAt', { unique: false })
+      }
     },
   })
 }
@@ -75,6 +90,7 @@ export const db = {
       createdAt:     Date.now(),
       retryCount:    0,
       lastAttemptAt: null,
+      nextRetryAt:   null,
       meshPacketId:  report.meshPacketId ?? report.mesh_packet_id ?? null,
       smsStatus:     report.smsStatus ?? null,
       source:        report.source    ?? null,
@@ -111,6 +127,7 @@ export const db = {
       createdAt:     Date.now(),
       retryCount:    0,
       lastAttemptAt: null,
+      nextRetryAt:   null,
       meshPacketId:  record.mesh_packet_id ?? record.meshPacketId ?? null,
     })
   },
@@ -125,11 +142,32 @@ export const db = {
     const database = await getDB()
     const item = await database.get('sos_queue', localId)
     if (item) {
+      const BASE_RETRY_MS = 10_000
+      const newCount = (item.retryCount ?? 0) + 1
+      const jitter = Math.floor(Math.random() * 2000)
+      const nextRetryAt = Date.now() + BASE_RETRY_MS * Math.pow(2, newCount) + jitter
       await database.put('sos_queue', {
         ...item,
-        retryCount:       (item.retryCount ?? 0) + 1,
-        lastAttemptAt:    Date.now(),
+        retryCount:    newCount,
+        lastAttemptAt: Date.now(),
+        nextRetryAt,
         ...(failReason !== undefined ? { smsFailReason: failReason } : {}),
+      })
+    }
+  },
+
+  // Marks a record as permanently failed (e.g. 400/403 from server). The drain
+  // loop skips it immediately on future runs — no more retry budget is consumed.
+  async markPermanentError(localId, errorCode, reason) {
+    const database = await getDB()
+    const item = await database.get('sos_queue', localId)
+    if (item) {
+      await database.put('sos_queue', {
+        ...item,
+        permanentError:       true,
+        permanentErrorCode:   errorCode ?? null,
+        permanentErrorReason: reason ?? 'unknown',
+        lastAttemptAt:        Date.now(),
       })
     }
   },
@@ -174,7 +212,6 @@ export const db = {
     }
   },
 
-
   async purgeSyncedSOS(olderThanMs = 7 * 24 * 60 * 60 * 1000) {
     const database = await getDB()
     const all = await database.getAll('sos_queue')
@@ -184,6 +221,70 @@ export const db = {
     await Promise.all(toDelete.map(r => tx.store.delete(r.localId)))
     await tx.done
     return toDelete.length
+  },
+
+  // ── AI review queue ────────────────────────────────────────────────────────
+  // Replaces the localStorage 'survAIve-pending-reviews' approach (v5+).
+
+  async queueAIReview(reportId, payload) {
+    const database = await getDB()
+    const all = await database.getAll('ai_review_queue')
+    const prior = all.find(r => r.reportId === reportId && r.state !== 'failed_permanent')
+    if (prior) {
+      await database.put('ai_review_queue', { ...prior, payload, lastUpdatedAt: Date.now() })
+    } else {
+      await database.add('ai_review_queue', {
+        reportId,
+        payload,
+        retryCount:    0,
+        nextRetryAt:   null,
+        lastAttemptAt: null,
+        createdAt:     Date.now(),
+        state:         'pending',
+      })
+    }
+  },
+
+  async getPendingAIReviews() {
+    const database = await getDB()
+    const all = await database.getAll('ai_review_queue')
+    return all.filter(r => r.state === 'pending')
+  },
+
+  async addAIReviewRetry(localId, reason) {
+    const database = await getDB()
+    const item = await database.get('ai_review_queue', localId)
+    if (item) {
+      const BASE_RETRY_MS = 10_000
+      const newCount = (item.retryCount ?? 0) + 1
+      const jitter = Math.floor(Math.random() * 2000)
+      const nextRetryAt = Date.now() + BASE_RETRY_MS * Math.pow(2, newCount) + jitter
+      await database.put('ai_review_queue', {
+        ...item,
+        retryCount:    newCount,
+        lastAttemptAt: Date.now(),
+        nextRetryAt,
+        ...(reason !== undefined ? { lastErrorReason: reason } : {}),
+      })
+    }
+  },
+
+  async markAIReviewSynced(localId) {
+    const database = await getDB()
+    await database.delete('ai_review_queue', localId)
+  },
+
+  async markAIReviewPermanentError(localId, reason) {
+    const database = await getDB()
+    const item = await database.get('ai_review_queue', localId)
+    if (item) {
+      await database.put('ai_review_queue', {
+        ...item,
+        state:         'failed_permanent',
+        lastAttemptAt: Date.now(),
+        ...(reason !== undefined ? { lastErrorReason: reason } : {}),
+      })
+    }
   },
 
   // ── Profile and cached reports ─────────────────────────────────────────────
