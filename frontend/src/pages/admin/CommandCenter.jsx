@@ -475,6 +475,57 @@ export function CommandCenter() {
           </div>
         </div>
 
+        {/* ── Daily history panel (collapsible, toggled by LIVE STATS calendar button) ── */}
+        {showHistory && (
+          <div className="px-4 py-2 border-b border-[rgba(255,255,255,0.08)] shrink-0">
+            <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-2">
+              📅 Daily Report History
+            </p>
+            {dailyHistory.length === 0 ? (
+              <p className="text-[10px] text-slate-600 py-1">
+                No history yet — data saves automatically on each sync.
+              </p>
+            ) : (
+              <div className="flex gap-2 overflow-x-auto pb-1 pr-0.5">
+                {dailyHistory.map(h => {
+                  const isCurrentDay = h.date === todayStr()
+                  return (
+                    <div key={h.date}
+                      className={`rounded-lg px-3 py-2 flex items-center gap-4 border shrink-0 ${
+                        isCurrentDay
+                          ? 'bg-[rgba(0,212,255,0.06)] border-[rgba(0,212,255,0.2)]'
+                          : 'glass border-[rgba(255,255,255,0.05)]'
+                      }`}>
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-semibold text-slate-200 whitespace-nowrap">
+                          {h.label ?? h.date}
+                        </p>
+                        <p className="text-[9px] text-slate-500">
+                          {isCurrentDay ? 'Today — live' : h.date}
+                        </p>
+                      </div>
+                      <div className="flex gap-3 shrink-0">
+                        <div className="text-center">
+                          <p className="text-xs font-black text-[#00d4ff]">{h.total}</p>
+                          <p className="text-[9px] text-slate-600">SOS</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-xs font-black text-[#ef4444]">{h.critical}</p>
+                          <p className="text-[9px] text-slate-600">Crit</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-xs font-black text-[#22c55e]">{h.rescued}</p>
+                          <p className="text-[9px] text-slate-600">Res.</p>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* ── Map + Sidebar ─────────────────────────────────────────────────── */}
         <div className="flex-1 flex flex-col lg:flex-row min-h-0">
         {/* Map — main content */}
@@ -573,98 +624,6 @@ export function CommandCenter() {
 
         {/* Sidebar stats */}
         <aside className="w-full lg:w-72 xl:w-80 glass border-t lg:border-t-0 lg:border-l border-[rgba(255,255,255,0.08)] flex flex-col overflow-hidden">
-
-          {/* 1 — Live Stats (today only — resets at midnight, history saved) */}
-          <div className="p-3 border-b border-[rgba(255,255,255,0.08)]">
-            {/* Header row */}
-            <div className="flex items-center justify-between mb-1">
-              <div>
-                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Live Stats</p>
-                <p className="text-[10px] text-slate-600">
-                  Today · {new Date().toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })}
-                </p>
-              </div>
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => setShowHistory(v => !v)}
-                  title="Daily report history"
-                  className={`p-1.5 rounded-lg transition-all ${
-                    showHistory
-                      ? 'bg-[rgba(0,212,255,0.15)] text-[#00d4ff]'
-                      : 'text-slate-500 hover:text-[#00d4ff] hover:bg-[rgba(0,212,255,0.08)]'
-                  }`}
-                >
-                  <CalendarDays size={12} />
-                </button>
-                <NeonButton size="sm" variant="ghost" onClick={sync} loading={syncing}>
-                  <RefreshCw size={11} className={syncing ? 'animate-spin' : ''} />
-                </NeonButton>
-              </div>
-            </div>
-
-            {/* Today's stat cards */}
-            <div className="grid grid-cols-2 gap-1.5 mb-2">
-              <StatCard label="SOS Today"  value={todayReports.length}
-                icon={Users}         color="var(--neon-blue)" className="!p-2.5 !gap-0.5 !rounded-xl" />
-              <StatCard label="Critical"   value={todayReports.filter(r => r.priority === 'CRITICAL').length}
-                icon={AlertTriangle} color="var(--neon-red)" className="!p-2.5 !gap-0.5 !rounded-xl" />
-              <StatCard label="Rescued"    value={todayReports.filter(r => r.rescue_status === 'rescued').length}
-                icon={CheckCircle}   color="var(--neon-green)" className="!p-2.5 !gap-0.5 !rounded-xl" />
-              <StatCard label="Responders" value={activeResponders.length}
-                icon={Radio}         color="var(--neon-violet)" className="!p-2.5 !gap-0.5 !rounded-xl" />
-            </div>
-
-            {/* Daily history panel — collapsible */}
-            {showHistory && (
-              <div className="border-t border-[rgba(255,255,255,0.06)] pt-2">
-                <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-2">
-                  📅 Daily Report History
-                </p>
-                {dailyHistory.length === 0 ? (
-                  <p className="text-[10px] text-slate-600 py-1">
-                    No history yet — data saves automatically on each sync.
-                  </p>
-                ) : (
-                  <div className="space-y-1 max-h-48 overflow-y-auto pr-0.5">
-                    {dailyHistory.map(h => {
-                      const isCurrentDay = h.date === todayStr()
-                      return (
-                        <div key={h.date}
-                          className={`rounded-lg px-2.5 py-2 flex items-center justify-between border ${
-                            isCurrentDay
-                              ? 'bg-[rgba(0,212,255,0.06)] border-[rgba(0,212,255,0.2)]'
-                              : 'glass border-[rgba(255,255,255,0.05)]'
-                          }`}>
-                          <div className="min-w-0">
-                            <p className="text-[10px] font-semibold text-slate-200 truncate">
-                              {h.label ?? h.date}
-                            </p>
-                            <p className="text-[9px] text-slate-500">
-                              {isCurrentDay ? 'Today — live' : h.date}
-                            </p>
-                          </div>
-                          <div className="flex gap-3 shrink-0 ml-2">
-                            <div className="text-center">
-                              <p className="text-xs font-black text-[#00d4ff]">{h.total}</p>
-                              <p className="text-[9px] text-slate-600">SOS</p>
-                            </div>
-                            <div className="text-center">
-                              <p className="text-xs font-black text-[#ef4444]">{h.critical}</p>
-                              <p className="text-[9px] text-slate-600">Crit</p>
-                            </div>
-                            <div className="text-center">
-                              <p className="text-xs font-black text-[#22c55e]">{h.rescued}</p>
-                              <p className="text-[9px] text-slate-600">Res.</p>
-                            </div>
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
 
           {/* 2 — Weather Risk Widget */}
           {(weather || weatherError) && (
