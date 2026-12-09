@@ -12,6 +12,8 @@ import { MobileNavBar } from '../../components/ui/NavBar'
 import { GlassCard } from '../../components/ui/GlassCard'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { NeonButton } from '../../components/ui/NeonButton'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { LoadingState } from '../../components/ui/LoadingState'
 import api, { logActivity } from '../../lib/api'
 import { supabase } from '../../lib/supabase'
 import { useAuthStore } from '../../store/auth'
@@ -485,9 +487,8 @@ export function ResponderHome() {
             </div>
           </motion.div>
         ) : (
-          <div className="glass rounded-xl px-4 py-3 border border-[rgba(34,197,94,0.2)] flex items-center gap-3">
-            <CheckCircle size={15} className="text-[#22c55e] shrink-0" />
-            <p className="text-xs text-slate-400">No critical alerts at this time</p>
+          <div className="glass rounded-xl border border-[rgba(34,197,94,0.2)]">
+            <EmptyState icon={CheckCircle} title="No critical alerts" description="All incidents are under control." />
           </div>
         )}
 
@@ -535,31 +536,18 @@ export function ResponderHome() {
 
         {/* ── 4. Quick Actions ────────────────────────────────────────── */}
         <div className="grid grid-cols-3 gap-3">
-          {/* View Queue — cyan fill, white icon + label */}
-          <button
-            onClick={() => navigate('/responder/queue')}
-            className="flex flex-col items-center justify-center gap-1.5 h-16 rounded-xl bg-gradient-to-r from-[#00d4ff] to-[#0ea5e9] shadow-[0_0_18px_rgba(0,212,255,0.4)] hover:shadow-[0_0_28px_rgba(0,212,255,0.7)] active:scale-95 transition-all"
-          >
-            <List size={18} className="text-white" />
-            <span className="text-[11px] font-bold text-white">View Queue</span>
-          </button>
-          {/* Open Map — purple fill, white icon + label */}
-          <button
-            onClick={() => navigate('/responder/map')}
-            className="flex flex-col items-center justify-center gap-1.5 h-16 rounded-xl bg-gradient-to-r from-[#8b5cf6] to-[#7c3aed] shadow-[0_0_18px_rgba(139,92,246,0.4)] hover:shadow-[0_0_28px_rgba(139,92,246,0.7)] active:scale-95 transition-all"
-          >
-            <MapIcon size={18} className="text-white" />
-            <span className="text-[11px] font-bold text-white">Open Map</span>
-          </button>
-          {/* Sync Data — ghost/dark, cyan icon + label */}
-          <button
-            onClick={syncNow}
-            disabled={syncing}
-            className="flex flex-col items-center justify-center gap-1.5 h-16 rounded-xl bg-transparent border border-[rgba(0,212,255,0.3)] hover:bg-[rgba(0,212,255,0.08)] hover:border-[rgba(0,212,255,0.6)] active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <RefreshCw size={18} className={`text-[#00d4ff] ${syncing ? 'animate-spin' : ''}`} />
-            <span className="text-[11px] font-bold text-[#00d4ff]">{syncing ? 'Syncing…' : 'Sync Data'}</span>
-          </button>
+          <NeonButton variant="blue" className="flex flex-col items-center justify-center gap-1.5 h-16 w-full" onClick={() => navigate('/responder/queue')}>
+            <List size={18} />
+            <span className="text-[11px] font-bold">View Queue</span>
+          </NeonButton>
+          <NeonButton variant="violet" className="flex flex-col items-center justify-center gap-1.5 h-16 w-full" onClick={() => navigate('/responder/map')}>
+            <MapIcon size={18} />
+            <span className="text-[11px] font-bold">Open Map</span>
+          </NeonButton>
+          <NeonButton variant="ghost" className="flex flex-col items-center justify-center gap-1.5 h-16 w-full" loading={syncing} onClick={syncNow} disabled={syncing}>
+            <RefreshCw size={18} />
+            <span className="text-[11px] font-bold">{syncing ? 'Syncing…' : 'Sync Data'}</span>
+          </NeonButton>
         </div>
         {lastSync && (
           <p className="text-center text-[10px] text-slate-600">

@@ -14,6 +14,7 @@ import { useAuthStore } from '../../store/auth'
 import api from '../../lib/api'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { NeonButton } from '../../components/ui/NeonButton'
 
 /* ─── helpers ─── */
 const todayStr = () => new Date().toISOString().slice(0, 10)
@@ -436,14 +437,12 @@ export function BarangaysComparison() {
             )}
 
             <div className="flex gap-2">
-              <button onClick={generate} disabled={loading}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white transition-all
-                  bg-gradient-to-r from-[#ef4444] to-[#f97316] hover:opacity-90 disabled:opacity-50">
-                <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-                {loading ? 'Generating…' : 'Generate Report'}
-              </button>
+              <NeonButton variant="red" size="md" onClick={generate} loading={loading} disabled={loading}>
+                <RefreshCw size={13} className="mr-1.5" />
+                Generate Report
+              </NeonButton>
               {hasData && (
-                <button onClick={() => {
+                <NeonButton variant="ghost" size="md" onClick={() => {
                   const chartSvgs = {
                     a: captureSvg(chartARef),
                     b: captureSvg(chartBRef),
@@ -451,11 +450,9 @@ export function BarangaysComparison() {
                     d: captureSvg(chartDRef),
                   }
                   printReport(muni, fromDate, toDate, summary, tableRows, insights, chartSvgs)
-                }}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-[#ef4444]
-                    border border-[rgba(239,68,68,0.3)] hover:bg-[rgba(239,68,68,0.08)] transition-all">
-                  <Printer size={13} /> Print / Export
-                </button>
+                }}>
+                  <Printer size={13} className="mr-1.5" /> Print / Export
+                </NeonButton>
               )}
             </div>
           </div>

@@ -8,6 +8,7 @@ import { useAuthStore } from '../../store/auth'
 import { useState, useEffect, useRef } from 'react'
 import { getVictimTheme, saveVictimTheme, resolveTheme } from '../../lib/victimTheme'
 import { ThemeToggle } from '../../components/ui/ThemeToggle'
+import { NeonButton } from '../../components/ui/NeonButton'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
 import { WeatherCard } from '../../components/ui/WeatherCard'
 import { supabase } from '../../lib/supabase'
@@ -333,20 +334,12 @@ export function HomeScreen() {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => navigate('/sos/new')}
-                    className="flex-1 text-xs font-semibold py-2 px-3 rounded-xl bg-[rgba(239,68,68,0.2)] border border-[rgba(239,68,68,0.35)] text-red-400 hover:bg-[rgba(239,68,68,0.3)] transition-colors"
-                  >
+                  <NeonButton variant="red" size="sm" className="flex-1" onClick={() => navigate('/sos/new')}>
                     Submit SOS Report
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setUnsafeSuggestion(false)}
-                    className="text-xs py-2 px-3 rounded-xl bg-[rgba(255,255,255,0.05)] text-slate-400 hover:bg-[rgba(255,255,255,0.1)] transition-colors"
-                  >
+                  </NeonButton>
+                  <NeonButton variant="ghost" size="sm" onClick={() => setUnsafeSuggestion(false)}>
                     Dismiss
-                  </button>
+                  </NeonButton>
                 </div>
               </div>
             )}

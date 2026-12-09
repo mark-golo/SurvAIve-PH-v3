@@ -10,6 +10,8 @@ import { assessDelay, tierColor, tierLabel } from '../../lib/ai/erdiEngine'
 import { ERDIPanel } from '../../components/ui/ERDIPanel'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { fetchWeather } from '../../lib/weatherService'
+import { NeonButton } from '../../components/ui/NeonButton'
+import { LoadingState } from '../../components/ui/LoadingState'
 
 const AI_CATEGORY_LABELS = {
   mdrrmo: 'Disaster (MDRRMO)', hospital: 'Medical', bfp: 'Fire (BFP)',
@@ -29,6 +31,9 @@ function AcknowledgmentPanel({ agencyType, agencyId }) {
   const [erdiWeather, setErdiWeather] = useState(null)
   const [onDutyCount, setOnDutyCount] = useState(0)
   const [eventsCache, setEventsCache] = useState({})
+  const [actionError, setActionError] = useState(null)
+  const [unableId,    setUnableId]    = useState(null)
+  const [unableReason,setUnableReason]= useState('')
   const isOnline = getNetworkOnline()
   const { scope }  = useAuthStore()
   const muni = scope?.municipality
@@ -122,15 +127,19 @@ function AcknowledgmentPanel({ agencyType, agencyId }) {
         api.put(`/sos/${sosId}`, { rescue_status: 'acknowledged' }).catch(() => {})
       }
       setPendingSOS(prev => prev.filter(r => r.id !== sosId))
+      setUnableId(null)
+      setUnableReason('')
     } catch (err) {
       console.error('[AcknowledgmentPanel] acknowledge failed:', err)
-      alert('Action failed. Please try again.')
+      setActionError('Action failed. Please try again.')
     } finally {
       setActioning(null)
     }
   }
 
-  if (!isOnline || pendingSOS.length === 0) return null
+  if (!isOnline) return null
+  if (loading && pendingSOS.length === 0) return <LoadingState message="Checking for pending SOS…" />
+  if (pendingSOS.length === 0) return null
 
   return (
     <div className="mx-4 mt-4 glass rounded-2xl border border-[rgba(0,212,255,0.2)] overflow-hidden">
@@ -197,23 +206,25 @@ function AcknowledgmentPanel({ agencyType, agencyId }) {
                     )}
                   </button>
                   <div className="flex items-center gap-2 shrink-0">
-                    <button
+                    <NeonButton
+                      variant="green"
+                      size="sm"
                       disabled={actioning === sos.id}
-                      onClick={() => acknowledge(sos.id, 'acknowledged')}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-900/40 border border-green-700/40 text-green-400 text-xs font-semibold hover:bg-green-900/60 transition-all disabled:opacity-50">
-                      <CheckCircle size={12} />
+                      loading={actioning === sos.id}
+                      onClick={() => { setActionError(null); acknowledge(sos.id, 'acknowledged') }}
+                    >
+                      <CheckCircle size={12} className="mr-1" />
                       Acknowledge
-                    </button>
-                    <button
+                    </NeonButton>
+                    <NeonButton
+                      variant="red"
+                      size="sm"
                       disabled={actioning === sos.id}
-                      onClick={() => {
-                        const reason = window.prompt('Reason for inability to respond (optional):') ?? ''
-                        acknowledge(sos.id, 'unable_to_respond', reason || null)
-                      }}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-900/30 border border-red-700/30 text-red-400 text-xs font-semibold hover:bg-red-900/50 transition-all disabled:opacity-50">
-                      <XCircle size={12} />
+                      onClick={() => { setActionError(null); setUnableId(unableId === sos.id ? null : sos.id); setUnableReason('') }}
+                    >
+                      <XCircle size={12} className="mr-1" />
                       Unable
-                    </button>
+                    </NeonButton>
                     <button
                       onClick={() => expandRow(sos.id)}
                       className="text-slate-500 hover:text-[#00d4ff] transition-colors text-xs px-1"
@@ -222,6 +233,30 @@ function AcknowledgmentPanel({ agencyType, agencyId }) {
                     </button>
                   </div>
                 </div>
+                {unableId === sos.id && (
+                  <div className="mt-2 glass rounded-xl p-3 border border-[rgba(239,68,68,0.2)]">
+                    <p className="text-[10px] text-slate-400 mb-1.5">Reason for inability to respond (optional):</p>
+                    <textarea
+                      value={unableReason}
+                      onChange={e => setUnableReason(e.target.value)}
+                      rows={2}
+                      placeholder="e.g. No available unit in area…"
+                      className="w-full bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.1)] rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 resize-none focus:outline-none focus:border-[rgba(239,68,68,0.4)] mb-2"
+                    />
+                    <div className="flex gap-2">
+                      <NeonButton variant="red" size="sm" className="flex-1" loading={actioning === sos.id}
+                        onClick={() => { setActionError(null); acknowledge(sos.id, 'unable_to_respond', unableReason || null) }}>
+                        Confirm Unable
+                      </NeonButton>
+                      <NeonButton variant="ghost" size="sm" onClick={() => { setUnableId(null); setUnableReason('') }}>
+                        Cancel
+                      </NeonButton>
+                    </div>
+                  </div>
+                )}
+                {actionError && (
+                  <p className="text-xs text-[#ef4444] mt-1">{actionError}</p>
+                )}
                 {isExpanded && (
                   <ERDIPanel assessment={erdi} role="agency" isOnline={isOnline} className="mt-3" />
                 )}

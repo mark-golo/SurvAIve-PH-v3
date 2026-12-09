@@ -10,6 +10,7 @@ import { getVictimTheme } from '../../lib/victimTheme'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
 import api, { localFetch } from '../../lib/api'
 import { supabase } from '../../lib/supabase'
+import { NeonButton } from '../../components/ui/NeonButton'
 import { fmtSosId } from '../../lib/format'
 
 const NAV = [
@@ -166,9 +167,8 @@ export function RescueFeedback() {
     return (
       <div className={`h-screen flex flex-col bg-mesh${isLight ? ' light-theme' : ''}`}>
         <TopBar title="Tell Us About Your Experience" onBack />
-        <div className="flex flex-col items-center gap-3 mt-16 text-slate-500 p-4">
-          <WifiOff size={28} />
-          <p className="text-sm text-center">Feedback submission requires an internet connection.</p>
+        <div className="p-4">
+          <EmptyState icon={WifiOff} title="No connection" description="Feedback submission requires an internet connection." />
         </div>
         <MobileNavBar items={NAV} />
       </div>
@@ -214,11 +214,9 @@ export function RescueFeedback() {
           <p className="text-sm text-slate-400 text-center">
             Thank you for rating your response. Your feedback helps improve emergency services.
           </p>
-          <button
-            onClick={() => navigate('/sos/history', { state: { overrideTitle: 'Post-Rescue Feedback', overrideTab: 'completed' } })}
-            className="px-6 py-3 rounded-2xl bg-[rgba(0,212,255,0.15)] border border-[rgba(0,212,255,0.3)] text-[#00d4ff] text-sm font-semibold">
+          <NeonButton variant="ghost" size="md" onClick={() => navigate('/sos/history', { state: { overrideTitle: 'Post-Rescue Feedback', overrideTab: 'completed' } })}>
             Review Another
-          </button>
+          </NeonButton>
           <button onClick={() => navigate('/sos/history')} className="text-xs text-slate-500 underline">
             View All Reports
           </button>
@@ -296,19 +294,9 @@ export function RescueFeedback() {
 
         {error && <p className="text-xs text-red-400 text-center">{error}</p>}
 
-        <button
-          onClick={submit}
-          disabled={!canSubmit || submitting}
-          className={`w-full py-3.5 rounded-2xl flex items-center justify-center gap-2 font-semibold text-sm transition-all ${
-            canSubmit && !submitting
-              ? 'bg-gradient-to-r from-amber-600 to-amber-700 border border-amber-500/40 text-white shadow-[0_0_20px_rgba(245,158,11,0.2)]'
-              : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
-          }`}>
-          {submitting
-            ? <Loader size={15} className="animate-spin" />
-            : <><Send size={15} /> Submit Feedback</>
-          }
-        </button>
+        <NeonButton variant="orange" size="lg" className="w-full" loading={submitting} disabled={!canSubmit || submitting} onClick={submit}>
+          <Send size={15} /> Submit Feedback
+        </NeonButton>
 
         <button onClick={() => navigate('/sos')} className="w-full text-xs text-slate-500 underline text-center py-2">
           Skip for now

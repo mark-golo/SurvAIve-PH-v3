@@ -1,4 +1,5 @@
 import { Inbox } from 'lucide-react'
+import { NeonButton } from './NeonButton'
 
 /**
  * Canonical empty-data placeholder. Use when a list/table returns zero records.
@@ -20,13 +21,11 @@ export function EmptyState({ icon: Icon = Inbox, title, description, action }) {
         <p className="text-xs text-slate-400 max-w-xs leading-relaxed">{description}</p>
       )}
       {action && (
-        <button
-          onClick={action.onClick}
-          className="mt-4 text-xs font-semibold px-4 py-2 rounded-lg transition-colors"
-          style={{ background: 'var(--neon-blue)', color: '#fff' }}
-        >
-          {action.label}
-        </button>
+        <div className="mt-4">
+          <NeonButton variant="blue" size="sm" onClick={action.onClick}>
+            {action.label}
+          </NeonButton>
+        </div>
       )}
     </div>
   )

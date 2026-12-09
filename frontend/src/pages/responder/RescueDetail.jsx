@@ -70,6 +70,8 @@ export function RescueDetail() {
   const [erdiAssessment,setErdiAssessment]= useState(null)
   const [notesDraft,    setNotesDraft]    = useState(null)
   const [briefingExpanded, setBriefingExpanded] = useState(true)
+  const [acceptError,  setAcceptError]   = useState(null)
+  const [submitError,  setSubmitError]   = useState(null)
 
   useEffect(() => {
     api.get(`/sos/${id}`)
@@ -263,18 +265,20 @@ export function RescueDetail() {
 
   const acceptAssignment = async () => {
     if (!responderProfile?.id) return
+    setAcceptError(null)
     setSubmitting(true)
     try {
       await api.put(`/sos/${victim.id}`, { assigned_responder_id: responderProfile.id })
       setVictim(prev => ({ ...prev, assigned_responder_id: responderProfile.id }))
     } catch {
-      alert('Could not accept assignment. Please try again.')
+      setAcceptError('Could not accept assignment. Please try again.')
     } finally {
       setSubmitting(false)
     }
   }
 
   const submitReport = async () => {
+    setSubmitError(null)
     setSubmitting(true)
     try {
       await api.put(`/sos/${victim.id}`, {
@@ -285,7 +289,7 @@ export function RescueDetail() {
       setSubmitted(true)
       setTimeout(() => setSubmitted(false), 3000)
     } catch {
-      alert('Submit failed. Please try again.')
+      setSubmitError('Submit failed. Please try again.')
     } finally {
       setSubmitting(false)
     }
@@ -442,32 +446,28 @@ export function RescueDetail() {
           )}
 
           {/* Accept Assignment — links this responder to the report */}
-          <button
+          <NeonButton
+            variant={victim?.assigned_responder_id === responderProfile?.id ? 'blue' : 'ghost'}
             onClick={acceptAssignment}
             disabled={submitting || !responderProfile}
-            className={`w-full mb-3 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all border ${
-              victim?.assigned_responder_id === responderProfile?.id
-                ? 'bg-[#00d4ff] border-[#00d4ff] text-black'
-                : 'bg-[rgba(0,212,255,0.08)] border-[rgba(0,212,255,0.3)] text-[#00d4ff] hover:bg-[rgba(0,212,255,0.16)] active:scale-[0.98]'
-            } disabled:opacity-40 disabled:cursor-not-allowed`}
+            loading={submitting}
+            className="w-full mb-1"
           >
-            <UserCheck size={14} />
-            {submitting ? 'Accepting…' : victim?.assigned_responder_id === responderProfile?.id ? 'Assignment Accepted' : 'Accept Assignment'}
-          </button>
+            <UserCheck size={14} className="mr-1.5" />
+            {victim?.assigned_responder_id === responderProfile?.id ? 'Assignment Accepted' : 'Accept Assignment'}
+          </NeonButton>
+          {acceptError && <p className="text-xs text-[#ef4444] mb-2">{acceptError}</p>}
 
           {/* Acknowledge SOS — full-width prominence button above the action grid */}
-          <button
+          <NeonButton
+            variant={rescueStatus === 'acknowledged' ? 'orange' : 'ghost'}
             onClick={() => updateStatus('acknowledged')}
             disabled={!canTransition(rescueStatus, 'acknowledged')}
-            className={`w-full mb-2 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all border disabled:opacity-40 disabled:cursor-not-allowed ${
-              rescueStatus === 'acknowledged'
-                ? 'bg-amber-400 border-amber-400 text-black'
-                : 'bg-[rgba(245,158,11,0.08)] border-[rgba(245,158,11,0.3)] text-amber-400 hover:bg-[rgba(245,158,11,0.16)] active:scale-[0.98]'
-            }`}
+            className="w-full mb-2"
           >
-            <CheckCircle size={14} />
+            <CheckCircle size={14} className="mr-1.5" />
             Acknowledge SOS
-          </button>
+          </NeonButton>
           <div className="grid grid-cols-2 gap-2">
             {ACTIONS.map(({ label, value, variant, icon: Icon }) => {
               const allowed = canTransition(rescueStatus, value)
@@ -589,14 +589,18 @@ export function RescueDetail() {
         {/* Submit report — hidden for already-completed rescues; use local rescueStatus
             so the button disappears immediately after the responder clicks Rescued */}
         {rescueStatus !== 'rescued' && (
-          <NeonButton
-            variant={submitted ? 'green' : 'violet'}
-            onClick={submitReport}
-            disabled={submitting}
-            className="w-full"
-          >
-            {submitted ? 'Submitted' : submitting ? 'Submitting…' : 'Submit Report'}
-          </NeonButton>
+          <>
+            <NeonButton
+              variant={submitted ? 'green' : 'violet'}
+              onClick={submitReport}
+              disabled={submitting}
+              loading={submitting}
+              className="w-full"
+            >
+              {submitted ? 'Submitted' : 'Submit Report'}
+            </NeonButton>
+            {submitError && <p className="text-xs text-[#ef4444] mt-1 text-center">{submitError}</p>}
+          </>
         )}
       </main>
       <MobileNavBar items={NAV} />

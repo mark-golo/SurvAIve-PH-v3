@@ -7,6 +7,7 @@ import { fmtSosId } from '../../lib/format'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { NeonButton } from '../../components/ui/NeonButton'
 
 function StarDisplay({ rating }) {
   if (!rating) return <span className="text-slate-500">—</span>
@@ -90,9 +91,9 @@ export function AgencyServiceFeedback() {
               <p className="text-2xl font-black text-amber-400">{stats.avg} ★</p>
               <p className="text-xs text-slate-500">{stats.total} review{stats.total !== 1 ? 's' : ''} total</p>
             </div>
-            <button onClick={load} className="text-slate-500 hover:text-[#00d4ff] transition-colors">
-              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-            </button>
+            <NeonButton variant="ghost" size="sm" loading={loading} onClick={load}>
+              <RefreshCw size={14} />
+            </NeonButton>
           </div>
           <div className="space-y-1">
             {stats.dist.slice().reverse().map(({ star, count }) => (

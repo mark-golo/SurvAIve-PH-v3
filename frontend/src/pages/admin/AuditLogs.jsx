@@ -118,9 +118,9 @@ export default function AuditLogs() {
   // ── Offline guard ─────────────────────────────────────────────────────────
   if (!isOnline) {
     return (
-      <div className="p-4 flex flex-col items-center justify-center gap-3 mt-16 text-slate-500">
-        <WifiOff size={32} />
-        <p className="text-sm">Audit Logs are only available when online.</p>
+      <div className="p-4 space-y-4">
+        <PageHeader title="Audit Logs" description="System-wide audit trail of sensitive operations." />
+        <EmptyState icon={WifiOff} title="Audit Logs unavailable offline" description="Connect to the internet to view the audit trail." />
       </div>
     )
   }
@@ -170,7 +170,7 @@ export default function AuditLogs() {
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
                   preset === p
                     ? 'bg-[rgba(239,68,68,0.2)] text-[#ef4444] border border-[rgba(239,68,68,0.3)]'
-                    : 'text-slate-400 border border-slate-600 hover:text-white'
+                    : 'text-slate-400 border border-[rgba(255,255,255,0.1)] hover:text-white'
                 }`}>{lbl}</button>
             ))}
           </div>

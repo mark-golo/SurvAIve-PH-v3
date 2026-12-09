@@ -159,9 +159,9 @@ export function ResponseFeedback() {
   // ── Offline guard ─────────────────────────────────────────────────────────────
   if (!isOnline) {
     return (
-      <div className="p-4 flex flex-col items-center justify-center gap-3 mt-16 text-slate-500">
-        <WifiOff size={32} />
-        <p className="text-sm">Response Feedback is only available when online.</p>
+      <div className="p-4 space-y-4">
+        <PageHeader title="Response Feedback" description="Citizen ratings and comments on completed rescues." />
+        <EmptyState icon={WifiOff} title="Response Feedback unavailable offline" description="Connect to the internet to view citizen ratings." />
       </div>
     )
   }

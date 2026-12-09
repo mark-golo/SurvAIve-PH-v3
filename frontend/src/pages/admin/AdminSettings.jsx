@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { GlassCard } from '../../components/ui/GlassCard'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { NeonButton } from '../../components/ui/NeonButton'
 import { useAlertStore } from '../../store/alertStore'
 import { useAuthStore } from '../../store/auth'
 import { getAdminTheme } from '../../lib/victimTheme'
@@ -254,13 +255,11 @@ export function AdminSettings() {
                   {nameMsg.text}
                 </div>
               ) : <span />}
-              <button type="submit"
+              <NeonButton type="submit" variant="blue" size="sm" loading={nameSaving}
                 disabled={nameSaving || !name.trim() || name.trim() === user?.name}
-                className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#00d4ff] to-[#0ea5e9] text-white hover:opacity-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                {nameSaving && <Loader size={11} className="animate-spin" />}
                 Save Name
-              </button>
+              </NeonButton>
             </div>
           </form>
         </RowAccordion>
@@ -292,13 +291,11 @@ export function AdminSettings() {
                   {pwMsg.text}
                 </div>
               ) : <span />}
-              <button type="submit"
+              <NeonButton type="submit" variant="ghost" size="sm" loading={pwSaving}
                 disabled={pwSaving || !currentPw || !newPw || !confirmPw}
-                className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[rgba(239,68,68,0.12)] border border-[rgba(239,68,68,0.3)] text-[#ef4444] hover:bg-[rgba(239,68,68,0.2)] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                {pwSaving && <Loader size={11} className="animate-spin" />}
                 Change Password
-              </button>
+              </NeonButton>
             </div>
           </form>
         </RowAccordion>
@@ -344,10 +341,9 @@ export function AdminSettings() {
                 <p className="text-xs font-semibold text-white">Test Emergency Alert</p>
                 <p className="text-[10px] text-slate-500 mt-0.5">Simulate the full visual and audio alert without creating an SOS record</p>
               </div>
-              <button onClick={handleTest}
-                className="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#ef4444] to-[#f97316] text-white hover:opacity-90 transition-all">
+              <NeonButton variant="red" size="sm" onClick={handleTest}>
                 Test
-              </button>
+              </NeonButton>
             </div>
             <div className="h-px bg-[rgba(255,255,255,0.05)]" />
             <div className="flex items-center justify-between gap-4">
@@ -355,11 +351,10 @@ export function AdminSettings() {
                 <p className="text-xs font-semibold text-white">Mute Current Alert</p>
                 <p className="text-[10px] text-slate-500 mt-0.5">Stop active audio and visual pulse immediately</p>
               </div>
-              <button onClick={handleMute}
-                className="shrink-0 px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 border border-[rgba(255,255,255,0.1)] hover:text-white hover:border-[rgba(255,255,255,0.2)] transition-all">
+              <NeonButton variant="ghost" size="sm" onClick={handleMute}>
                 <VolumeX size={13} className="inline mr-1" />
                 Mute
-              </button>
+              </NeonButton>
             </div>
           </div>
         </RowAccordion>

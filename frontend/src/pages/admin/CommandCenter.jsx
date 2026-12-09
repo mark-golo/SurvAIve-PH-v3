@@ -9,6 +9,7 @@ import { clusterSOS } from '../../lib/kmeans'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { StatCard } from '../../components/ui/StatCard'
 import { NeonButton } from '../../components/ui/NeonButton'
+import { EmptyState } from '../../components/ui/EmptyState'
 import api, { localFetch } from '../../lib/api'
 import { getNetworkOnline, probeBackend, invalidateProbeCache, onNetworkChange } from '../../lib/capacitor'
 import { db } from '../../lib/db'
@@ -482,9 +483,7 @@ export function CommandCenter() {
               📅 Daily Report History
             </p>
             {dailyHistory.length === 0 ? (
-              <p className="text-[10px] text-slate-600 py-1">
-                No history yet — data saves automatically on each sync.
-              </p>
+              <EmptyState title="No history yet" description="Data saves automatically on each sync." />
             ) : (
               <div className="flex gap-2 overflow-x-auto pb-1 pr-0.5">
                 {dailyHistory.map(h => {

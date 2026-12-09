@@ -349,14 +349,9 @@ export function VictimSettings() {
                       {pinMsg.text}
                     </div>
                   ) : <span />}
-                  <button
-                    type="submit"
-                    disabled={pinSaving || !currentPin || !newPin || !confirmPin}
-                    className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[rgba(0,212,255,0.12)] border border-[rgba(0,212,255,0.3)] text-[#00d4ff] hover:bg-[rgba(0,212,255,0.2)] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    {pinSaving && <Loader size={11} className="animate-spin" />}
+                  <NeonButton type="submit" variant="ghost" size="sm" loading={pinSaving} disabled={pinSaving || !currentPin || !newPin || !confirmPin}>
                     Change PIN
-                  </button>
+                  </NeonButton>
                 </div>
               </form>
             </RowAccordion>

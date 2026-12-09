@@ -8,6 +8,7 @@ import { useAuthStore } from '../../store/auth'
 import { getVictimTheme } from '../../lib/victimTheme'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
 import api from '../../lib/api'
+import { NeonButton } from '../../components/ui/NeonButton'
 import { db } from '../../lib/db'
 import { supabase } from '../../lib/supabase'
 
@@ -204,16 +205,16 @@ export function SOSCenter() {
       <main className="flex-1 overflow-y-auto p-4 space-y-4 pb-nav">
 
         {/* Emergency SOS button */}
-        <motion.button
+        <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           whileTap={{ scale: 0.96 }}
-          onClick={() => navigate('/sos/new')}
-          className="w-full py-5 rounded-2xl bg-gradient-to-br from-red-600 to-red-700 border border-red-500/40
-                     shadow-[0_0_32px_rgba(239,68,68,0.3)] flex items-center justify-center gap-3 active:opacity-90">
-          <AlertOctagon size={24} className="text-white" />
-          <span className="text-white text-lg font-black tracking-wide">Send Emergency SOS</span>
-        </motion.button>
+        >
+          <NeonButton variant="red" size="lg" className="w-full py-5 gap-3" onClick={() => navigate('/sos/new')}>
+            <AlertOctagon size={24} />
+            <span className="text-lg font-black tracking-wide">Send Emergency SOS</span>
+          </NeonButton>
+        </motion.div>
 
         {/* Overview tiles */}
         <div>

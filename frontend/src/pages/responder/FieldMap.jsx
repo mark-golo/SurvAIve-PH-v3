@@ -8,6 +8,7 @@ import 'leaflet/dist/leaflet.css'
 import { Home, List, Map, Sparkles, Settings } from 'lucide-react'
 import { TopBar, MobileNavBar } from '../../components/ui/NavBar'
 import { StatusBadge } from '../../components/ui/StatusBadge'
+import { LoadingState } from '../../components/ui/LoadingState'
 import api from '../../lib/api'
 import { useAuthStore } from '../../store/auth'
 import { supabase } from '../../lib/supabase'
@@ -72,6 +73,7 @@ export function FieldMap() {
   const [myPos, setMyPos]       = useState(null)
   const [gpsError, setGpsError] = useState(false)
   const [profile, setProfile]   = useState(null)
+  const [mapLoading, setMapLoading] = useState(true)
 
   const activeAssigned = assigned.filter(v => v.rescue_status !== 'rescued' && v.lat != null && v.lng != null)
   const clusters = useMemo(() => clusterSOS(activeAssigned), [activeAssigned])
@@ -101,6 +103,7 @@ export function FieldMap() {
         rescue_status: r.rescue_status ?? null,
       }))))
       .catch(() => setAssigned([]))
+      .finally(() => setMapLoading(false))
   }, [])
 
   useEffect(() => {
@@ -211,6 +214,8 @@ export function FieldMap() {
           <span className="text-[#f59e0b]/70">— your position cannot be tracked. Check location permissions.</span>
         </div>
       )}
+
+      {mapLoading && <LoadingState message="Loading map data…" />}
 
       {/* Map */}
       <div className="flex-1 mx-3 mt-2 mb-2 rounded-2xl overflow-hidden border border-[rgba(255,255,255,0.08)]" style={{ minHeight: '420px' }}>

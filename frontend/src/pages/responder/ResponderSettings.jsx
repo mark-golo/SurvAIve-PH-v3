@@ -330,14 +330,9 @@ export function ResponderSettings() {
                       {pwMsg.text}
                     </div>
                   ) : <span />}
-                  <button
-                    type="submit"
-                    disabled={pwSaving || !currentPw || !newPw || !confirmPw}
-                    className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[rgba(0,212,255,0.12)] border border-[rgba(0,212,255,0.3)] text-[#00d4ff] hover:bg-[rgba(0,212,255,0.2)] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    {pwSaving && <Loader size={11} className="animate-spin" />}
+                  <NeonButton type="submit" variant="ghost" size="sm" loading={pwSaving} disabled={pwSaving || !currentPw || !newPw || !confirmPw}>
                     Change Password
-                  </button>
+                  </NeonButton>
                 </div>
               </form>
             </RowAccordion>
@@ -356,16 +351,9 @@ export function ResponderSettings() {
                   placeholder="192.168.43.1"
                   className="flex-1 bg-[rgba(255,255,255,0.05)] border border-[rgba(0,212,255,0.2)] rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-[rgba(0,212,255,0.5)] transition-colors"
                 />
-                <button
-                  onClick={handleSaveXamppHost}
-                  className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
-                    xamppSaved
-                      ? 'bg-[rgba(34,197,94,0.2)] text-[#22c55e] border border-[rgba(34,197,94,0.3)]'
-                      : 'bg-[rgba(0,212,255,0.15)] text-[#00d4ff] border border-[rgba(0,212,255,0.3)] hover:bg-[rgba(0,212,255,0.25)]'
-                  }`}
-                >
+                <NeonButton variant={xamppSaved ? 'green' : 'ghost'} size="sm" onClick={handleSaveXamppHost}>
                   {xamppSaved ? <><Check size={12} /> Saved</> : 'Save'}
-                </button>
+                </NeonButton>
               </div>
             </RowAccordion>
 
@@ -425,10 +413,9 @@ export function ResponderSettings() {
                         <p className="text-[10px] text-slate-500">Simulate the full visual and audio alert</p>
                       </div>
                     </div>
-                    <button onClick={() => window.__triggerTestAlert?.()}
-                      className="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#ef4444] to-[#f97316] text-white hover:opacity-90 transition-all">
+                    <NeonButton variant="red" size="sm" onClick={() => window.__triggerTestAlert?.()}>
                       Test
-                    </button>
+                    </NeonButton>
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -440,10 +427,9 @@ export function ResponderSettings() {
                         <p className="text-[10px] text-slate-500">Stop active audio and visual pulse</p>
                       </div>
                     </div>
-                    <button onClick={() => window.__muteCurrentAlert?.()}
-                      className="shrink-0 px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 border border-[rgba(255,255,255,0.1)] hover:text-white transition-all">
+                    <NeonButton variant="ghost" size="sm" onClick={() => window.__muteCurrentAlert?.()}>
                       Mute
-                    </button>
+                    </NeonButton>
                   </div>
                 </div>
               </div>

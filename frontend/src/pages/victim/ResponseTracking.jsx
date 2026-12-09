@@ -10,6 +10,7 @@ import { getVictimTheme } from '../../lib/victimTheme'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
 import api, { logActivity } from '../../lib/api'
 import { supabase } from '../../lib/supabase'
+import { NeonButton } from '../../components/ui/NeonButton'
 import { db } from '../../lib/db'
 import { fmtSosId } from '../../lib/format'
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet'
@@ -698,21 +699,16 @@ export function ResponseTracking() {
                   <span className="text-xs font-bold text-green-400 uppercase tracking-wider">Tell Us About Your Experience</span>
                   <p className="text-[10px] text-slate-400 mt-1">Share your experience to improve emergency response</p>
                   <div className="flex gap-2 mt-2.5">
-                    <motion.button
-                      whileTap={{ scale: 0.97 }}
-                      onClick={() => navigate(`/sos/${report.id}/feedback`)}
-                      className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600
-                                 border border-amber-400/60 text-black text-xs font-bold
-                                 shadow-[0_0_16px_rgba(245,158,11,0.25)]">
-                      REVIEW NOW
-                    </motion.button>
-                    <motion.button
-                      whileTap={{ scale: 0.97 }}
-                      onClick={() => navigate('/sos/history', { state: { overrideTitle: 'Post-Rescue Feedback' } })}
-                      className="flex-1 py-2.5 rounded-xl border border-[rgba(255,255,255,0.12)]
-                                 text-slate-300 text-xs font-semibold hover:bg-[rgba(255,255,255,0.05)]">
-                      MAYBE LATER
-                    </motion.button>
+                    <motion.div whileTap={{ scale: 0.97 }} className="flex-1">
+                      <NeonButton variant="orange" size="sm" className="w-full" onClick={() => navigate(`/sos/${report.id}/feedback`)}>
+                        REVIEW NOW
+                      </NeonButton>
+                    </motion.div>
+                    <motion.div whileTap={{ scale: 0.97 }} className="flex-1">
+                      <NeonButton variant="ghost" size="sm" className="w-full" onClick={() => navigate('/sos/history', { state: { overrideTitle: 'Post-Rescue Feedback' } })}>
+                        MAYBE LATER
+                      </NeonButton>
+                    </motion.div>
                   </div>
                 </div>
               )

@@ -9,6 +9,7 @@ import {
 import { TopBar, MobileNavBar } from '../../components/ui/NavBar'
 import { GlassCard } from '../../components/ui/GlassCard'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { LoadingState } from '../../components/ui/LoadingState'
 import { GlassTextarea } from '../../components/ui/GlassInput'
 import { NeonButton } from '../../components/ui/NeonButton'
 import { useAuthStore } from '../../store/auth'
@@ -125,6 +126,8 @@ export function ResponderAssistant() {
           </NeonButton>
         }
       />
+
+      {loading && reports.length === 0 && <LoadingState message="Loading active reports…" />}
 
       {/* Tabs — scrollable so all 6 fit on small screens */}
       <div className="flex gap-1 px-4 pt-3 shrink-0 overflow-x-auto scrollbar-hide">

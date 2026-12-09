@@ -1,3 +1,5 @@
+import { NeonButton } from './NeonButton'
+
 export function PageHeader({ title, description, action }) {
   return (
     <div className="flex items-start justify-between gap-4 mb-5">
@@ -8,13 +10,9 @@ export function PageHeader({ title, description, action }) {
         )}
       </div>
       {action && (
-        <button
-          onClick={action.onClick}
-          className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg transition-all active:scale-95"
-          style={{ background: 'var(--neon-blue)', color: '#fff' }}
-        >
+        <NeonButton variant="blue" size="sm" onClick={action.onClick}>
           {action.label}
-        </button>
+        </NeonButton>
       )}
     </div>
   )

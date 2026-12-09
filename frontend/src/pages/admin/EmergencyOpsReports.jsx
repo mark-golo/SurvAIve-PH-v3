@@ -13,6 +13,7 @@ import { getAdminTheme, resolveTheme } from '../../lib/victimTheme'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { NeonButton } from '../../components/ui/NeonButton'
 
 const TABS = [
   { id: 'aar',        label: 'After-Action Report' },
@@ -161,9 +162,9 @@ function AARReport({ muni, prov, fromDate, toDate }) {
   }
 
   if (!data && !loading) return (
-    <button onClick={load} className="flex items-center gap-2 text-xs font-semibold bg-gradient-to-r from-[#00d4ff] to-[#0ea5e9] text-white rounded-lg px-4 py-2 hover:opacity-90 active:scale-95 transition-all shadow-[0_0_12px_rgba(0,212,255,0.35)] mt-2">
-      <RefreshCw size={12} /> Generate Report
-    </button>
+    <NeonButton variant="blue" size="sm" onClick={load} className="mt-2">
+      <RefreshCw size={12} className="mr-1.5" /> Generate Report
+    </NeonButton>
   )
   if (loading) return <LoadingState />
 
@@ -178,9 +179,9 @@ function AARReport({ muni, prov, fromDate, toDate }) {
         <button onClick={load} className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors">
           <RefreshCw size={12} /> Refresh
         </button>
-        <button onClick={doPrint} className="flex items-center gap-1.5 text-xs bg-[rgba(0,212,255,0.1)] border border-[rgba(0,212,255,0.25)] text-[#00d4ff] rounded-lg px-3 py-1.5 hover:bg-[rgba(0,212,255,0.2)] transition-colors">
-          <Printer size={12} /> Print Report
-        </button>
+        <NeonButton variant="ghost" size="sm" onClick={doPrint}>
+          <Printer size={12} className="mr-1.5" /> Print Report
+        </NeonButton>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <StatCard label="Total SOS" value={rows.length} color="var(--neon-red)" />
@@ -292,9 +293,9 @@ function DailyReport({ muni, prov, fromDate }) {
   }
 
   if (!data && !loading) return (
-    <button onClick={load} className="flex items-center gap-2 text-xs font-semibold bg-gradient-to-r from-[#00d4ff] to-[#0ea5e9] text-white rounded-lg px-4 py-2 hover:opacity-90 active:scale-95 transition-all shadow-[0_0_12px_rgba(0,212,255,0.35)] mt-2">
-      <RefreshCw size={12} /> Generate Report
-    </button>
+    <NeonButton variant="blue" size="sm" onClick={load} className="mt-2">
+      <RefreshCw size={12} className="mr-1.5" /> Generate Report
+    </NeonButton>
   )
   if (loading) return <LoadingState />
 
@@ -305,9 +306,9 @@ function DailyReport({ muni, prov, fromDate }) {
         <button onClick={load} className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors">
           <RefreshCw size={12} /> Refresh
         </button>
-        <button onClick={doPrint} className="flex items-center gap-1.5 text-xs bg-[rgba(0,212,255,0.1)] border border-[rgba(0,212,255,0.25)] text-[#00d4ff] rounded-lg px-3 py-1.5 hover:bg-[rgba(0,212,255,0.2)] transition-colors">
-          <Printer size={12} /> Print Report
-        </button>
+        <NeonButton variant="ghost" size="sm" onClick={doPrint}>
+          <Printer size={12} className="mr-1.5" /> Print Report
+        </NeonButton>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatCard label="Incidents Opened" value={opened} color="var(--neon-red)" />
@@ -364,9 +365,9 @@ function VictimsReport({ muni, prov, fromDate, toDate }) {
   }
 
   if (!data && !loading) return (
-    <button onClick={load} className="flex items-center gap-2 text-xs font-semibold bg-gradient-to-r from-[#00d4ff] to-[#0ea5e9] text-white rounded-lg px-4 py-2 hover:opacity-90 active:scale-95 transition-all shadow-[0_0_12px_rgba(0,212,255,0.35)] mt-2">
-      <RefreshCw size={12} /> Generate Report
-    </button>
+    <NeonButton variant="blue" size="sm" onClick={load} className="mt-2">
+      <RefreshCw size={12} className="mr-1.5" /> Generate Report
+    </NeonButton>
   )
   if (loading) return <LoadingState />
 
@@ -379,9 +380,9 @@ function VictimsReport({ muni, prov, fromDate, toDate }) {
         <button onClick={load} className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors">
           <RefreshCw size={12} /> Refresh
         </button>
-        <button onClick={doPrint} className="flex items-center gap-1.5 text-xs bg-[rgba(0,212,255,0.1)] border border-[rgba(0,212,255,0.25)] text-[#00d4ff] rounded-lg px-3 py-1.5 hover:bg-[rgba(0,212,255,0.2)] transition-colors">
-          <Printer size={12} /> Print Report
-        </button>
+        <NeonButton variant="ghost" size="sm" onClick={doPrint}>
+          <Printer size={12} className="mr-1.5" /> Print Report
+        </NeonButton>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {Object.entries(statusCount).map(([k,v]) => <StatCard key={k} label={k} value={v} />)}
@@ -457,9 +458,9 @@ function RespondersReport({ muni, prov, fromDate, toDate }) {
   }
 
   if (!data && !loading) return (
-    <button onClick={load} className="flex items-center gap-2 text-xs font-semibold bg-gradient-to-r from-[#00d4ff] to-[#0ea5e9] text-white rounded-lg px-4 py-2 hover:opacity-90 active:scale-95 transition-all shadow-[0_0_12px_rgba(0,212,255,0.35)] mt-2">
-      <RefreshCw size={12} /> Generate Report
-    </button>
+    <NeonButton variant="blue" size="sm" onClick={load} className="mt-2">
+      <RefreshCw size={12} className="mr-1.5" /> Generate Report
+    </NeonButton>
   )
   if (loading) return <LoadingState />
 
@@ -469,9 +470,9 @@ function RespondersReport({ muni, prov, fromDate, toDate }) {
         <button onClick={load} className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors">
           <RefreshCw size={12} /> Refresh
         </button>
-        <button onClick={doPrint} className="flex items-center gap-1.5 text-xs bg-[rgba(0,212,255,0.1)] border border-[rgba(0,212,255,0.25)] text-[#00d4ff] rounded-lg px-3 py-1.5 hover:bg-[rgba(0,212,255,0.2)] transition-colors">
-          <Printer size={12} /> Print Report
-        </button>
+        <NeonButton variant="ghost" size="sm" onClick={doPrint}>
+          <Printer size={12} className="mr-1.5" /> Print Report
+        </NeonButton>
       </div>
       <div className="glass-bright rounded-2xl p-4">
         <SectionTitle>Responder Deployment Record</SectionTitle>
@@ -551,9 +552,9 @@ function WelfareReport({ muni, prov, fromDate, toDate }) {
   }
 
   if (!data && !loading) return (
-    <button onClick={load} className="flex items-center gap-2 text-xs font-semibold bg-gradient-to-r from-[#00d4ff] to-[#0ea5e9] text-white rounded-lg px-4 py-2 hover:opacity-90 active:scale-95 transition-all shadow-[0_0_12px_rgba(0,212,255,0.35)] mt-2">
-      <RefreshCw size={12} /> Generate Report
-    </button>
+    <NeonButton variant="blue" size="sm" onClick={load} className="mt-2">
+      <RefreshCw size={12} className="mr-1.5" /> Generate Report
+    </NeonButton>
   )
   if (loading) return <LoadingState />
 
@@ -565,9 +566,9 @@ function WelfareReport({ muni, prov, fromDate, toDate }) {
         <button onClick={load} className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors">
           <RefreshCw size={12} /> Refresh
         </button>
-        <button onClick={doPrint} className="flex items-center gap-1.5 text-xs bg-[rgba(0,212,255,0.1)] border border-[rgba(0,212,255,0.25)] text-[#00d4ff] rounded-lg px-3 py-1.5 hover:bg-[rgba(0,212,255,0.2)] transition-colors">
-          <Printer size={12} /> Print Report
-        </button>
+        <NeonButton variant="ghost" size="sm" onClick={doPrint}>
+          <Printer size={12} className="mr-1.5" /> Print Report
+        </NeonButton>
       </div>
       <div className="grid grid-cols-3 gap-3">
         <StatCard label="Total Registered" value={totalVictims} color="var(--neon-violet)" />
@@ -640,9 +641,9 @@ function AIReport({ muni, prov, fromDate, toDate }) {
   }
 
   if (!data && !loading) return (
-    <button onClick={load} className="flex items-center gap-2 text-xs font-semibold bg-gradient-to-r from-[#00d4ff] to-[#0ea5e9] text-white rounded-lg px-4 py-2 hover:opacity-90 active:scale-95 transition-all shadow-[0_0_12px_rgba(0,212,255,0.35)] mt-2">
-      <RefreshCw size={12} /> Generate Report
-    </button>
+    <NeonButton variant="blue" size="sm" onClick={load} className="mt-2">
+      <RefreshCw size={12} className="mr-1.5" /> Generate Report
+    </NeonButton>
   )
   if (loading) return <LoadingState />
 
@@ -655,9 +656,9 @@ function AIReport({ muni, prov, fromDate, toDate }) {
         <button onClick={load} className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors">
           <RefreshCw size={12} /> Refresh
         </button>
-        <button onClick={doPrint} className="flex items-center gap-1.5 text-xs bg-[rgba(0,212,255,0.1)] border border-[rgba(0,212,255,0.25)] text-[#00d4ff] rounded-lg px-3 py-1.5 hover:bg-[rgba(0,212,255,0.2)] transition-colors">
-          <Printer size={12} /> Print Report
-        </button>
+        <NeonButton variant="ghost" size="sm" onClick={doPrint}>
+          <Printer size={12} className="mr-1.5" /> Print Report
+        </NeonButton>
       </div>
       <div className="glass-bright rounded-xl p-3">
         <p className="text-[11px] text-slate-400">
@@ -779,13 +780,9 @@ export function EmergencyOpsReports() {
   // rather than letting all 6 tabs crash with a network error.
   if (!getNetworkOnline()) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 gap-4 text-center px-6">
-        <WifiOff size={32} className="text-amber-400" />
-        <p className="text-white font-semibold text-lg">Reports unavailable offline</p>
-        <p className="text-slate-400 text-sm max-w-xs leading-relaxed">
-          Emergency reports require a live connection to generate.
-          Reconnect to the internet to access all report tabs.
-        </p>
+      <div className="p-4 space-y-4">
+        <PageHeader title="Emergency Operations Reports" description="Generate and print operational reports for situational awareness." />
+        <EmptyState icon={WifiOff} title="Reports unavailable offline" description="Emergency reports require a live connection to generate. Reconnect to the internet to access all report tabs." />
       </div>
     )
   }

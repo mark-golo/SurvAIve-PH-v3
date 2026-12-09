@@ -9,6 +9,7 @@ import api from '../../lib/api'
 import { getAgencyTheme, saveAgencyTheme, resolveTheme } from '../../lib/victimTheme'
 import { ThemeToggle } from '../../components/ui/ThemeToggle'
 import { LogoutConfirmDialog } from '../../components/ui/LogoutConfirmDialog'
+import { NeonButton } from '../../components/ui/NeonButton'
 
 const AGENCY_LABELS = {
   mdrrmo:   'MDRRMO',
@@ -371,18 +372,12 @@ export function AgencyLayout() {
                 </p>
                 <p className="text-[10px] text-slate-600 mt-0.5">{alert.ts}</p>
                 <div className="flex gap-2 mt-3">
-                  <button
-                    onClick={() => acknowledgeAlert(alert.id)}
-                    className="flex-1 py-1.5 rounded-xl text-[11px] font-bold bg-gradient-to-r from-[#ef4444] to-[#f97316] text-white hover:opacity-90 transition-all"
-                  >
+                  <NeonButton variant="red" size="sm" className="flex-1" onClick={() => acknowledgeAlert(alert.id)}>
                     Acknowledge SOS
-                  </button>
-                  <button
-                    onClick={muteCurrentAlert}
-                    className="px-3 py-1.5 rounded-xl text-[11px] font-semibold text-slate-400 border border-[rgba(255,255,255,0.1)] hover:text-white hover:border-[rgba(255,255,255,0.2)] transition-all"
-                  >
+                  </NeonButton>
+                  <NeonButton variant="ghost" size="sm" onClick={muteCurrentAlert}>
                     Mute
-                  </button>
+                  </NeonButton>
                 </div>
               </motion.div>
             ))}

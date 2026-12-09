@@ -13,6 +13,7 @@ import { useAuthStore } from '../../store/auth'
 import api from '../../lib/api'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { NeonButton } from '../../components/ui/NeonButton'
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 const todayStr = () => new Date().toISOString().slice(0, 10)
@@ -297,17 +298,13 @@ export function EmergencyReport() {
                 </div>
               )}
               <div className="flex gap-2 ml-auto">
-                <button onClick={generate} disabled={loading}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white transition-all bg-gradient-to-r from-[#ef4444] to-[#f97316] disabled:opacity-50 hover:opacity-90">
-                  <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-                  {loading ? 'Generating…' : 'Generate Report'}
-                </button>
+                <NeonButton variant="red" size="md" onClick={generate} loading={loading} disabled={loading}>
+                  <RefreshCw size={13} className="mr-1.5" /> Generate Report
+                </NeonButton>
                 {hasData && (
-                  <button onClick={doPrint}
-                    disabled={loading}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-[#ef4444] border border-[rgba(239,68,68,0.3)] hover:bg-[rgba(239,68,68,0.08)] transition-all disabled:opacity-40 disabled:cursor-not-allowed">
-                    <Printer size={13} /> Print / Export
-                  </button>
+                  <NeonButton variant="ghost" size="md" onClick={doPrint} disabled={loading}>
+                    <Printer size={13} className="mr-1.5" /> Print / Export
+                  </NeonButton>
                 )}
               </div>
             </div>
@@ -316,17 +313,11 @@ export function EmergencyReport() {
 
         {/* ── Empty state ──────────────────────────────────────────────────── */}
         {!hasData && !loading && (
-          <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center px-6 py-16">
-            <div className="w-16 h-16 rounded-2xl bg-[rgba(239,68,68,0.08)] border border-[rgba(239,68,68,0.15)] flex items-center justify-center">
-              <FileBarChart size={28} className="text-[rgba(239,68,68,0.5)]" />
-            </div>
-            <div>
-              <p className="text-white font-semibold text-base">No report generated yet</p>
-              <p className="text-slate-500 text-sm mt-1 max-w-xs leading-relaxed">
-                Select a date range and click <strong className="text-slate-300">Generate Report</strong> to produce the Emergency Response Summary for {muni ?? 'your municipality'}.
-              </p>
-            </div>
-          </div>
+          <EmptyState
+            icon={FileBarChart}
+            title="No report generated yet"
+            description={`Select a date range and click Generate Report to produce the Emergency Response Summary for ${muni ?? 'your municipality'}.`}
+          />
         )}
 
         {loading && <LoadingState message="Generating Emergency Response Summary…" />}
@@ -392,7 +383,7 @@ export function EmergencyReport() {
                         </div>
                       </>
                     ) : (
-                      <p className="text-xs text-slate-500 py-8 text-center">No priority data in selected period</p>
+                      <EmptyState title="No priority data in selected period" />
                     )}
                   </div>
                 </div>
@@ -419,7 +410,7 @@ export function EmergencyReport() {
                         </BarChart>
                       </ResponsiveContainer>
                     ) : (
-                      <p className="text-xs text-slate-500 py-8 text-center">No barangay data in selected period</p>
+                      <EmptyState title="No barangay data in selected period" />
                     )}
                   </div>
                 </div>

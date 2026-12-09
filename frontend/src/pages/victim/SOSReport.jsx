@@ -529,11 +529,11 @@ export function SOSReport() {
           )}
           <div className="space-y-2 w-full">
             {newSosId && (
-              <NeonButton variant="primary" onClick={() => navigate(`/sos/${newSosId}`)} className="w-full">
+              <NeonButton variant="blue" onClick={() => navigate(`/sos/${newSosId}`)} className="w-full">
                 Track Response
               </NeonButton>
             )}
-            <NeonButton variant="secondary" onClick={() => navigate('/sos/history')} className="w-full">
+            <NeonButton variant="ghost" onClick={() => navigate('/sos/history')} className="w-full">
               View My Reports
             </NeonButton>
             <NeonButton variant="ghost" onClick={() => navigate('/home')} className="w-full">

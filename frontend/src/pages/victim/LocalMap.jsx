@@ -10,6 +10,7 @@ import api from '../../lib/api'
 import { useAuthStore } from '../../store/auth'
 import { getVictimTheme } from '../../lib/victimTheme'
 import { getNetworkOnline } from '../../lib/capacitor'
+import { NeonButton } from '../../components/ui/NeonButton'
 
 const EC_CACHE_KEY = 'ec-cache'
 
@@ -446,12 +447,9 @@ export function LocalMap() {
 
       {/* Smart Center Finder */}
       <div className="px-4 pb-2 space-y-2">
-        <button
-          onClick={runFinder}
-          disabled={finderLoading || !userPos}
-          className="w-full py-3 rounded-xl bg-[rgba(0,212,255,0.08)] border border-[rgba(0,212,255,0.25)] text-[#00d4ff] font-semibold text-sm hover:bg-[rgba(0,212,255,0.16)] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+        <NeonButton variant="ghost" size="md" className="w-full" loading={finderLoading} disabled={finderLoading || !userPos} onClick={runFinder}>
           {finderLoading ? 'Evaluating centers…' : '📍 Find Nearest Safe Evacuation Center'}
-        </button>
+        </NeonButton>
 
         {finderOpen && recommendation && (
           <div className="rounded-2xl border border-[rgba(0,212,255,0.2)] bg-[rgba(0,0,0,0.5)] p-4 space-y-3">

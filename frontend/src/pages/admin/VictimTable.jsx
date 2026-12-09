@@ -469,18 +469,12 @@ export function VictimTable() {
               This will only hide the record from the interface. The SOS data remains in the database for reporting purposes.
             </p>
             <div className="flex gap-2">
-              <button
-                onClick={() => removeFromUI(confirmRemoveId)}
-                className="flex-1 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#ef4444] to-[#f97316] text-white hover:opacity-90 transition-all"
-              >
+              <NeonButton className="flex-1" variant="red" size="sm" onClick={() => removeFromUI(confirmRemoveId)}>
                 Yes, Remove
-              </button>
-              <button
-                onClick={() => setConfirmRemoveId(null)}
-                className="flex-1 py-2 rounded-xl text-xs font-semibold text-slate-400 border border-[rgba(255,255,255,0.1)] hover:text-white transition-all"
-              >
+              </NeonButton>
+              <NeonButton className="flex-1" variant="ghost" size="sm" onClick={() => setConfirmRemoveId(null)}>
                 Cancel
-              </button>
+              </NeonButton>
             </div>
           </div>
         </div>
