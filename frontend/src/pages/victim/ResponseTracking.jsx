@@ -3,6 +3,8 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CheckCircle, Clock, RefreshCw, AlertOctagon, Home, MessageSquare, Map, Sparkles, Settings, Volume2, VolumeX, Maximize2, Minimize2 } from 'lucide-react'
 import { TopBar, MobileNavBar } from '../../components/ui/NavBar'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { useAuthStore } from '../../store/auth'
 import { getVictimTheme } from '../../lib/victimTheme'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
@@ -363,17 +365,13 @@ export function ResponseTracking() {
       <main className="flex-1 overflow-y-auto p-4 pb-nav space-y-4">
 
         {loading ? (
-          <div className="flex-1 flex items-center justify-center py-20">
-            <div className="w-8 h-8 rounded-full border-2 border-[#00d4ff] border-t-transparent animate-spin" />
-          </div>
+          <LoadingState message="Loading report…" />
         ) : !report ? (
-          <div className="flex flex-col items-center gap-3 mt-12 text-slate-500">
-            <AlertOctagon size={28} />
-            <p className="text-sm">SOS report not found or not accessible.</p>
-            <button onClick={() => navigate('/sos/history')} className="text-xs text-[#00d4ff] underline">
-              View My Reports
-            </button>
-          </div>
+          <EmptyState
+            title="SOS report not found"
+            description="This report could not be loaded or is not accessible."
+            action={{ label: 'Go to History', onClick: () => navigate('/sos/history') }}
+          />
         ) : (
           <>
             {/* Summary card */}

@@ -5,6 +5,7 @@ import { GlassInput } from '../../components/ui/GlassInput'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { PageHeader } from '../../components/ui/PageHeader'
 import api from '../../lib/api'
 import { supabase } from '../../lib/supabase'
 
@@ -55,6 +56,7 @@ export function LoginCredentials() {
 
   return (
     <div className="p-4 space-y-4">
+      <PageHeader title="Login Credentials" description="Constituent account access and verification status." />
       <GlassCard className="p-4">
         <div className="flex items-center gap-3 mb-4">
           <KeyRound size={16} className="text-[#00d4ff]" />

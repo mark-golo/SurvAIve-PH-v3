@@ -4,6 +4,7 @@ import {
   ChevronDown, CheckCircle, AlertCircle, Loader, HelpCircle,
 } from 'lucide-react'
 import { GlassCard } from '../../components/ui/GlassCard'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { useAlertStore } from '../../store/alertStore'
 import { useAuthStore } from '../../store/auth'
 import { getAdminTheme } from '../../lib/victimTheme'
@@ -205,6 +206,8 @@ export function AdminSettings() {
   // ── Render ────────────────────────────────────────────────────────────────
   return (
     <div className="p-4 space-y-3">
+
+      <PageHeader title="Administrator Settings" description="Profile, security, notifications, and display preferences." />
 
       {/* ── Profile Card ─────────────────────────────────────────────────── */}
       <GlassCard>

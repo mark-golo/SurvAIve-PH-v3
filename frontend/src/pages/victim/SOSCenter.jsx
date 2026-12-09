@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { AlertOctagon, Clock, Activity, CheckCircle, ChevronRight, WifiOff, Map, Sparkles, Settings, Home, MessageSquare } from 'lucide-react'
-import { MobileNavBar } from '../../components/ui/NavBar'
-import { TopBar } from '../../components/ui/NavBar'
+import { MobileNavBar, TopBar } from '../../components/ui/NavBar'
+import { LoadingState } from '../../components/ui/LoadingState'
 import { useAuthStore } from '../../store/auth'
 import { getVictimTheme } from '../../lib/victimTheme'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
@@ -224,11 +224,7 @@ export function SOSCenter() {
               <p className="text-xs text-amber-400">Offline — overview unavailable. Connect to see your SOS history.</p>
             </div>
           ) : loading ? (
-            <div className="grid grid-cols-2 gap-3">
-              {[1,2,3,4].map(i => (
-                <div key={i} className="glass rounded-2xl p-4 h-20 animate-pulse bg-[rgba(255,255,255,0.03)]" />
-              ))}
-            </div>
+            <LoadingState message="Loading your SOS history…" />
           ) : (
             <>
               <div className="grid grid-cols-2 gap-3">

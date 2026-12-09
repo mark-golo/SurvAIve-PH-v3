@@ -6,6 +6,7 @@ import { StatusBadge } from '../../components/ui/StatusBadge'
 import { NeonButton } from '../../components/ui/NeonButton'
 import { GlassInput, GlassSelect } from '../../components/ui/GlassInput'
 import { LoadingState } from '../../components/ui/LoadingState'
+import { PageHeader } from '../../components/ui/PageHeader'
 import api from '../../lib/api'
 import { useAuthStore } from '../../store/auth'
 import { supabase } from '../../lib/supabase'
@@ -253,6 +254,8 @@ export function VictimTable() {
         </div>
       )}
     <div className="p-4 space-y-4">
+        <PageHeader title="Victim Status" description="Real-time safety status across all registered constituents." />
+
         {/* Filters */}
         <div className="flex flex-wrap gap-3 items-center">
           <div className="flex-1 min-w-[200px]">

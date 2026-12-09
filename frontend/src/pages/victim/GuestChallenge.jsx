@@ -5,6 +5,7 @@ import { MapPin, AlertTriangle, Shield, ArrowLeft, Check } from 'lucide-react'
 import { NeonButton } from '../../components/ui/NeonButton'
 import { GlassCard } from '../../components/ui/GlassCard'
 import { GlassSelect } from '../../components/ui/GlassInput'
+import { LoadingState } from '../../components/ui/LoadingState'
 import { useAuthStore } from '../../store/auth'
 import { PROVINCES, getMunicipalities, getBarangays } from '../../lib/philippineLocations'
 
@@ -97,10 +98,7 @@ export function GuestChallenge() {
                 {locMethod === 'gps' && (
                   <div className="text-center py-4">
                     {gpsStatus === 'loading' && (
-                      <div className="flex flex-col items-center gap-3">
-                        <div className="w-12 h-12 rounded-full border-2 border-[rgba(0,212,255,0.3)] border-t-[#00d4ff] animate-spin" />
-                        <p className="text-sm text-slate-400">Detecting your location…</p>
-                      </div>
+                      <LoadingState message="Detecting your location…" />
                     )}
                     {gpsStatus === 'found' && coords && (
                       <div className="flex flex-col items-center gap-3">

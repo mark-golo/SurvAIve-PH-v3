@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect, Fragment } from 'react'
 import { Plus, Pencil, Trash2, Search, UserCog, ShieldCheck, Radio, Eye, EyeOff, CloudUpload } from 'lucide-react'
 
+import { PageHeader } from '../../components/ui/PageHeader'
 import { GlassCard } from '../../components/ui/GlassCard'
 import { GlassInput, GlassSelect } from '../../components/ui/GlassInput'
 import { NeonButton } from '../../components/ui/NeonButton'
@@ -137,6 +138,8 @@ export function StaffManagement() {
 
   return (
     <div className="p-4 space-y-4">
+      <PageHeader title="Staff Management" description="Responder accounts, roles, and status." />
+
       {/* Tabs */}
       <div className="flex gap-2 flex-wrap">
         <TabBtn active={isAdminTab}             icon={UserCog}    label="Admin"      onClick={() => switchTab('admins')} />

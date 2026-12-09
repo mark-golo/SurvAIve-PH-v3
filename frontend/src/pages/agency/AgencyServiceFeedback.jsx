@@ -6,6 +6,7 @@ import { useAuthStore } from '../../store/auth'
 import { fmtSosId } from '../../lib/format'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { PageHeader } from '../../components/ui/PageHeader'
 
 function StarDisplay({ rating }) {
   if (!rating) return <span className="text-slate-500">—</span>
@@ -79,6 +80,8 @@ export function AgencyServiceFeedback() {
 
   return (
     <div className="p-4 space-y-4">
+
+      <PageHeader title="Service Feedback" description="Ratings and comments from completed rescues." />
 
       {/* Stats */}
       {stats && (

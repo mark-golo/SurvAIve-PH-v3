@@ -3,6 +3,7 @@ import { RefreshCw, WifiOff, ScrollText, Search, SlidersHorizontal } from 'lucid
 import { supabase } from '../../lib/supabase'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
 import { useAuthStore } from '../../store/auth'
 
@@ -127,6 +128,8 @@ export default function AuditLogs() {
   // ── Render ────────────────────────────────────────────────────────────────
   return (
     <div className="p-4 space-y-4">
+
+      <PageHeader title="Audit Logs" description="System-wide audit trail of sensitive operations." />
 
       {/* Controls */}
       <div className="glass rounded-2xl p-4 space-y-3">

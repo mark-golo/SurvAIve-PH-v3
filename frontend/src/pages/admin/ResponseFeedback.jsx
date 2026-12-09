@@ -3,6 +3,7 @@ import { Star, WifiOff, RefreshCw, SlidersHorizontal, MessageSquare } from 'luci
 import { supabase } from '../../lib/supabase'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
 import { useAuthStore } from '../../store/auth'
 import { logActivity } from '../../lib/api'
@@ -168,6 +169,8 @@ export function ResponseFeedback() {
   // ── Render ────────────────────────────────────────────────────────────────────
   return (
     <div className="p-4 space-y-4">
+
+      <PageHeader title="Response Feedback" description="Citizen ratings and comments on completed rescues." />
 
       {/* Stats row */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
