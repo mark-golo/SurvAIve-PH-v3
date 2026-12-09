@@ -8,6 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "build:app": "vite build --mode app",
     "build:victim": "vite build --mode victim",
     "build:responder": "vite build --mode responder",
@@ -18,7 +20,7 @@
     "android": "npx cap open android"
   },
   "dependencies": {
-"@capacitor/android": "^8.5.0",
+    "@capacitor/android": "^8.5.0",
     "@capacitor/cli": "^8.4.3",
     "@capacitor/core": "^8.5.0",
     "@capacitor/geolocation": "^8.2.2",
@@ -59,6 +61,7 @@
     "globals": "^17.6.0",
     "typescript": "^7.0.2",
     "vite": "^8.0.12",
-    "vite-plugin-pwa": "^1.3.0"
+    "vite-plugin-pwa": "^1.3.0",
+    "vitest": "^5.1.2"
   }
 }

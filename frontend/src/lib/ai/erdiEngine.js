@@ -248,6 +248,7 @@ export function assessDelay(report = {}, events = [], responder = null, weatherR
     return 'Significant delay — victim may require immediate alternative response resources or inter-agency escalation.'
   })()
 
+  const isStale = staleGPS || events.length === 0 || weatherRisk === null
   return {
     tier,
     priorityLabel,
@@ -258,7 +259,7 @@ export function assessDelay(report = {}, events = [], responder = null, weatherR
     recommendations: recs,
     potentialImpact,
     confidence,
-    staleDataWarning: staleGPS || events.length === 0 || weatherRisk === null,
+    staleDataWarning: isStale,
     assessedAt: new Date(now),
     incidentId: report?.id ?? null,
     assessmentVersion: ERDI_RULES_VERSION,
@@ -267,6 +268,12 @@ export function assessDelay(report = {}, events = [], responder = null, weatherR
       events: ['rescue_status_change', 'responder_gps_update', 'weather_update'],
       intervalMs: 5 * 60_000,
     },
+    // Intelligence contract fields (additive — existing callers still work)
+    generatedAt:         new Date(now).toISOString(),
+    engineVersion:       ERDI_RULES_VERSION,
+    inputRecordIds:      report?.id ? [String(report.id)] : [],
+    limitations:         isStale ? ['GPS location or event data is stale — timing assessment may be inaccurate'] : [],
+    requiresHumanReview: confidence === 'low',
   }
 }
 

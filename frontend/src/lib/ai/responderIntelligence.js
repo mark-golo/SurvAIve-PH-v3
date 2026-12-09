@@ -83,6 +83,13 @@ export function summarizeSOS(report) {
     entities,
     missingInfo,
     priority: { label: r.priority, score: r.displayScore, factors: scoreFactorsFor(r, minutesAgo) },
+    // Intelligence contract fields (additive — existing callers still work)
+    generatedAt:         new Date().toISOString(),
+    engineVersion:       'responder-intelligence-v1',
+    inputRecordIds:      report?.id ? [String(report.id)] : [],
+    limitations:         missingInfo,
+    requiresHumanReview: missingInfo.length > 0,
+    confidence:          missingInfo.length === 0 ? 1 : missingInfo.length <= 2 ? 0.6 : 0.3,
   }
 }
 

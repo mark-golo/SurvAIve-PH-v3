@@ -244,5 +244,11 @@ export function buildStructuredSOS(text, { isVerified = false } = {}) {
     classification,
     entities,
     missingFields,
+    // Intelligence contract fields (additive — existing callers still work)
+    generatedAt:         new Date().toISOString(),
+    engineVersion:       'emergency-intelligence-v1',
+    limitations:         missingFields.map(f => f.prompt),
+    requiresHumanReview: true,  // SOS is safety-critical; victim must always confirm before submit
+    confidence:          classification.confidence,
   }
 }

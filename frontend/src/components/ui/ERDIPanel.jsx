@@ -216,6 +216,18 @@ export function ERDIPanel({ assessment, role = 'victim', isOnline = true, classN
             </div>
           )}
 
+          {/* Surface any limitations from the intelligence contract */}
+          {Array.isArray(assessment?.limitations) && assessment.limitations.length > 0 && (
+            <div className="space-y-0.5">
+              {assessment.limitations.map((lim, i) => (
+                <div key={i} className="flex items-start gap-1.5 text-[10px] text-[rgba(245,158,11,0.6)]">
+                  <Info size={10} className="mt-0.5 shrink-0" />
+                  <span>{lim}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
           {/* Standard disclaimer — matches existing AI disclaimer pattern */}
           <p className="text-[10px] text-[rgba(255,255,255,0.3)] italic">
             AI suggestion — verify with field personnel before taking action.
