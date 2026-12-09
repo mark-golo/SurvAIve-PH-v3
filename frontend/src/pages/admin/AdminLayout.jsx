@@ -390,7 +390,7 @@ export function AdminLayout() {
                           const active = pathname === path
                           return (
                             <button key={path} onClick={() => { navigate(path); setSidebarOpen(false) }}
-                              className={`w-full flex items-start gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all ${
+                              className={`w-full flex items-start gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all focus:outline-none ${
                                 active
                                   ? 'bg-[rgba(0,212,255,0.12)] text-[#00d4ff] border border-[rgba(0,212,255,0.2)]'
                                   : 'text-slate-400 hover:text-white hover:bg-[rgba(255,255,255,0.05)] border border-transparent'
@@ -423,7 +423,7 @@ export function AdminLayout() {
 
           <button
             onClick={() => { navigate('/admin/settings'); setSidebarOpen(false) }}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all ${
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all focus:outline-none ${
               pathname === '/admin/settings'
                 ? 'text-[#00d4ff] bg-[rgba(0,212,255,0.08)]'
                 : 'text-slate-500 hover:text-white'
@@ -434,7 +434,7 @@ export function AdminLayout() {
           </button>
 
           <button onClick={() => setShowLogoutDialog(true)}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slate-500 hover:text-white transition-all">
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slate-500 hover:text-white transition-all focus:outline-none">
             <LogOut size={15} />
             Sign Out
           </button>

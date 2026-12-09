@@ -2,7 +2,7 @@
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { Users, AlertTriangle, CheckCircle, Radio, RefreshCw, Shield, X, WifiOff, CalendarDays, ChevronDown, Clock } from 'lucide-react'
+import { Users, AlertTriangle, CheckCircle, Radio, RefreshCw, Shield, X, WifiOff, CalendarDays, ChevronDown, Clock, MapPin } from 'lucide-react'
 import { assessDelay, tierColor, tierLabel } from '../../lib/ai/erdiEngine'
 import { clusterSOS } from '../../lib/kmeans'
 
@@ -397,6 +397,10 @@ export function CommandCenter() {
       })()
     : null
 
+  const activeCount      = adjustedReports.filter(r => !r.dismissed && r.rescue_status !== 'rescued').length
+  const unassignedCount  = adjustedReports.filter(r => r.rescue_status === 'pending' && !r.dismissed).length
+  const centersAttention = centers.filter(c => c.status === 'full' || c.status === 'closed').length
+
   return (
     <>
       {/* Offline / local-server banner */}
@@ -415,7 +419,29 @@ export function CommandCenter() {
           </button>
         </div>
       )}
-      <div className="flex flex-col lg:flex-row h-[calc(100vh-56px)]">
+      <div className="flex flex-col h-[calc(100vh-56px)]">
+
+        {/* ── Top operational summary ──────────────────────────────────────── */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 px-4 py-2.5 border-b border-[rgba(255,255,255,0.08)] shrink-0">
+          {[
+            { label: 'Active',      value: activeCount,            icon: AlertTriangle, color: 'var(--neon-blue)'   },
+            { label: 'Critical',    value: criticalCount,          icon: Shield,        color: 'var(--neon-red)'    },
+            { label: 'Unassigned',  value: unassignedCount,        icon: Clock,         color: 'var(--neon-amber)'  },
+            { label: 'Responders',  value: activeResponders.length, icon: Radio,        color: 'var(--neon-violet)' },
+            { label: 'Evac. Attn.', value: centersAttention,       icon: MapPin,        color: 'var(--neon-orange)' },
+          ].map(({ label, value, icon: Icon, color }) => (
+            <div key={label} className="glass rounded-xl px-3 py-2 flex items-center gap-2.5">
+              <Icon size={15} style={{ color }} className="shrink-0 opacity-80" />
+              <div>
+                <p className="text-base font-black leading-none" style={{ color }}>{value}</p>
+                <p className="text-[9px] text-slate-500 uppercase tracking-wider mt-0.5">{label}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* ── Map + Sidebar ─────────────────────────────────────────────────── */}
+        <div className="flex-1 flex flex-col lg:flex-row min-h-0">
         {/* Map — main content */}
         <div className="flex-1 min-h-[400px]">
           <MapContainer
@@ -802,6 +828,7 @@ export function CommandCenter() {
             </div>
           </div>
         </aside>
+        </div>{/* end map+sidebar row */}
       </div>
     </>
   )
