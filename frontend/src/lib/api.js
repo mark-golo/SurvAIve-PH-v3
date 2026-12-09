@@ -7,6 +7,23 @@ import { db } from './db'
 
 const AI_RULES_VERSION = '1.0'
 
+// ── Incident status transition graph ──────────────────────────────────────────
+// Enforced client-side (disable buttons) and server-side (PHP 422 response).
+// Admin-only escalations (e.g. re-opening) are out of scope for responder clients.
+export const VALID_TRANSITIONS = {
+  pending:      ['acknowledged'],
+  acknowledged: ['en_route'],
+  en_route:     ['on_scene', 'cannot_reach'],
+  on_scene:     ['rescued', 'cannot_reach'],
+  rescued:      [],
+  cannot_reach: [],
+}
+
+/** Returns true if transitioning from currentStatus → nextStatus is a valid move. */
+export function canTransition(currentStatus, nextStatus) {
+  return (VALID_TRANSITIONS[currentStatus] ?? []).includes(nextStatus)
+}
+
 // ── Local PHP backend (XAMPP) ── used in offline / Wi-Fi hotspot mode ─────────
 //
 // Problem in Capacitor WebView:

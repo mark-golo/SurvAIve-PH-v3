@@ -8,7 +8,7 @@ import { GlassCard } from '../../components/ui/GlassCard'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { NeonButton } from '../../components/ui/NeonButton'
 import { GlassTextarea } from '../../components/ui/GlassInput'
-import api, { logActivity } from '../../lib/api'
+import api, { logActivity, canTransition } from '../../lib/api'
 import { supabase } from '../../lib/supabase'
 import { getNetworkOnline } from '../../lib/capacitor'
 import { Geolocation } from '@capacitor/geolocation'
@@ -456,7 +456,8 @@ export function RescueDetail() {
           {/* Acknowledge SOS — full-width prominence button above the action grid */}
           <button
             onClick={() => updateStatus('acknowledged')}
-            className={`w-full mb-2 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all border ${
+            disabled={!canTransition(rescueStatus, 'acknowledged')}
+            className={`w-full mb-2 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all border disabled:opacity-40 disabled:cursor-not-allowed ${
               rescueStatus === 'acknowledged'
                 ? 'bg-amber-400 border-amber-400 text-black'
                 : 'bg-[rgba(245,158,11,0.08)] border-[rgba(245,158,11,0.3)] text-amber-400 hover:bg-[rgba(245,158,11,0.16)] active:scale-[0.98]'
@@ -466,18 +467,22 @@ export function RescueDetail() {
             Acknowledge SOS
           </button>
           <div className="grid grid-cols-2 gap-2">
-            {ACTIONS.map(({ label, value, variant, icon: Icon }) => (
-              <NeonButton
-                key={value}
-                variant={rescueStatus === value ? variant : 'ghost'}
-                onClick={() => updateStatus(value)}
-                className="flex items-center justify-center gap-2"
-                size="sm"
-              >
-                <Icon size={13} />
-                {label}
-              </NeonButton>
-            ))}
+            {ACTIONS.map(({ label, value, variant, icon: Icon }) => {
+              const allowed = canTransition(rescueStatus, value)
+              return (
+                <NeonButton
+                  key={value}
+                  variant={rescueStatus === value ? variant : 'ghost'}
+                  onClick={() => allowed && updateStatus(value)}
+                  disabled={!allowed}
+                  className="flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                  size="sm"
+                >
+                  <Icon size={13} />
+                  {label}
+                </NeonButton>
+              )
+            })}
           </div>
           {rescueStatus && (
             <div className="mt-3 flex items-center gap-2 flex-wrap">

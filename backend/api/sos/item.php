@@ -41,6 +41,24 @@ if ($method === 'PUT') {
         if (!in_array($body['rescue_status'], $validStatuses, true)) {
             errorResponse('Invalid rescue_status value', 400);
         }
+        // Validate the transition against the current status in the database
+        $curStmt = $db->prepare('SELECT rescue_status FROM sos_reports WHERE id=?');
+        $curStmt->execute([$id]);
+        $currentStatus = $curStmt->fetchColumn();
+        if ($currentStatus !== false) {
+            $validTransitions = [
+                'pending'      => ['acknowledged'],
+                'acknowledged' => ['en_route'],
+                'en_route'     => ['on_scene', 'cannot_reach'],
+                'on_scene'     => ['rescued', 'cannot_reach'],
+                'rescued'      => [],
+                'cannot_reach' => [],
+            ];
+            $allowedNext = $validTransitions[$currentStatus] ?? [];
+            if (!in_array($body['rescue_status'], $allowedNext, true)) {
+                errorResponse("Invalid status transition: {$currentStatus} → {$body['rescue_status']}", 422);
+            }
+        }
     }
 
     $sets    = [];
