@@ -435,7 +435,7 @@ export function CommandCenter() {
             ].map(({ label, value, icon: Icon, color }) => (
               <div key={label} className="glass rounded-xl overflow-hidden flex items-stretch">
                 <div className="w-1 shrink-0" style={{ backgroundColor: color }} />
-                <div className="flex items-center justify-between flex-1 px-3 py-2.5">
+                <div className="flex items-center justify-between flex-1 px-3 py-4">
                   <div>
                     <p className="text-[10px] text-slate-400 uppercase tracking-wider font-medium leading-none">{label}</p>
                     <p className="text-2xl font-black leading-none mt-1" style={{ color }}>{value}</p>
