@@ -265,7 +265,7 @@ export function AgencyLayout() {
                 className={`w-full flex items-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all border ${
                   active
                     ? 'border-transparent'
-                    : 'text-slate-400 hover:text-white hover:bg-[rgba(255,255,255,0.05)] border-transparent'
+                    : 'text-slate-400 hover:text-white hover:bg-[rgba(255,255,255,0.09)] hover:translate-x-0.5 border-transparent'
                 }`}
                 style={active ? {
                   backgroundColor: `${safeAccent}1a`,

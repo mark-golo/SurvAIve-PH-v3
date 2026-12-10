@@ -393,7 +393,7 @@ export function AdminLayout() {
                               className={`w-full flex items-start gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all focus:outline-none ${
                                 active
                                   ? 'bg-[rgba(0,212,255,0.12)] text-[#00d4ff] border border-[rgba(0,212,255,0.2)]'
-                                  : 'text-slate-400 hover:text-white hover:bg-[rgba(255,255,255,0.05)] border border-transparent'
+                                  : 'text-slate-400 hover:text-white hover:bg-[rgba(0,212,255,0.07)] hover:border-[rgba(0,212,255,0.15)] hover:translate-x-0.5 border border-transparent'
                               }`}>
                               <Icon size={16} className="shrink-0 mt-0.5" />
                               <span className="leading-snug text-left">{label}</span>

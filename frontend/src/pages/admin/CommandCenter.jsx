@@ -433,11 +433,14 @@ export function CommandCenter() {
               { label: 'Responders',  value: activeResponders.length, icon: Radio,         color: 'var(--neon-violet)' },
               { label: 'Evac. Attn.', value: centersAttention,        icon: MapPin,        color: 'var(--neon-orange)' },
             ].map(({ label, value, icon: Icon, color }) => (
-              <div key={label} className="glass rounded-xl px-3 py-2 flex items-center gap-2.5">
-                <Icon size={15} style={{ color }} className="shrink-0 opacity-80" />
-                <div>
-                  <p className="text-base font-black leading-none" style={{ color }}>{value}</p>
-                  <p className="text-[9px] text-slate-500 uppercase tracking-wider mt-0.5">{label}</p>
+              <div key={label} className="glass rounded-xl overflow-hidden flex items-stretch">
+                <div className="w-1 shrink-0" style={{ backgroundColor: color }} />
+                <div className="flex items-center justify-between flex-1 px-3 py-2.5">
+                  <div>
+                    <p className="text-[10px] text-slate-400 uppercase tracking-wider font-medium leading-none">{label}</p>
+                    <p className="text-2xl font-black leading-none mt-1" style={{ color }}>{value}</p>
+                  </div>
+                  <Icon size={22} style={{ color }} className="shrink-0 opacity-75" />
                 </div>
               </div>
             ))}
