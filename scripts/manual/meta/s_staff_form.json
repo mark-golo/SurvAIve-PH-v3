@@ -1,0 +1,258 @@
+{
+ "id": "s_staff_form",
+ "title": "Staff sign-in \u2013 jurisdiction and credentials",
+ "session": "pub_d",
+ "route": null,
+ "viewport": {
+  "width": 1440,
+  "height": 900
+ },
+ "scale": 1.5,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Change Role",
+   "desc": "Go back to the role list",
+   "box": [
+    528,
+    120.8,
+    108.1,
+    20.0
+   ]
+  },
+  {
+   "n": 2,
+   "label": "Jurisdiction",
+   "desc": "Select your province and municipality",
+   "box": [
+    549,
+    332.2,
+    342,
+    16.5
+   ]
+  },
+  {
+   "n": 3,
+   "label": "Credentials",
+   "desc": "Registered contact number and password",
+   "box": [
+    549,
+    575.8,
+    342,
+    68.0
+   ]
+  },
+  {
+   "n": 4,
+   "label": "Sign In",
+   "desc": "Opens your dashboard",
+   "box": [
+    528,
+    680.8,
+    384,
+    40.0
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 1440,
+  "vh": 900,
+  "els": [
+   {
+    "type": "container",
+    "x": -144,
+    "y": -90,
+    "w": 288,
+    "h": 288,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 1264,
+    "y": 670,
+    "w": 320,
+    "h": 320,
+    "radius": 33554400
+   },
+   {
+    "type": "button",
+    "x": 528,
+    "y": 121,
+    "w": 108,
+    "h": 20
+   },
+   {
+    "type": "icon",
+    "x": 528,
+    "y": 123,
+    "w": 16,
+    "h": 16
+   },
+   {
+    "type": "container",
+    "x": 692,
+    "y": 165,
+    "w": 56,
+    "h": 56,
+    "radius": 16
+   },
+   {
+    "type": "icon",
+    "x": 708,
+    "y": 181,
+    "w": 24,
+    "h": 24
+   },
+   {
+    "type": "container",
+    "x": 682,
+    "y": 265,
+    "w": 77,
+    "h": 27,
+    "radius": 33554400
+   },
+   {
+    "type": "icon",
+    "x": 695,
+    "y": 273,
+    "w": 11,
+    "h": 11
+   },
+   {
+    "type": "container",
+    "x": 528,
+    "y": 311,
+    "w": 384,
+    "h": 354,
+    "radius": 16
+   },
+   {
+    "type": "icon",
+    "x": 549,
+    "y": 335,
+    "w": 11,
+    "h": 11
+   },
+   {
+    "type": "input",
+    "x": 549,
+    "y": 357,
+    "w": 342,
+    "h": 45
+   },
+   {
+    "type": "input",
+    "x": 549,
+    "y": 414,
+    "w": 342,
+    "h": 45
+   },
+   {
+    "type": "icon",
+    "x": 561,
+    "y": 529,
+    "w": 16,
+    "h": 16
+   },
+   {
+    "type": "input",
+    "x": 549,
+    "y": 514,
+    "w": 342,
+    "h": 46
+   },
+   {
+    "type": "icon",
+    "x": 561,
+    "y": 613,
+    "w": 16,
+    "h": 16
+   },
+   {
+    "type": "input",
+    "x": 549,
+    "y": 598,
+    "w": 342,
+    "h": 46
+   },
+   {
+    "type": "button",
+    "x": 863,
+    "y": 610,
+    "w": 16,
+    "h": 16
+   },
+   {
+    "type": "icon",
+    "x": 863,
+    "y": 610,
+    "w": 16,
+    "h": 16
+   },
+   {
+    "type": "button",
+    "x": 528,
+    "y": 681,
+    "w": 384,
+    "h": 40
+   },
+   {
+    "type": "container",
+    "x": 528,
+    "y": 737,
+    "w": 384,
+    "h": 43,
+    "radius": 12
+   },
+   {
+    "type": "heading",
+    "x": 686,
+    "y": 235,
+    "w": 68,
+    "h": 24,
+    "size": 20
+   },
+   {
+    "type": "text",
+    "x": 712,
+    "y": 271,
+    "w": 34,
+    "h": 14,
+    "size": 11
+   },
+   {
+    "type": "text",
+    "x": 566,
+    "y": 333,
+    "w": 89,
+    "h": 14,
+    "size": 11
+   },
+   {
+    "type": "text",
+    "x": 549,
+    "y": 492,
+    "w": 122,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 549,
+    "y": 576,
+    "w": 73,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 581,
+    "y": 751,
+    "w": 279,
+    "h": 14,
+    "size": 11
+   }
+  ]
+ },
+ "captured_at": "2026-12-10 10:57"
+}

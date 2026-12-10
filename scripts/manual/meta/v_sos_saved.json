@@ -1,0 +1,140 @@
+{
+ "id": "v_sos_saved",
+ "title": "SOS saved locally \u2013 pending sync",
+ "session": "victim",
+ "route": null,
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "scale": 2,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Pending sync",
+   "desc": "Will be sent once the connection returns",
+   "box": [
+    33,
+    340.5,
+    324,
+    16.0
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 390,
+  "vh": 844,
+  "els": [
+   {
+    "type": "container",
+    "x": 163,
+    "y": 204,
+    "w": 64,
+    "h": 64,
+    "radius": 33554400
+   },
+   {
+    "type": "icon",
+    "x": 181,
+    "y": 222,
+    "w": 28,
+    "h": 28
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 328,
+    "w": 350,
+    "h": 105,
+    "radius": 12
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 448,
+    "w": 350,
+    "h": 85,
+    "radius": 12
+   },
+   {
+    "type": "button",
+    "x": 20,
+    "y": 549,
+    "w": 350,
+    "h": 42
+   },
+   {
+    "type": "button",
+    "x": 20,
+    "y": 599,
+    "w": 350,
+    "h": 42
+   },
+   {
+    "type": "heading",
+    "x": 141,
+    "y": 286,
+    "w": 108,
+    "h": 24,
+    "size": 20
+   },
+   {
+    "type": "text",
+    "x": 83,
+    "y": 341,
+    "w": 224,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 55,
+    "y": 363,
+    "w": 280,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 56,
+    "y": 382,
+    "w": 279,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 66,
+    "y": 402,
+    "w": 258,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 38,
+    "y": 463,
+    "w": 314,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 46,
+    "y": 483,
+    "w": 299,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 149,
+    "y": 502,
+    "w": 93,
+    "h": 15,
+    "size": 12
+   }
+  ]
+ },
+ "captured_at": "2026-12-10 10:58"
+}

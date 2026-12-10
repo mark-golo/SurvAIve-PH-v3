@@ -35,7 +35,11 @@ function AcknowledgmentPanel({ agencyType, agencyId }) {
   const [unableId,    setUnableId]    = useState(null)
   const [unableReason,setUnableReason]= useState('')
   const [isOnline, setIsOnline] = useState(getNetworkOnline)
-  useEffect(() => onNetworkChange(setIsOnline), [])
+  useEffect(() => {
+    // onNetworkChange returns a Promise<PluginListenerHandle>; remove it on unmount
+    const h = onNetworkChange(setIsOnline)
+    return () => { h.then(handle => handle.remove()).catch(() => {}) }
+  }, [])
   const { scope }  = useAuthStore()
   const muni = scope?.municipality
 

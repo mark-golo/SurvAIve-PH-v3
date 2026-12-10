@@ -1,0 +1,201 @@
+{
+ "id": "v_guest_2",
+ "title": "Guest SOS \u2013 Step 2: verify you are a real person",
+ "session": "pub_m",
+ "route": "/guest",
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "scale": 2,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Challenge",
+   "desc": "Tap the emoji that matches the instruction",
+   "box": [
+    37,
+    342,
+    316,
+    20
+   ]
+  },
+  {
+   "n": 2,
+   "label": "Emoji choices",
+   "desc": "Six emergency symbols; pick the one named above",
+   "box": [
+    37,
+    398,
+    316,
+    140
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 390,
+  "vh": 844,
+  "els": [
+   {
+    "type": "button",
+    "x": 20,
+    "y": 243,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "icon",
+    "x": 20,
+    "y": 243,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 297,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 139,
+    "y": 297,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 259,
+    "y": 297,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 325,
+    "w": 350,
+    "h": 286,
+    "radius": 16
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 398,
+    "w": 97,
+    "h": 64
+   },
+   {
+    "type": "button",
+    "x": 146,
+    "y": 398,
+    "w": 97,
+    "h": 64
+   },
+   {
+    "type": "button",
+    "x": 256,
+    "y": 398,
+    "w": 97,
+    "h": 64
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 474,
+    "w": 97,
+    "h": 64
+   },
+   {
+    "type": "button",
+    "x": 146,
+    "y": 474,
+    "w": 97,
+    "h": 64
+   },
+   {
+    "type": "button",
+    "x": 256,
+    "y": 474,
+    "w": 97,
+    "h": 64
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 554,
+    "w": 316,
+    "h": 40
+   },
+   {
+    "type": "heading",
+    "x": 52,
+    "y": 235,
+    "w": 149,
+    "h": 20,
+    "size": 16
+   },
+   {
+    "type": "text",
+    "x": 52,
+    "y": 257,
+    "w": 29,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 81,
+    "y": 257,
+    "w": 7,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 89,
+    "y": 257,
+    "w": 26,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 106,
+    "y": 343,
+    "w": 179,
+    "h": 17,
+    "size": 14
+   },
+   {
+    "type": "text",
+    "x": 151,
+    "y": 366,
+    "w": 46,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 197,
+    "y": 366,
+    "w": 22,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 222,
+    "y": 366,
+    "w": 16,
+    "h": 15,
+    "size": 12
+   }
+  ]
+ },
+ "captured_at": "2026-12-10 10:56"
+}

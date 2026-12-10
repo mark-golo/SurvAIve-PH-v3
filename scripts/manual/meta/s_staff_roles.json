@@ -1,0 +1,217 @@
+{
+ "id": "s_staff_roles",
+ "title": "Staff sign-in \u2013 select your role",
+ "session": "pub_d",
+ "route": "/staff-login",
+ "viewport": {
+  "width": 1440,
+  "height": 900
+ },
+ "scale": 1.5,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Field Responder",
+   "desc": "Rescue teams using the mobile app",
+   "box": [
+    528,
+    380,
+    384,
+    95
+   ]
+  },
+  {
+   "n": 2,
+   "label": "Response Agency",
+   "desc": "MDRRMO, Hospital, BFP, PNP and PCG",
+   "box": [
+    528,
+    487,
+    384,
+    95
+   ]
+  },
+  {
+   "n": 3,
+   "label": "Admin",
+   "desc": "LGU / DRRM office administrators",
+   "box": [
+    528,
+    594,
+    384,
+    95
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 1440,
+  "vh": 900,
+  "els": [
+   {
+    "type": "container",
+    "x": -144,
+    "y": -90,
+    "w": 288,
+    "h": 288,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 1264,
+    "y": 670,
+    "w": 320,
+    "h": 320,
+    "radius": 33554400
+   },
+   {
+    "type": "button",
+    "x": 528,
+    "y": 172,
+    "w": 57,
+    "h": 20
+   },
+   {
+    "type": "icon",
+    "x": 528,
+    "y": 174,
+    "w": 16,
+    "h": 16
+   },
+   {
+    "type": "image",
+    "x": 688,
+    "y": 216,
+    "w": 64,
+    "h": 64
+   },
+   {
+    "type": "button",
+    "x": 528,
+    "y": 380,
+    "w": 384,
+    "h": 95
+   },
+   {
+    "type": "container",
+    "x": 545,
+    "y": 404,
+    "w": 48,
+    "h": 48,
+    "radius": 12
+   },
+   {
+    "type": "icon",
+    "x": 558,
+    "y": 417,
+    "w": 22,
+    "h": 22
+   },
+   {
+    "type": "icon",
+    "x": 877,
+    "y": 419,
+    "w": 18,
+    "h": 18
+   },
+   {
+    "type": "button",
+    "x": 528,
+    "y": 487,
+    "w": 384,
+    "h": 95
+   },
+   {
+    "type": "container",
+    "x": 545,
+    "y": 511,
+    "w": 48,
+    "h": 48,
+    "radius": 12
+   },
+   {
+    "type": "icon",
+    "x": 558,
+    "y": 524,
+    "w": 22,
+    "h": 22
+   },
+   {
+    "type": "icon",
+    "x": 877,
+    "y": 526,
+    "w": 18,
+    "h": 18
+   },
+   {
+    "type": "button",
+    "x": 528,
+    "y": 594,
+    "w": 384,
+    "h": 95
+   },
+   {
+    "type": "container",
+    "x": 545,
+    "y": 618,
+    "w": 48,
+    "h": 48,
+    "radius": 12
+   },
+   {
+    "type": "icon",
+    "x": 558,
+    "y": 631,
+    "w": 22,
+    "h": 22
+   },
+   {
+    "type": "icon",
+    "x": 877,
+    "y": 633,
+    "w": 18,
+    "h": 18
+   },
+   {
+    "type": "heading",
+    "x": 645,
+    "y": 297,
+    "w": 56,
+    "h": 29,
+    "size": 24
+   },
+   {
+    "type": "heading",
+    "x": 701,
+    "y": 297,
+    "w": 26,
+    "h": 29,
+    "size": 24
+   },
+   {
+    "type": "heading",
+    "x": 727,
+    "y": 297,
+    "w": 68,
+    "h": 29,
+    "size": 24
+   },
+   {
+    "type": "text",
+    "x": 626,
+    "y": 333,
+    "w": 189,
+    "h": 17,
+    "size": 14
+   },
+   {
+    "type": "text",
+    "x": 623,
+    "y": 714,
+    "w": 193,
+    "h": 12,
+    "size": 10
+   }
+  ]
+ },
+ "captured_at": "2026-12-10 10:57"
+}

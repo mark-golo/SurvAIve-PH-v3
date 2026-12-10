@@ -1,0 +1,327 @@
+{
+ "id": "v_history",
+ "title": "Incident History",
+ "session": "victim_b",
+ "route": "/sos/history",
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "scale": 2,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Filter tabs",
+   "desc": "All, Active, Acknowledged and Completed",
+   "box": [
+    0,
+    45,
+    390,
+    46
+   ]
+  },
+  {
+   "n": 2,
+   "label": "SOS record",
+   "desc": "ID, priority, situation, AI category and rescue status",
+   "box": [
+    16,
+    99,
+    358,
+    131.5
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 390,
+  "vh": 844,
+  "els": [
+   {
+    "type": "nav",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 45,
+    "radius": 0
+   },
+   {
+    "type": "button",
+    "x": 16,
+    "y": 12,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "icon",
+    "x": 16,
+    "y": 12,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 16,
+    "y": 57,
+    "w": 41,
+    "h": 30
+   },
+   {
+    "type": "button",
+    "x": 61,
+    "y": 57,
+    "w": 63,
+    "h": 30
+   },
+   {
+    "type": "button",
+    "x": 128,
+    "y": 57,
+    "w": 113,
+    "h": 30
+   },
+   {
+    "type": "button",
+    "x": 245,
+    "y": 57,
+    "w": 89,
+    "h": 30
+   },
+   {
+    "type": "button",
+    "x": 360,
+    "y": 57,
+    "w": 14,
+    "h": 30
+   },
+   {
+    "type": "icon",
+    "x": 360,
+    "y": 65,
+    "w": 14,
+    "h": 14
+   },
+   {
+    "type": "button",
+    "x": 16,
+    "y": 99,
+    "w": 358,
+    "h": 132
+   },
+   {
+    "type": "container",
+    "x": 295,
+    "y": 116,
+    "w": 62,
+    "h": 19,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 33,
+    "y": 167,
+    "w": 97,
+    "h": 20,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 33,
+    "y": 195,
+    "w": 71,
+    "h": 19,
+    "radius": 33554400
+   },
+   {
+    "type": "icon",
+    "x": 246,
+    "y": 199,
+    "w": 11,
+    "h": 11
+   },
+   {
+    "type": "icon",
+    "x": 344,
+    "y": 198,
+    "w": 13,
+    "h": 13
+   },
+   {
+    "type": "button",
+    "x": 16,
+    "y": 239,
+    "w": 358,
+    "h": 132
+   },
+   {
+    "type": "container",
+    "x": 295,
+    "y": 256,
+    "w": 62,
+    "h": 19,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 33,
+    "y": 307,
+    "w": 99,
+    "h": 20,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 33,
+    "y": 334,
+    "w": 69,
+    "h": 19,
+    "radius": 33554400
+   },
+   {
+    "type": "icon",
+    "x": 251,
+    "y": 338,
+    "w": 11,
+    "h": 11
+   },
+   {
+    "type": "icon",
+    "x": 344,
+    "y": 337,
+    "w": 13,
+    "h": 13
+   },
+   {
+    "type": "button",
+    "x": 16,
+    "y": 378,
+    "w": 358,
+    "h": 132
+   },
+   {
+    "type": "container",
+    "x": 316,
+    "y": 395,
+    "w": 41,
+    "h": 19,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 33,
+    "y": 446,
+    "w": 97,
+    "h": 20,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 33,
+    "y": 474,
+    "w": 69,
+    "h": 19,
+    "radius": 33554400
+   },
+   {
+    "type": "icon",
+    "x": 252,
+    "y": 478,
+    "w": 11,
+    "h": 11
+   },
+   {
+    "type": "icon",
+    "x": 344,
+    "y": 477,
+    "w": 13,
+    "h": 13
+   },
+   {
+    "type": "nav",
+    "x": 0,
+    "y": 778,
+    "w": 390,
+    "h": 66,
+    "radius": 0
+   },
+   {
+    "type": "button",
+    "x": 18,
+    "y": 787,
+    "w": 52,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 34,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 91,
+    "y": 787,
+    "w": 52,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 107,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 164,
+    "y": 787,
+    "w": 52,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 180,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 236,
+    "y": 787,
+    "w": 52,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 252,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 309,
+    "y": 787,
+    "w": 63,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 330,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "heading",
+    "x": 48,
+    "y": 13,
+    "w": 109,
+    "h": 17,
+    "size": 14
+   }
+  ]
+ },
+ "captured_at": "2026-12-10 11:07"
+}

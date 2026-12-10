@@ -1,0 +1,556 @@
+{
+ "id": "v_home_lower",
+ "title": "Victim Home \u2013 Quick Safety Status and shortcuts",
+ "session": "victim",
+ "route": null,
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "scale": 2,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Quick Safety Status",
+   "desc": "Hold SAFE or UNSAFE for 3 seconds to report your status",
+   "box": [
+    20,
+    404,
+    350,
+    104
+   ]
+  },
+  {
+   "n": 2,
+   "label": "Local Map",
+   "desc": "Your location and nearby evacuation centers",
+   "box": [
+    20,
+    528,
+    169,
+    116
+   ]
+  },
+  {
+   "n": 3,
+   "label": "AI Assistant",
+   "desc": "Describe your emergency and get guidance",
+   "box": [
+    201,
+    528,
+    169,
+    116
+   ]
+  },
+  {
+   "n": 4,
+   "label": "Emergency tip",
+   "desc": "Short safety reminder",
+   "box": [
+    33,
+    677,
+    324,
+    16.5
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 390,
+  "vh": 844,
+  "els": [
+   {
+    "type": "nav",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 63,
+    "radius": 0
+   },
+   {
+    "type": "container",
+    "x": 211,
+    "y": 18,
+    "w": 87,
+    "h": 26,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 306,
+    "y": 12,
+    "w": 68,
+    "h": 38,
+    "radius": 33554400
+   },
+   {
+    "type": "button",
+    "x": 311,
+    "y": 17,
+    "w": 28,
+    "h": 28
+   },
+   {
+    "type": "icon",
+    "x": 319,
+    "y": 25,
+    "w": 13,
+    "h": 13
+   },
+   {
+    "type": "button",
+    "x": 341,
+    "y": 17,
+    "w": 28,
+    "h": 28
+   },
+   {
+    "type": "icon",
+    "x": 349,
+    "y": 25,
+    "w": 13,
+    "h": 13
+   },
+   {
+    "type": "container",
+    "x": 87,
+    "y": -175,
+    "w": 216,
+    "h": 216,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 65,
+    "w": 350,
+    "h": 296,
+    "radius": 16
+   },
+   {
+    "type": "button",
+    "x": 203,
+    "y": 82,
+    "w": 13,
+    "h": 13
+   },
+   {
+    "type": "icon",
+    "x": 205,
+    "y": 84,
+    "w": 9,
+    "h": 9
+   },
+   {
+    "type": "container",
+    "x": 21,
+    "y": 275,
+    "w": 348,
+    "h": 84,
+    "radius": 0
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 404,
+    "w": 171,
+    "h": 104,
+    "radius": 12
+   },
+   {
+    "type": "icon",
+    "x": 96,
+    "y": 427,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "container",
+    "x": 199,
+    "y": 404,
+    "w": 171,
+    "h": 104,
+    "radius": 12
+   },
+   {
+    "type": "icon",
+    "x": 275,
+    "y": 427,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 528,
+    "w": 169,
+    "h": 116,
+    "radius": 16
+   },
+   {
+    "type": "icon",
+    "x": 37,
+    "y": 545,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "container",
+    "x": 201,
+    "y": 528,
+    "w": 169,
+    "h": 116,
+    "radius": 16
+   },
+   {
+    "type": "icon",
+    "x": 218,
+    "y": 545,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 664,
+    "w": 350,
+    "h": 100,
+    "radius": 12
+   },
+   {
+    "type": "nav",
+    "x": 0,
+    "y": 778,
+    "w": 390,
+    "h": 66,
+    "radius": 0
+   },
+   {
+    "type": "button",
+    "x": 18,
+    "y": 787,
+    "w": 52,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 34,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 91,
+    "y": 787,
+    "w": 52,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 107,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 164,
+    "y": 787,
+    "w": 52,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 180,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 236,
+    "y": 787,
+    "w": 52,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 252,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 309,
+    "y": 787,
+    "w": 63,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 330,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "text",
+    "x": 25,
+    "y": 25,
+    "w": 13,
+    "h": 12,
+    "size": 10
+   },
+   {
+    "type": "text",
+    "x": 56,
+    "y": 16,
+    "w": 77,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 56,
+    "y": 33,
+    "w": 87,
+    "h": 12,
+    "size": 10
+   },
+   {
+    "type": "text",
+    "x": 234,
+    "y": 23,
+    "w": 53,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 98,
+    "y": 13,
+    "w": 194,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 180,
+    "y": 83,
+    "w": 18,
+    "h": 11,
+    "size": 9
+   },
+   {
+    "type": "heading",
+    "x": 89,
+    "y": 99,
+    "w": 212,
+    "h": 17,
+    "size": 14
+   },
+   {
+    "type": "text",
+    "x": 117,
+    "y": 120,
+    "w": 156,
+    "h": 14,
+    "size": 11
+   },
+   {
+    "type": "heading",
+    "x": 174,
+    "y": 241,
+    "w": 43,
+    "h": 20,
+    "size": 16
+   },
+   {
+    "type": "text",
+    "x": 68,
+    "y": 286,
+    "w": 22,
+    "h": 20,
+    "size": 16
+   },
+   {
+    "type": "heading",
+    "x": 50,
+    "y": 311,
+    "w": 57,
+    "h": 17,
+    "size": 14
+   },
+   {
+    "type": "text",
+    "x": 64,
+    "y": 333,
+    "w": 28,
+    "h": 12,
+    "size": 10
+   },
+   {
+    "type": "text",
+    "x": 184,
+    "y": 286,
+    "w": 22,
+    "h": 20,
+    "size": 16
+   },
+   {
+    "type": "heading",
+    "x": 180,
+    "y": 311,
+    "w": 29,
+    "h": 17,
+    "size": 14
+   },
+   {
+    "type": "text",
+    "x": 169,
+    "y": 333,
+    "w": 52,
+    "h": 12,
+    "size": 10
+   },
+   {
+    "type": "text",
+    "x": 303,
+    "y": 286,
+    "w": 16,
+    "h": 20,
+    "size": 16
+   },
+   {
+    "type": "heading",
+    "x": 295,
+    "y": 311,
+    "w": 32,
+    "h": 17,
+    "size": 14
+   },
+   {
+    "type": "text",
+    "x": 272,
+    "y": 333,
+    "w": 77,
+    "h": 12,
+    "size": 10
+   },
+   {
+    "type": "text",
+    "x": 20,
+    "y": 380,
+    "w": 150,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 90,
+    "y": 463,
+    "w": 31,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 87,
+    "y": 484,
+    "w": 36,
+    "h": 12,
+    "size": 10
+   },
+   {
+    "type": "text",
+    "x": 260,
+    "y": 463,
+    "w": 48,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 266,
+    "y": 484,
+    "w": 36,
+    "h": 12,
+    "size": 10
+   },
+   {
+    "type": "heading",
+    "x": 37,
+    "y": 574,
+    "w": 70,
+    "h": 17,
+    "size": 14
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 595,
+    "w": 96,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 218,
+    "y": 574,
+    "w": 81,
+    "h": 17,
+    "size": 14
+   },
+   {
+    "type": "text",
+    "x": 218,
+    "y": 595,
+    "w": 79,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 218,
+    "y": 611,
+    "w": 64,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 33,
+    "y": 678,
+    "w": 98,
+    "h": 14,
+    "size": 11
+   },
+   {
+    "type": "text",
+    "x": 33,
+    "y": 699,
+    "w": 299,
+    "h": 14,
+    "size": 11
+   },
+   {
+    "type": "text",
+    "x": 33,
+    "y": 716,
+    "w": 302,
+    "h": 14,
+    "size": 11
+   },
+   {
+    "type": "text",
+    "x": 33,
+    "y": 734,
+    "w": 104,
+    "h": 14,
+    "size": 11
+   }
+  ]
+ },
+ "captured_at": "2026-12-10 10:57"
+}

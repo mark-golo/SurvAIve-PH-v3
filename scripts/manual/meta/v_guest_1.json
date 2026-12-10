@@ -1,0 +1,211 @@
+{
+ "id": "v_guest_1",
+ "title": "Guest SOS \u2013 Step 1: confirm your location",
+ "session": "pub_m",
+ "route": "/guest",
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "scale": 2,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Progress",
+   "desc": "Three steps before the guest SOS screen",
+   "box": [
+    52,
+    253,
+    149.3,
+    16
+   ]
+  },
+  {
+   "n": 2,
+   "label": "Detected location",
+   "desc": "GPS coordinates found by your phone",
+   "box": [
+    20,
+    321,
+    350,
+    294
+   ]
+  },
+  {
+   "n": 3,
+   "label": "Manual location",
+   "desc": "Choose province, municipality and barangay instead",
+   "box": [
+    112.1,
+    510,
+    165.8,
+    16
+   ]
+  },
+  {
+   "n": 4,
+   "label": "Confirm Location",
+   "desc": "Continue to the next step",
+   "box": [
+    37,
+    558,
+    316,
+    40
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 390,
+  "vh": 844,
+  "els": [
+   {
+    "type": "button",
+    "x": 20,
+    "y": 239,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "icon",
+    "x": 20,
+    "y": 239,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 293,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 139,
+    "y": 293,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 259,
+    "y": 293,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 321,
+    "w": 350,
+    "h": 294,
+    "radius": 16
+   },
+   {
+    "type": "container",
+    "x": 171,
+    "y": 390,
+    "w": 48,
+    "h": 48,
+    "radius": 33554400
+   },
+   {
+    "type": "icon",
+    "x": 184,
+    "y": 403,
+    "w": 22,
+    "h": 22
+   },
+   {
+    "type": "button",
+    "x": 112,
+    "y": 510,
+    "w": 166,
+    "h": 16
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 558,
+    "w": 316,
+    "h": 40
+   },
+   {
+    "type": "heading",
+    "x": 52,
+    "y": 231,
+    "w": 149,
+    "h": 20,
+    "size": 16
+   },
+   {
+    "type": "text",
+    "x": 52,
+    "y": 253,
+    "w": 29,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 81,
+    "y": 253,
+    "w": 5,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 86,
+    "y": 253,
+    "w": 26,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 37,
+    "y": 339,
+    "w": 152,
+    "h": 17,
+    "size": 14
+   },
+   {
+    "type": "text",
+    "x": 118,
+    "y": 451,
+    "w": 154,
+    "h": 17,
+    "size": 14
+   },
+   {
+    "type": "text",
+    "x": 146,
+    "y": 482,
+    "w": 39,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 186,
+    "y": 482,
+    "w": 7,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 193,
+    "y": 482,
+    "w": 51,
+    "h": 15,
+    "size": 12
+   }
+  ]
+ },
+ "captured_at": "2026-12-10 10:56"
+}

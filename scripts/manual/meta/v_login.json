@@ -1,0 +1,286 @@
+{
+ "id": "v_login",
+ "title": "Victim sign-in with Victim ID and PIN",
+ "session": "pub_m",
+ "route": "/login",
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "scale": 2,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Victim ID",
+   "desc": "The ID issued when you registered (VCT-XXXXXXXX)",
+   "box": [
+    37,
+    161.8,
+    316,
+    46.0
+   ]
+  },
+  {
+   "n": 2,
+   "label": "PIN indicator",
+   "desc": "Each dot fills as a PIN digit is entered",
+   "box": [
+    37,
+    257.8,
+    316,
+    16.0
+   ]
+  },
+  {
+   "n": 3,
+   "label": "Keypad",
+   "desc": "Tap digits to enter your 6-digit PIN; use backspace to correct",
+   "box": [
+    37,
+    329.8,
+    316,
+    260.0
+   ]
+  },
+  {
+   "n": 4,
+   "label": "Sign In",
+   "desc": "Signs you in once all 6 digits are entered",
+   "box": [
+    37,
+    609.8,
+    316,
+    52.0
+   ]
+  },
+  {
+   "n": 5,
+   "label": "Help",
+   "desc": "Shows sign-in tips",
+   "box": [
+    21,
+    695.8,
+    348,
+    40.0
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 390,
+  "vh": 844,
+  "els": [
+   {
+    "type": "button",
+    "x": 20,
+    "y": 85,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "icon",
+    "x": 20,
+    "y": 85,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "icon",
+    "x": 52,
+    "y": 78,
+    "w": 18,
+    "h": 18
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 123,
+    "w": 350,
+    "h": 102,
+    "radius": 16
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 162,
+    "w": 316,
+    "h": 46
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 241,
+    "w": 350,
+    "h": 438,
+    "radius": 16
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 330,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 146,
+    "y": 330,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 256,
+    "y": 330,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 398,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 146,
+    "y": 398,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 256,
+    "y": 398,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 466,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 146,
+    "y": 466,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 256,
+    "y": 466,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 146,
+    "y": 534,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 256,
+    "y": 534,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "icon",
+    "x": 295,
+    "y": 553,
+    "w": 18,
+    "h": 18
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 610,
+    "w": 316,
+    "h": 52
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 695,
+    "w": 350,
+    "h": 42,
+    "radius": 16
+   },
+   {
+    "type": "button",
+    "x": 21,
+    "y": 696,
+    "w": 348,
+    "h": 40
+   },
+   {
+    "type": "icon",
+    "x": 37,
+    "y": 709,
+    "w": 14,
+    "h": 14
+   },
+   {
+    "type": "icon",
+    "x": 339,
+    "y": 709,
+    "w": 14,
+    "h": 14
+   },
+   {
+    "type": "button",
+    "x": 234,
+    "y": 753,
+    "w": 47,
+    "h": 17
+   },
+   {
+    "type": "heading",
+    "x": 78,
+    "y": 77,
+    "w": 53,
+    "h": 20,
+    "size": 16
+   },
+   {
+    "type": "text",
+    "x": 52,
+    "y": 99,
+    "w": 85,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 140,
+    "w": 63,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 168,
+    "y": 258,
+    "w": 54,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 109,
+    "y": 754,
+    "w": 122,
+    "h": 14,
+    "size": 11
+   }
+  ]
+ },
+ "captured_at": "2026-12-10 10:56"
+}

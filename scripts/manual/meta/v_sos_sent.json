@@ -1,0 +1,169 @@
+{
+ "id": "v_sos_sent",
+ "title": "SOS delivered confirmation",
+ "session": "victim",
+ "route": null,
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "scale": 2,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Delivery status",
+   "desc": "Your report reached the command center",
+   "box": [
+    20,
+    254.8,
+    350,
+    28.0
+   ]
+  },
+  {
+   "n": 2,
+   "label": "AI Priority Score",
+   "desc": "CRITICAL, HIGH, MODERATE or LOW",
+   "box": [
+    33,
+    432.2,
+    324,
+    16.0
+   ]
+  },
+  {
+   "n": 3,
+   "label": "Track Response",
+   "desc": "Follow the rescue progress",
+   "box": [
+    20,
+    529.2,
+    350,
+    40.0
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 390,
+  "vh": 844,
+  "els": [
+   {
+    "type": "container",
+    "x": 163,
+    "y": 175,
+    "w": 64,
+    "h": 64,
+    "radius": 33554400
+   },
+   {
+    "type": "icon",
+    "x": 181,
+    "y": 193,
+    "w": 28,
+    "h": 28
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 299,
+    "w": 350,
+    "h": 105,
+    "radius": 12
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 419,
+    "w": 350,
+    "h": 94,
+    "radius": 12
+   },
+   {
+    "type": "button",
+    "x": 20,
+    "y": 529,
+    "w": 350,
+    "h": 40
+   },
+   {
+    "type": "button",
+    "x": 20,
+    "y": 577,
+    "w": 350,
+    "h": 42
+   },
+   {
+    "type": "button",
+    "x": 20,
+    "y": 627,
+    "w": 350,
+    "h": 42
+   },
+   {
+    "type": "heading",
+    "x": 124,
+    "y": 257,
+    "w": 142,
+    "h": 24,
+    "size": 20
+   },
+   {
+    "type": "text",
+    "x": 81,
+    "y": 312,
+    "w": 228,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 33,
+    "y": 334,
+    "w": 324,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 46,
+    "y": 353,
+    "w": 298,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 147,
+    "y": 373,
+    "w": 96,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 149,
+    "y": 432,
+    "w": 92,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 175,
+    "y": 448,
+    "w": 40,
+    "h": 36,
+    "size": 30
+   },
+   {
+    "type": "text",
+    "x": 100,
+    "y": 484,
+    "w": 190,
+    "h": 15,
+    "size": 12
+   }
+  ]
+ },
+ "captured_at": "2026-12-10 10:58"
+}

@@ -1,0 +1,240 @@
+{
+ "id": "v_signup_1b",
+ "title": "Create Account \u2013 household and emergency contact",
+ "session": "pub_m",
+ "route": null,
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "scale": 2,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Household",
+   "desc": "Number of members, vulnerabilities and medical conditions",
+   "box": [
+    20,
+    79,
+    350,
+    335
+   ]
+  },
+  {
+   "n": 2,
+   "label": "Emergency contact",
+   "desc": "Person to contact on your behalf",
+   "box": [
+    20,
+    430,
+    350,
+    289
+   ]
+  },
+  {
+   "n": 3,
+   "label": "Continue",
+   "desc": "Checks the details and moves to PIN setup",
+   "box": [
+    20,
+    735,
+    350,
+    52
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 390,
+  "vh": 844,
+  "els": [
+   {
+    "type": "container",
+    "x": 20,
+    "y": -304,
+    "w": 350,
+    "h": 367,
+    "radius": 16
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 0,
+    "w": 316,
+    "h": 46
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 79,
+    "w": 350,
+    "h": 335,
+    "radius": 16
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 146,
+    "w": 316,
+    "h": 46
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 228,
+    "w": 94,
+    "h": 31
+   },
+   {
+    "type": "button",
+    "x": 139,
+    "y": 228,
+    "w": 175,
+    "h": 31
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 267,
+    "w": 137,
+    "h": 31
+   },
+   {
+    "type": "button",
+    "x": 182,
+    "y": 267,
+    "w": 73,
+    "h": 31
+   },
+   {
+    "type": "button",
+    "x": 263,
+    "y": 267,
+    "w": 54,
+    "h": 31
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 331,
+    "w": 316,
+    "h": 66
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 430,
+    "w": 350,
+    "h": 289,
+    "radius": 16
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 497,
+    "w": 316,
+    "h": 46
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 577,
+    "w": 316,
+    "h": 45
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 656,
+    "w": 316,
+    "h": 46
+   },
+   {
+    "type": "button",
+    "x": 20,
+    "y": 735,
+    "w": 350,
+    "h": 52
+   },
+   {
+    "type": "button",
+    "x": 243,
+    "y": 807,
+    "w": 41,
+    "h": 17
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 96,
+    "w": 81,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 124,
+    "w": 229,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 204,
+    "w": 113,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 309,
+    "w": 279,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 447,
+    "w": 149,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 475,
+    "w": 115,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 555,
+    "w": 104,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 634,
+    "w": 133,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 106,
+    "y": 808,
+    "w": 134,
+    "h": 14,
+    "size": 11
+   }
+  ]
+ },
+ "captured_at": "2026-12-10 10:56"
+}

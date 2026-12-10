@@ -1,0 +1,268 @@
+{
+ "id": "v_signup_2",
+ "title": "Create Account \u2013 Step 2: set a 6-digit PIN",
+ "session": "pub_m",
+ "route": null,
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "scale": 2,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Set PIN",
+   "desc": "Choose a PIN you will remember",
+   "box": [
+    37,
+    261.8,
+    316,
+    24.0
+   ]
+  },
+  {
+   "n": 2,
+   "label": "Keypad",
+   "desc": "Enter six digits, then tap Confirm PIN",
+   "box": [
+    37,
+    369.8,
+    316,
+    260.0
+   ]
+  },
+  {
+   "n": 3,
+   "label": "Device verification",
+   "desc": "Your phone is your verification; no SMS code is needed",
+   "box": [
+    37,
+    717.8,
+    316,
+    16.5
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 390,
+  "vh": 844,
+  "els": [
+   {
+    "type": "button",
+    "x": 20,
+    "y": 103,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "icon",
+    "x": 20,
+    "y": 103,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "icon",
+    "x": 52,
+    "y": 96,
+    "w": 18,
+    "h": 18
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 157,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 139,
+    "y": 157,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 259,
+    "y": 157,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 185,
+    "w": 350,
+    "h": 567,
+    "radius": 16
+   },
+   {
+    "type": "container",
+    "x": 171,
+    "y": 202,
+    "w": 48,
+    "h": 48,
+    "radius": 33554400
+   },
+   {
+    "type": "icon",
+    "x": 184,
+    "y": 215,
+    "w": 22,
+    "h": 22
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 370,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 146,
+    "y": 370,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 256,
+    "y": 370,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 438,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 146,
+    "y": 438,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 256,
+    "y": 438,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 506,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 146,
+    "y": 506,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 256,
+    "y": 506,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 146,
+    "y": 574,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "button",
+    "x": 256,
+    "y": 574,
+    "w": 97,
+    "h": 56
+   },
+   {
+    "type": "icon",
+    "x": 295,
+    "y": 593,
+    "w": 18,
+    "h": 18
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 654,
+    "w": 316,
+    "h": 40
+   },
+   {
+    "type": "heading",
+    "x": 78,
+    "y": 95,
+    "w": 122,
+    "h": 20,
+    "size": 16
+   },
+   {
+    "type": "text",
+    "x": 52,
+    "y": 117,
+    "w": 29,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 81,
+    "y": 117,
+    "w": 7,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 89,
+    "y": 117,
+    "w": 26,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 131,
+    "y": 264,
+    "w": 128,
+    "h": 20,
+    "size": 16
+   },
+   {
+    "type": "text",
+    "x": 76,
+    "y": 290,
+    "w": 239,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 54,
+    "y": 719,
+    "w": 283,
+    "h": 14,
+    "size": 11
+   }
+  ]
+ },
+ "captured_at": "2026-12-10 10:57"
+}

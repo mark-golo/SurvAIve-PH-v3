@@ -1,0 +1,169 @@
+{
+ "id": "v_guest_1b",
+ "title": "Guest SOS \u2013 setting the location manually",
+ "session": "pub_m",
+ "route": null,
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "scale": 2,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Location fields",
+   "desc": "Select Province, Municipality and Barangay",
+   "box": [
+    37,
+    367.5,
+    316,
+    45.0
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 390,
+  "vh": 844,
+  "els": [
+   {
+    "type": "button",
+    "x": 20,
+    "y": 211,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "icon",
+    "x": 20,
+    "y": 211,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 265,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 139,
+    "y": 265,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 259,
+    "y": 265,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 293,
+    "w": 350,
+    "h": 351,
+    "radius": 16
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 368,
+    "w": 316,
+    "h": 45
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 447,
+    "w": 316,
+    "h": 45
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 526,
+    "w": 316,
+    "h": 45
+   },
+   {
+    "type": "button",
+    "x": 37,
+    "y": 587,
+    "w": 316,
+    "h": 40
+   },
+   {
+    "type": "heading",
+    "x": 52,
+    "y": 203,
+    "w": 149,
+    "h": 20,
+    "size": 16
+   },
+   {
+    "type": "text",
+    "x": 52,
+    "y": 225,
+    "w": 29,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 81,
+    "y": 225,
+    "w": 5,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 86,
+    "y": 225,
+    "w": 26,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 37,
+    "y": 311,
+    "w": 152,
+    "h": 17,
+    "size": 14
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 346,
+    "w": 66,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 425,
+    "w": 93,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 504,
+    "w": 71,
+    "h": 15,
+    "size": 12
+   }
+  ]
+ },
+ "captured_at": "2026-12-10 10:56"
+}

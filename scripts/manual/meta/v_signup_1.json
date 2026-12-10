@@ -1,0 +1,290 @@
+{
+ "id": "v_signup_1",
+ "title": "Create Account \u2013 Step 1: personal details and location",
+ "session": "pub_m",
+ "route": "/signup",
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "scale": 2,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Progress",
+   "desc": "Registration has three steps",
+   "box": [
+    52,
+    44,
+    148.0,
+    16
+   ]
+  },
+  {
+   "n": 2,
+   "label": "Personal information",
+   "desc": "Full name and mobile number",
+   "box": [
+    20,
+    112,
+    350,
+    210
+   ]
+  },
+  {
+   "n": 3,
+   "label": "Location",
+   "desc": "Province, municipality/city, barangay and purok/zone",
+   "box": [
+    20,
+    338,
+    350,
+    367
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 390,
+  "vh": 844,
+  "els": [
+   {
+    "type": "button",
+    "x": 20,
+    "y": 30,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "icon",
+    "x": 20,
+    "y": 30,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "icon",
+    "x": 52,
+    "y": 23,
+    "w": 18,
+    "h": 18
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 84,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 139,
+    "y": 84,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 259,
+    "y": 84,
+    "w": 111,
+    "h": 4,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 112,
+    "w": 350,
+    "h": 210,
+    "radius": 16
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 179,
+    "w": 316,
+    "h": 46
+   },
+   {
+    "type": "icon",
+    "x": 49,
+    "y": 274,
+    "w": 16,
+    "h": 16
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 259,
+    "w": 316,
+    "h": 46
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 338,
+    "w": 350,
+    "h": 367,
+    "radius": 16
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 405,
+    "w": 316,
+    "h": 45
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 484,
+    "w": 316,
+    "h": 45
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 563,
+    "w": 316,
+    "h": 45
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 642,
+    "w": 316,
+    "h": 46
+   },
+   {
+    "type": "container",
+    "x": 20,
+    "y": 721,
+    "w": 350,
+    "h": 335,
+    "radius": 16
+   },
+   {
+    "type": "input",
+    "x": 37,
+    "y": 788,
+    "w": 316,
+    "h": 46
+   },
+   {
+    "type": "heading",
+    "x": 78,
+    "y": 22,
+    "w": 122,
+    "h": 20,
+    "size": 16
+   },
+   {
+    "type": "text",
+    "x": 52,
+    "y": 44,
+    "w": 29,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 81,
+    "y": 44,
+    "w": 5,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 86,
+    "y": 44,
+    "w": 26,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 129,
+    "w": 164,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 157,
+    "w": 85,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 237,
+    "w": 133,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 355,
+    "w": 66,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 383,
+    "w": 77,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 462,
+    "w": 147,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 541,
+    "w": 82,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 620,
+    "w": 103,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 738,
+    "w": 81,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 37,
+    "y": 766,
+    "w": 229,
+    "h": 15,
+    "size": 12
+   }
+  ]
+ },
+ "captured_at": "2026-12-10 10:56"
+}
