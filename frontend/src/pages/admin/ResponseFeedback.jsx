@@ -1,12 +1,11 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Star, WifiOff, RefreshCw, SlidersHorizontal, MessageSquare } from 'lucide-react'
-import { supabase } from '../../lib/supabase'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
 import { useAuthStore } from '../../store/auth'
-import { logActivity } from '../../lib/api'
+import { logActivity, localFetch } from '../../lib/api'
 import { fmtSosId } from '../../lib/format'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -86,70 +85,61 @@ export function ResponseFeedback() {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      let q = supabase
-        .from('response_feedback')
-        .select(`
-          id, sos_id, target_type, target_id, rating, comments,
-          display_anonymously, moderation_status, created_at,
-          sos:sos_reports ( id, barangay, municipality, created_at, rescue_status ),
-          victim:profiles!victim_id ( id, name )
-        `)
-        .order('created_at', { ascending: false })
-        .limit(300)
-
-      if (fromDate) q = q.gte('created_at', fromDate)
-      if (toDate)   q = q.lte('created_at', toDate + 'T23:59:59')
-      if (minRating) {
-        q = q.gte('rating', Number(minRating))
-      }
-      if (tab !== 'all') q = q.eq('target_type', tab === 'responder' ? 'responder' : 'agency')
-
-      const { data, error } = await q
-      if (error) throw error
-      const filtered = scope?.municipality
-        ? (data ?? []).filter(r => !r.sos?.municipality || r.sos.municipality === scope.municipality)
-        : (data ?? [])
-      setRows(filtered)
+      const qs = scope?.municipality
+        ? `&municipality=${encodeURIComponent(scope.municipality)}`
+        : ''
+      const data = await localFetch(`feedback${qs}`)
+      setRows(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error('[ResponseFeedback] fetch failed:', err)
+      setRows([])
     } finally {
       setLoading(false)
     }
-  }, [fromDate, toDate, tab, minRating, scope?.municipality])
+  }, [scope?.municipality])
 
   useEffect(() => { if (isOnline) load() }, [load, isOnline])
 
+  // ── Client-side filters (date / tab / rating) ────────────────────────────────
+  const baseFiltered = useMemo(() => {
+    let r = rows
+    if (fromDate)  r = r.filter(x => (x.created_at ?? '') >= fromDate)
+    if (toDate)    r = r.filter(x => (x.created_at ?? '') <= toDate + 'T23:59:59')
+    if (minRating) r = r.filter(x => x.rating >= Number(minRating))
+    if (tab !== 'all') r = r.filter(x => x.target_type === (tab === 'responder' ? 'responder' : 'agency'))
+    return r
+  }, [rows, fromDate, toDate, minRating, tab])
+
   const filtered = useMemo(() => {
-    if (!search) return rows
+    if (!search) return baseFiltered
     const q = search.toLowerCase()
-    return rows.filter(r =>
+    return baseFiltered.filter(r =>
       String(r.sos_id).includes(q) ||
-      (r.sos?.barangay ?? '').toLowerCase().includes(q) ||
-      (r.victim?.name ?? '').toLowerCase().includes(q) ||
+      (r.barangay ?? '').toLowerCase().includes(q) ||
+      (r.victim_name ?? '').toLowerCase().includes(q) ||
       (r.comments ?? '').toLowerCase().includes(q)
     )
-  }, [rows, search])
+  }, [baseFiltered, search])
 
-  // ── Stats (derived from all rows regardless of search filter) ───────────────
+  // ── Stats ────────────────────────────────────────────────────────────────────
   const stats = useMemo(() => {
-    const respRows = rows.filter(r => r.target_type === 'responder')
-    const agcRows  = rows.filter(r => r.target_type === 'agency')
+    const respRows = baseFiltered.filter(r => r.target_type === 'responder')
+    const agcRows  = baseFiltered.filter(r => r.target_type === 'agency')
     const avgR = respRows.length ? (respRows.reduce((s, r) => s + r.rating, 0) / respRows.length).toFixed(1) : null
     const avgA = agcRows.length  ? (agcRows.reduce((s,  r) => s + r.rating, 0) / agcRows.length).toFixed(1) : null
-    const satisfied = rows.filter(r => r.rating >= 4).length
-    const satRate = rows.length ? Math.round(satisfied / rows.length * 100) : null
-    return { total: rows.length, avgR, avgA, satRate }
-  }, [rows])
+    const satisfied = baseFiltered.filter(r => r.rating >= 4).length
+    const satRate = baseFiltered.length ? Math.round(satisfied / baseFiltered.length * 100) : null
+    return { total: baseFiltered.length, avgR, avgA, satRate }
+  }, [baseFiltered])
 
   // ── Moderation ───────────────────────────────────────────────────────────────
   async function moderate(id, newStatus) {
     setModLoading(id)
     try {
-      const { error } = await supabase
-        .from('response_feedback')
-        .update({ moderation_status: newStatus, moderated_at: new Date().toISOString() })
-        .eq('id', id)
-      if (error) throw error
+      await localFetch(`feedback/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ moderation_status: newStatus }),
+      })
       setRows(prev => prev.map(r => r.id === id ? { ...r, moderation_status: newStatus } : r))
       logActivity('PUT', 'response_feedback', 'response_feedback', id, { moderation_status: newStatus })
     } catch (err) {
@@ -272,12 +262,12 @@ export function ResponseFeedback() {
                         i % 2 === 0 ? '' : 'bg-[rgba(255,255,255,0.01)]'
                       }`}>
                       <td className="px-4 py-3 text-slate-300 font-mono">{fmtSosId(row.sos_id)}</td>
-                      <td className="px-4 py-3 text-slate-400 whitespace-nowrap">{fmtDate(row.sos?.created_at)}</td>
+                      <td className="px-4 py-3 text-slate-400 whitespace-nowrap">{fmtDate(row.sos_date)}</td>
                       <td className="px-4 py-3 text-slate-300">
                         {row.display_anonymously ? (
                           <span className="text-slate-500 italic">Anonymous</span>
                         ) : (
-                          row.victim?.name ?? '—'
+                          row.victim_name ?? '—'
                         )}
                       </td>
                       <td className="px-4 py-3">
