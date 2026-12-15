@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef } from 'react'
+﻿import { useState, useEffect, useRef, useMemo } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CheckCircle, Clock, RefreshCw, AlertOctagon, Home, MessageSquare, Map, Sparkles, Settings, Volume2, VolumeX, Maximize2, Minimize2 } from 'lucide-react'
@@ -94,6 +94,22 @@ function PanToResponder({ lat, lng }) {
   return null
 }
 
+function buildTimeline(r, evts) {
+  const statusAt = (targetStatus) => {
+    const ev = evts.find(e => e.new_status === targetStatus)
+    return ev?.created_at ?? null
+  }
+  return [
+    { label: 'SOS Submitted',           done: true,                                  ts: r?.created_at },
+    { label: 'Report Received by System',done: !!r?.id,                               ts: r?.created_at },
+    { label: 'Agency Acknowledged',      done: !['pending'].includes(r?.rescue_status) || evts.some(e => e.event_type?.includes('acknowledge')), ts: statusAt('acknowledged') },
+    { label: 'Responder Assigned',       done: !!r?.assigned_responder_id,            ts: statusAt('assigned') },
+    { label: 'Responder En Route',       done: ['en_route','on_scene','rescued','cannot_reach'].includes(r?.rescue_status), ts: statusAt('en_route') },
+    { label: 'Responder On Scene',       done: ['on_scene','rescued','cannot_reach'].includes(r?.rescue_status), ts: statusAt('on_scene') },
+    { label: 'Rescue / Assistance Completed', done: r?.rescue_status === 'rescued',  ts: r?.confirmed_at ?? statusAt('rescued') },
+  ]
+}
+
 // v2 — IncidentHistory card style
 export function ResponseTracking() {
   const { id }    = useParams()
@@ -118,6 +134,7 @@ export function ResponseTracking() {
   const [reloadKey, setReloadKey] = useState(0)
   const [responder, setResponder] = useState(null)
   const prevStatusRef = useRef(undefined)
+  const hasDataRef    = useRef(false)
 
   // ── Live tracking state ───────────────────────────────────────────────────
   const [dist,          setDist]          = useState(null)   // metres
@@ -143,21 +160,14 @@ export function ResponseTracking() {
   const [erdiAssessment,  setErdiAssessment]  = useState(null)
 
   async function load() {
-    setLoading(true)
+    if (!hasDataRef.current) setLoading(true)
     try {
-      // Try Supabase/PHP first
-      const all = await api.get('/sos/mine')
-      let r = Array.isArray(all) ? all.find(x => String(x.id) === String(id)) : null
-
-      // Mine list didn't include this record (guest victims have no victimId so the list
-      // is empty; registered victims may also miss it on Vercel). Fetch directly by id —
-      // api.get('/sos/:id') queries Supabase SELECT * with normalizeSos, deriving
-      // 'acknowledged' from confirmed_by_name without needing victim auth.
-      if (!r && isOnline) {
-        try { r = await api.get(`/sos/${id}`) } catch { /* id not found in Supabase */ }
+      // Fetch the specific report by ID directly — faster than loading all /sos/mine
+      let r = null
+      if (isOnline) {
+        try { r = await api.get(`/sos/${id}`) } catch {}
       }
-
-      // Fallback to IndexedDB when API didn't return the record
+      // Fallback to IndexedDB when offline or not found online
       if (!r) {
         try {
           const local = await db.getAllSOS()
@@ -190,42 +200,46 @@ export function ResponseTracking() {
       }
       prevStatusRef.current = r?.rescue_status ?? null
 
-      // Fetch status events from Supabase (graceful fail when offline)
       if (r) {
-        try {
-          const { data } = await supabase
-            .from('sos_status_events')
-            .select('id,event_type,old_status,new_status,message,created_at,actor_role,actor_name_snapshot')
-            .eq('sos_id', id)
-            .order('created_at', { ascending: true })
-          setEvents(data ?? [])
-        } catch {}
+        // Parallelize events + responder location — both are independent of each other
+        const fetchEvents = supabase
+          .from('sos_status_events')
+          .select('id,event_type,old_status,new_status,message,created_at,actor_role,actor_name_snapshot')
+          .eq('sos_id', id)
+          .order('created_at', { ascending: true })
+
+        const fetchResponder = r.assigned_responder_id && isOnline
+          ? (async () => {
+              let d = null
+              try {
+                const { data } = await supabase.rpc('get_responder_location_for_sos', { p_sos_id: Number(id) })
+                d = data?.[0] ?? null
+              } catch {}
+              if (!d) {
+                try {
+                  const { data } = await supabase.from('responders')
+                    .select('id, name, lat, lng, last_seen_at')
+                    .eq('id', r.assigned_responder_id).single()
+                  d = data ?? null
+                } catch {}
+              }
+              return d
+            })()
+          : Promise.resolve(null)
+
+        const [evtResult, rspResult] = await Promise.allSettled([fetchEvents, fetchResponder])
+        if (evtResult.status === 'fulfilled') setEvents(evtResult.value.data ?? [])
+        if (rspResult.status === 'fulfilled' && rspResult.value) setResponder(rspResult.value)
       }
 
-      // Fetch assigned responder's current GPS location
-      if (r?.assigned_responder_id && isOnline) {
-        let responderData = null
-        try {
-          const { data } = await supabase
-            .rpc('get_responder_location_for_sos', { p_sos_id: Number(id) })
-          responderData = data?.[0] ?? null
-        } catch {}
-        if (!responderData) {
-          try {
-            const { data } = await supabase.from('responders')
-              .select('id, name, lat, lng, last_seen_at')
-              .eq('id', r.assigned_responder_id)
-              .single()
-            responderData = data ?? null
-          } catch {}
-        }
-        setResponder(responderData)
-      }
       setLastSync(new Date())
     } catch (err) {
       console.error('[ResponseTracking] load failed:', err)
     } finally {
-      setLoading(false)
+      if (!hasDataRef.current) {
+        setLoading(false)
+        hasDataRef.current = true
+      }
     }
   }
 
@@ -353,22 +367,12 @@ export function ResponseTracking() {
     if (voiceOn && !voiceMuted) speak(text, voiceLang)
   }, [report?.rescue_status])
 
-  // Build timeline steps — merge system events with derived steps
-  function buildTimeline(r, evts) {
-    const statusAt = (targetStatus) => {
-      const ev = evts.find(e => e.new_status === targetStatus)
-      return ev?.created_at ?? null
-    }
-    return [
-      { label: 'SOS Submitted',           done: true,                                  ts: r?.created_at },
-      { label: 'Report Received by System',done: !!r?.id,                               ts: r?.created_at },
-      { label: 'Agency Acknowledged',      done: !['pending'].includes(r?.rescue_status) || evts.some(e => e.event_type?.includes('acknowledge')), ts: statusAt('acknowledged') },
-      { label: 'Responder Assigned',       done: !!r?.assigned_responder_id,            ts: statusAt('assigned') },
-      { label: 'Responder En Route',       done: ['en_route','on_scene','rescued','cannot_reach'].includes(r?.rescue_status), ts: statusAt('en_route') },
-      { label: 'Responder On Scene',       done: ['on_scene','rescued','cannot_reach'].includes(r?.rescue_status), ts: statusAt('on_scene') },
-      { label: 'Rescue / Assistance Completed', done: r?.rescue_status === 'rescued',  ts: r?.confirmed_at ?? statusAt('rescued') },
-    ]
-  }
+  const timeline = useMemo(
+    () => buildTimeline(report, events),
+    // recompute only when the fields buildTimeline actually reads change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [report?.rescue_status, report?.id, report?.assigned_responder_id, report?.confirmed_at, report?.created_at, events],
+  )
 
   return (
     <div className={`h-screen flex flex-col bg-mesh overflow-hidden${isLight ? ' light-theme' : ''}`}>
@@ -376,7 +380,7 @@ export function ResponseTracking() {
 
       <main className="flex-1 overflow-y-auto p-4 pb-nav space-y-4">
 
-        {loading ? (
+        {loading && !report ? (
           <LoadingState message="Loading report…" />
         ) : !report ? (
           <EmptyState
@@ -672,7 +676,7 @@ export function ResponseTracking() {
                   </button>
                 </div>
                 <div className="space-y-3">
-                  {buildTimeline(report, events).map(({ label, done, ts }, i) => (
+                  {timeline.map(({ label, done, ts }, i) => (
                     <div key={i} className="flex items-start gap-3">
                       <div className="flex flex-col items-center mt-0.5">
                         {done ? (
@@ -711,12 +715,12 @@ export function ResponseTracking() {
                   <p className="text-[10px] text-slate-400 mt-1">Share your experience to improve emergency response</p>
                   <div className="flex gap-2 mt-2.5">
                     <motion.div whileTap={{ scale: 0.97 }} className="flex-1">
-                      <NeonButton variant="orange" size="sm" className="w-full" onClick={() => navigate(`/sos/${report.id}/feedback`)}>
+                      <NeonButton noGlow variant="orange" size="sm" className="w-full" onClick={() => navigate(`/sos/${report.id}/feedback`)}>
                         REVIEW NOW
                       </NeonButton>
                     </motion.div>
                     <motion.div whileTap={{ scale: 0.97 }} className="flex-1">
-                      <NeonButton variant="ghost" size="sm" className="w-full" onClick={() => navigate('/sos/history', { state: { overrideTitle: 'Post-Rescue Feedback' } })}>
+                      <NeonButton noGlow variant="ghost" size="sm" className="w-full" onClick={() => navigate('/sos/history', { state: { overrideTitle: 'Post-Rescue Feedback' } })}>
                         MAYBE LATER
                       </NeonButton>
                     </motion.div>

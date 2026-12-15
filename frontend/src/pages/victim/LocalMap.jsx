@@ -63,11 +63,10 @@ const userIcon = () => L.divIcon({
 const shelterIcon = (isNearest, status) => {
   const color = status === 'open' ? '#22c55e' : status === 'full' ? '#f59e0b' : '#9ca3af'
   const border = isNearest ? '3px solid #fbbf24' : `2px solid ${color}`
-  const glow = isNearest ? '0 0 14px #fbbf24, 0 0 6px #22c55e' : `0 0 8px ${color}`
   return L.divIcon({
     className: '',
     html: `<div style="width:22px;height:22px;background:${color};border:${border};border-radius:6px;
-           display:flex;align-items:center;justify-content:center;box-shadow:${glow}">
+           display:flex;align-items:center;justify-content:center">
              <span style="font-size:12px">⛺</span>
            </div>`,
     iconSize: [22, 22], iconAnchor: [11, 11],
@@ -442,7 +441,7 @@ export function LocalMap() {
 
       {/* Smart Center Finder */}
       <div className="px-4 pb-2 space-y-2">
-        <NeonButton variant="ghost" size="md" className="w-full" loading={finderLoading} disabled={finderLoading || !userPos} onClick={runFinder}>
+        <NeonButton noGlow variant="ghost" size="md" className="w-full" loading={finderLoading} disabled={finderLoading || !userPos} onClick={runFinder}>
           {finderLoading ? 'Evaluating centers…' : '📍 Find Nearest Safe Evacuation Center'}
         </NeonButton>
 

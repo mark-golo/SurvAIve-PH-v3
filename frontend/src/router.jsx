@@ -1,76 +1,74 @@
 import { createHashRouter, Navigate, Outlet } from 'react-router-dom'
 import { Suspense, lazy } from 'react'
 import { useAuthStore } from './store/auth'
-import { DevLogin }   from './pages/DevLogin'
-import { StaffLogin } from './pages/StaffLogin'
+import { LandingAuth }  from './pages/victim/LandingAuth'   // eager — shown immediately on cold open
+import { StaffLogin }   from './pages/StaffLogin'           // eager — staff/agency entry point
 import { LoadingState } from './components/ui/LoadingState'
 
-// Heavy route groups are lazy-loaded to keep the main bundle lean.
+// All other pages are lazy — each role group only downloads its own code.
+// A victim never downloads admin/agency/responder chunks; an admin never
+// downloads victim/responder chunks, etc.
+
+// ── Public / auth ────────────────────────────────────────────────────────────
+const DevLogin       = lazy(() => import('./pages/DevLogin').then(m => ({ default: m.DevLogin })))
+const ProfileLogin   = lazy(() => import('./pages/victim/ProfileLogin').then(m => ({ default: m.ProfileLogin })))
+const GuestChallenge = lazy(() => import('./pages/victim/GuestChallenge').then(m => ({ default: m.GuestChallenge })))
+const VictimSignup   = lazy(() => import('./pages/victim/VictimSignup').then(m => ({ default: m.VictimSignup })))
+
+// ── Victim ───────────────────────────────────────────────────────────────────
+const HomeScreen           = lazy(() => import('./pages/victim/HomeScreen').then(m => ({ default: m.HomeScreen })))
+const SOSCenter            = lazy(() => import('./pages/victim/SOSCenter').then(m => ({ default: m.SOSCenter })))
+const SOSReport            = lazy(() => import('./pages/victim/SOSReport').then(m => ({ default: m.SOSReport })))
+const IncidentHistory      = lazy(() => import('./pages/victim/IncidentHistory').then(m => ({ default: m.IncidentHistory })))
+const ResponseTracking     = lazy(() => import('./pages/victim/ResponseTracking').then(m => ({ default: m.ResponseTracking })))
+const ResponseTrackingList = lazy(() => import('./pages/victim/ResponseTrackingList').then(m => ({ default: m.ResponseTrackingList })))
+const RescueFeedback       = lazy(() => import('./pages/victim/RescueFeedback').then(m => ({ default: m.RescueFeedback })))
+const VictimAssistant      = lazy(() => import('./pages/victim/VictimAssistant').then(m => ({ default: m.VictimAssistant })))
+const LocalMap             = lazy(() => import('./pages/victim/LocalMap').then(m => ({ default: m.LocalMap })))
+const VictimSettings       = lazy(() => import('./pages/victim/VictimSettings').then(m => ({ default: m.VictimSettings })))
+
+// ── Responder ────────────────────────────────────────────────────────────────
+const ResponderLayout   = lazy(() => import('./pages/responder/ResponderLayout').then(m => ({ default: m.ResponderLayout })))
+const ResponderHome     = lazy(() => import('./pages/responder/ResponderHome').then(m => ({ default: m.ResponderHome })))
+const VictimQueue       = lazy(() => import('./pages/responder/VictimQueue').then(m => ({ default: m.VictimQueue })))
+const RescueDetail      = lazy(() => import('./pages/responder/RescueDetail').then(m => ({ default: m.RescueDetail })))
+const FieldMap          = lazy(() => import('./pages/responder/FieldMap').then(m => ({ default: m.FieldMap })))
+const ResponderSettings = lazy(() => import('./pages/responder/ResponderSettings').then(m => ({ default: m.ResponderSettings })))
+const ResponderHistory  = lazy(() => import('./pages/responder/ResponderHistory').then(m => ({ default: m.ResponderHistory })))
+const ResponderAssistant = lazy(() => import('./pages/responder/ResponderAssistant').then(m => ({ default: m.ResponderAssistant })))
+
+// ── Admin ────────────────────────────────────────────────────────────────────
+const AdminLayout          = lazy(() => import('./pages/admin/AdminLayout').then(m => ({ default: m.AdminLayout })))
+const CommandCenter        = lazy(() => import('./pages/admin/CommandCenter').then(m => ({ default: m.CommandCenter })))
+const VictimTable          = lazy(() => import('./pages/admin/VictimTable').then(m => ({ default: m.VictimTable })))
+const ConstituentRegistry  = lazy(() => import('./pages/admin/ConstituentRegistry').then(m => ({ default: m.ConstituentRegistry })))
+const PolicyIntelligence   = lazy(() => import('./pages/admin/PolicyIntelligence').then(m => ({ default: m.PolicyIntelligence })))
+const RespondersView       = lazy(() => import('./pages/admin/RespondersView').then(m => ({ default: m.RespondersView })))
+const AdminStaffManagement = lazy(() => import('./pages/admin/StaffManagement').then(m => ({ default: m.StaffManagement })))
+const EvacuationCenters    = lazy(() => import('./pages/admin/EvacuationCenters').then(m => ({ default: m.EvacuationCenters })))
+const SITREP               = lazy(() => import('./pages/admin/SITREP').then(m => ({ default: m.SITREP })))
+const EmergencyReport      = lazy(() => import('./pages/admin/EmergencyReport').then(m => ({ default: m.EmergencyReport })))
+const BarangaysComparison  = lazy(() => import('./pages/admin/BarangaysComparison').then(m => ({ default: m.BarangaysComparison })))
+const LoginCredentials     = lazy(() => import('./pages/admin/LoginCredentials').then(m => ({ default: m.LoginCredentials })))
+const AdminSettings        = lazy(() => import('./pages/admin/AdminSettings').then(m => ({ default: m.AdminSettings })))
+const AuditLogs            = lazy(() => import('./pages/admin/AuditLogs'))   // default export
+const ResponseFeedback     = lazy(() => import('./pages/admin/ResponseFeedback').then(m => ({ default: m.ResponseFeedback })))
 const SituationalAwareness = lazy(() => import('./pages/admin/SituationalAwareness').then(m => ({ default: m.SituationalAwareness })))
 const AdminAnalytics       = lazy(() => import('./pages/admin/AdminAnalytics').then(m => ({ default: m.AdminAnalytics })))
-const ResponderAssistant   = lazy(() => import('./pages/responder/ResponderAssistant').then(m => ({ default: m.ResponderAssistant })))
+const SuperAdminHome       = lazy(() => import('./pages/admin/SuperAdminHome').then(m => ({ default: m.SuperAdminHome })))
+const SystemHealth         = lazy(() => import('./pages/admin/SystemHealth').then(m => ({ default: m.SystemHealth })))
 
+// ── Agency ───────────────────────────────────────────────────────────────────
+const AgencyLayout          = lazy(() => import('./pages/agency/AgencyLayout').then(m => ({ default: m.AgencyLayout })))
+const AgencyCommandCenter   = lazy(() => import('./pages/agency/AgencyCommandCenter').then(m => ({ default: m.AgencyCommandCenter })))
+const AgencyVictimTable     = lazy(() => import('./pages/agency/AgencyVictimTable').then(m => ({ default: m.AgencyVictimTable })))
+const AgencyEmergencyReport = lazy(() => import('./pages/agency/AgencyEmergencyReport').then(m => ({ default: m.AgencyEmergencyReport })))
+const AgencySettings        = lazy(() => import('./pages/agency/AgencySettings').then(m => ({ default: m.AgencySettings })))
+const AgencyServiceFeedback = lazy(() => import('./pages/agency/AgencyServiceFeedback').then(m => ({ default: m.AgencyServiceFeedback })))
+const AgencyAnalytics       = lazy(() => import('./pages/agency/AgencyAnalytics').then(m => ({ default: m.AgencyAnalytics })))
+
+// Wraps any lazy route element with a Suspense boundary + consistent spinner
 const Lazy = ({ children }) => <Suspense fallback={<LoadingState />}>{children}</Suspense>
-
-// Victim pages
-import { LandingAuth }     from './pages/victim/LandingAuth'
-import { ProfileLogin }    from './pages/victim/ProfileLogin'
-import { GuestChallenge }  from './pages/victim/GuestChallenge'
-import { VictimSignup }   from './pages/victim/VictimSignup'
-import { HomeScreen }      from './pages/victim/HomeScreen'
-import { SOSReport }        from './pages/victim/SOSReport'
-import { SOSCenter }        from './pages/victim/SOSCenter'
-import { IncidentHistory }  from './pages/victim/IncidentHistory'
-import { ResponseTracking }     from './pages/victim/ResponseTracking'
-import { ResponseTrackingList } from './pages/victim/ResponseTrackingList'
-import { RescueFeedback }   from './pages/victim/RescueFeedback'
-import { VictimAssistant }  from './pages/victim/VictimAssistant'
-import { LocalMap }        from './pages/victim/LocalMap'
-import { VictimSettings }  from './pages/victim/VictimSettings'
-
-// Responder pages
-import { ResponderLayout }   from './pages/responder/ResponderLayout'
-import { ResponderHome }     from './pages/responder/ResponderHome'
-import { VictimQueue }       from './pages/responder/VictimQueue'
-import { RescueDetail }      from './pages/responder/RescueDetail'
-import { FieldMap }          from './pages/responder/FieldMap'
-import { ResponderSettings } from './pages/responder/ResponderSettings'
-import { ResponderHistory }  from './pages/responder/ResponderHistory'
-
-// Admin pages
-import { AdminLayout }         from './pages/admin/AdminLayout'
-import { CommandCenter }       from './pages/admin/CommandCenter'
-import { VictimTable }         from './pages/admin/VictimTable'
-import { ConstituentRegistry } from './pages/admin/ConstituentRegistry'
-
-import { PolicyIntelligence }  from './pages/admin/PolicyIntelligence'
-import { RespondersView }      from './pages/admin/RespondersView'
-import { StaffManagement as AdminStaffManagement } from './pages/admin/StaffManagement'
-import { EvacuationCenters } from './pages/admin/EvacuationCenters'
-
-import { LoginCredentials }        from './pages/admin/LoginCredentials'
-import { SITREP }                 from './pages/admin/SITREP'
-import { EmergencyReport }        from './pages/admin/EmergencyReport'
-import { AdminSettings }          from './pages/admin/AdminSettings'
-import AuditLogs                  from './pages/admin/AuditLogs'
-import { ResponseFeedback }       from './pages/admin/ResponseFeedback'
-import { BarangaysComparison }    from './pages/admin/BarangaysComparison'
-
-
-// SuperAdmin pages
-import { SuperAdminHome } from './pages/admin/SuperAdminHome'
-import { SystemHealth }  from './pages/admin/SystemHealth'
-
-// Agency pages
-import { AgencyLayout }           from './pages/agency/AgencyLayout'
-import { AgencyCommandCenter }    from './pages/agency/AgencyCommandCenter'
-import { AgencyVictimTable }      from './pages/agency/AgencyVictimTable'
-import { AgencyEmergencyReport }  from './pages/agency/AgencyEmergencyReport'
-import { AgencySettings }         from './pages/agency/AgencySettings'
-import { AgencyServiceFeedback }  from './pages/agency/AgencyServiceFeedback'
-// AgencyAnalytics wraps AdminAnalytics — lazy-load to prevent pulling AdminAnalytics into the main bundle
-const AgencyAnalytics = lazy(() => import('./pages/agency/AgencyAnalytics').then(m => ({ default: m.AgencyAnalytics })))
-
 
 function RoleGuard({ allowed }) {
   const { role, isAuthenticated } = useAuthStore()
@@ -80,108 +78,101 @@ function RoleGuard({ allowed }) {
 }
 
 export const router = createHashRouter([
-  { path: '/',          element: <LandingAuth /> },
-  // Development-only role selector — excluded from production builds at compile time.
-  // Never accessible at /#/dev in a production Vite build (import.meta.env.DEV === false).
-  ...(import.meta.env.DEV ? [{ path: '/dev', element: <DevLogin /> }] : []),
-  { path: '/staff-login',  element: <StaffLogin /> },
-  { path: '/login',     element: <ProfileLogin /> },
-  { path: '/guest',     element: <GuestChallenge /> },
-  { path: '/signup',   element: <VictimSignup /> },
+  { path: '/',         element: <LandingAuth /> },
+  { path: '/staff-login', element: <StaffLogin /> },
 
-  // Victim routes (victim role or guest)
+  // Dev-only role selector — excluded from production builds at compile time
+  ...(import.meta.env.DEV ? [{ path: '/dev', element: <Lazy><DevLogin /></Lazy> }] : []),
+
+  { path: '/login',  element: <Lazy><ProfileLogin /></Lazy> },
+  { path: '/guest',  element: <Lazy><GuestChallenge /></Lazy> },
+  { path: '/signup', element: <Lazy><VictimSignup /></Lazy> },
+
+  // ── Victim ─────────────────────────────────────────────────────────────────
   {
     element: <RoleGuard allowed={['victim']} />,
     children: [
-      { path: '/home',             element: <HomeScreen /> },
-      { path: '/sos',             element: <SOSCenter /> },
-      { path: '/sos/new',         element: <SOSReport /> },
-      { path: '/sos/history',     element: <IncidentHistory /> },
-      { path: '/sos/tracking',      element: <ResponseTrackingList /> },
-      { path: '/sos/:id/feedback', element: <RescueFeedback /> },
-      { path: '/sos/:id',          element: <ResponseTracking /> },
-      { path: '/assistant',       element: <VictimAssistant /> },
-      { path: '/map',      element: <LocalMap /> },
-      { path: '/settings', element: <VictimSettings /> },
+      { path: '/home',              element: <Lazy><HomeScreen /></Lazy> },
+      { path: '/sos',               element: <Lazy><SOSCenter /></Lazy> },
+      { path: '/sos/new',           element: <Lazy><SOSReport /></Lazy> },
+      { path: '/sos/history',       element: <Lazy><IncidentHistory /></Lazy> },
+      { path: '/sos/tracking',      element: <Lazy><ResponseTrackingList /></Lazy> },
+      { path: '/sos/:id/feedback',  element: <Lazy><RescueFeedback /></Lazy> },
+      { path: '/sos/:id',           element: <Lazy><ResponseTracking /></Lazy> },
+      { path: '/assistant',         element: <Lazy><VictimAssistant /></Lazy> },
+      { path: '/map',               element: <Lazy><LocalMap /></Lazy> },
+      { path: '/settings',          element: <Lazy><VictimSettings /></Lazy> },
     ],
   },
 
-  // Responder routes — wrapped in ResponderLayout so the emergency alert system
-  // (Supabase subscription, polling, toast, pulse overlay) mounts for every page.
+  // ── Responder — ResponderLayout wraps all children so the SOS alert system ─
+  // (subscription, polling, toast, pulse overlay) stays mounted during navigation
   {
     element: <RoleGuard allowed={['responder']} />,
     children: [{
-      element: <ResponderLayout />,
+      element: <Lazy><ResponderLayout /></Lazy>,
       children: [
-        { path: '/responder',              element: <ResponderHome /> },
-        { path: '/responder/queue',         element: <VictimQueue /> },
-        { path: '/responder/queue/history', element: <ResponderHistory /> },
-        { path: '/responder/rescue/:id',   element: <RescueDetail /> },
-        { path: '/responder/map',          element: <FieldMap /> },
+        { path: '/responder',              element: <Lazy><ResponderHome /></Lazy> },
+        { path: '/responder/queue',        element: <Lazy><VictimQueue /></Lazy> },
+        { path: '/responder/queue/history',element: <Lazy><ResponderHistory /></Lazy> },
+        { path: '/responder/rescue/:id',   element: <Lazy><RescueDetail /></Lazy> },
+        { path: '/responder/map',          element: <Lazy><FieldMap /></Lazy> },
         { path: '/responder/assistant',    element: <Lazy><ResponderAssistant /></Lazy> },
-        { path: '/responder/settings',     element: <ResponderSettings /> },
+        { path: '/responder/settings',     element: <Lazy><ResponderSettings /></Lazy> },
       ],
     }],
   },
 
-  // Admin routes — single AdminLayout instance wraps all children so alert
-  // state persists across navigation (never remounts between pages)
+  // ── Admin — AdminLayout persists across navigation ──────────────────────────
   {
     element: <RoleGuard allowed={['admin']} />,
-    children: [
-      {
-        element: <AdminLayout />,
-        children: [
-          { path: '/admin',                     element: <CommandCenter /> },
-          { path: '/admin/victims',             element: <VictimTable /> },
-          { path: '/admin/constituents',        element: <ConstituentRegistry /> },
-
-          { path: '/admin/policy-intelligence',  element: <PolicyIntelligence /> },
-          { path: '/admin/responders',          element: <RespondersView /> },
-          { path: '/admin/staff',               element: <AdminStaffManagement /> },
-          { path: '/admin/evacuation-centers',  element: <EvacuationCenters /> },
-          { path: '/admin/sitrep',              element: <SITREP /> },
-          { path: '/admin/emergency-report',        element: <EmergencyReport /> },
-          { path: '/admin/barangays-comparison', element: <BarangaysComparison /> },
-          { path: '/admin/credentials',          element: <LoginCredentials /> },
-          { path: '/admin/settings',             element: <AdminSettings /> },
-          { path: '/admin/audit-logs',           element: <AuditLogs /> },
-          { path: '/admin/response-feedback',      element: <ResponseFeedback /> },
-          { path: '/admin/analytics',             element: <Lazy><AdminAnalytics /></Lazy> },
-          { path: '/admin/situational-awareness', element: <Lazy><SituationalAwareness /></Lazy> },
-          { path: '/admin/system-health',         element: <SystemHealth /> },
-
-        ],
-      },
-    ],
+    children: [{
+      element: <Lazy><AdminLayout /></Lazy>,
+      children: [
+        { path: '/admin',                     element: <Lazy><CommandCenter /></Lazy> },
+        { path: '/admin/victims',             element: <Lazy><VictimTable /></Lazy> },
+        { path: '/admin/constituents',        element: <Lazy><ConstituentRegistry /></Lazy> },
+        { path: '/admin/policy-intelligence', element: <Lazy><PolicyIntelligence /></Lazy> },
+        { path: '/admin/responders',          element: <Lazy><RespondersView /></Lazy> },
+        { path: '/admin/staff',               element: <Lazy><AdminStaffManagement /></Lazy> },
+        { path: '/admin/evacuation-centers',  element: <Lazy><EvacuationCenters /></Lazy> },
+        { path: '/admin/sitrep',              element: <Lazy><SITREP /></Lazy> },
+        { path: '/admin/emergency-report',    element: <Lazy><EmergencyReport /></Lazy> },
+        { path: '/admin/barangays-comparison',element: <Lazy><BarangaysComparison /></Lazy> },
+        { path: '/admin/credentials',         element: <Lazy><LoginCredentials /></Lazy> },
+        { path: '/admin/settings',            element: <Lazy><AdminSettings /></Lazy> },
+        { path: '/admin/audit-logs',          element: <Lazy><AuditLogs /></Lazy> },
+        { path: '/admin/response-feedback',   element: <Lazy><ResponseFeedback /></Lazy> },
+        { path: '/admin/analytics',           element: <Lazy><AdminAnalytics /></Lazy> },
+        { path: '/admin/situational-awareness',element: <Lazy><SituationalAwareness /></Lazy> },
+        { path: '/admin/system-health',       element: <Lazy><SystemHealth /></Lazy> },
+      ],
+    }],
   },
 
-  // Super Admin routes — legacy DOST/Superadmin role, kept for historical continuity.
-  // Per roadmap §1.2: classify as legacy, do not expand; pending reconciliation decision.
+  // ── Super Admin ─────────────────────────────────────────────────────────────
   {
     element: <RoleGuard allowed={['superadmin']} />,
     children: [
-      { path: '/superadmin', element: <SuperAdminHome /> },
+      { path: '/superadmin', element: <Lazy><SuperAdminHome /></Lazy> },
     ],
   },
 
-  // Response Agency routes
+  // ── Agency ──────────────────────────────────────────────────────────────────
   {
     element: <RoleGuard allowed={['response_agency']} />,
-    children: [
-      {
-        element: <AgencyLayout />,
-        children: [
-          { path: '/agency',            element: <AgencyCommandCenter />   },
-          { path: '/agency/victims',    element: <AgencyVictimTable />     },
-          { path: '/agency/reports',    element: <AgencyEmergencyReport /> },
-          { path: '/agency/analytics',  element: <Lazy><AgencyAnalytics /></Lazy> },
-          { path: '/agency/settings',          element: <AgencySettings />         },
-          { path: '/agency/service-feedback',  element: <AgencyServiceFeedback />  },
-        ],
-      },
-    ],
+    children: [{
+      element: <Lazy><AgencyLayout /></Lazy>,
+      children: [
+        { path: '/agency',                   element: <Lazy><AgencyCommandCenter /></Lazy> },
+        { path: '/agency/victims',           element: <Lazy><AgencyVictimTable /></Lazy> },
+        { path: '/agency/reports',           element: <Lazy><AgencyEmergencyReport /></Lazy> },
+        { path: '/agency/analytics',         element: <Lazy><AgencyAnalytics /></Lazy> },
+        { path: '/agency/settings',          element: <Lazy><AgencySettings /></Lazy> },
+        { path: '/agency/service-feedback',  element: <Lazy><AgencyServiceFeedback /></Lazy> },
+      ],
+    }],
   },
 
-{ path: '*', element: <Navigate to="/" replace /> },
+  { path: '*', element: <Navigate to="/" replace /> },
 ])

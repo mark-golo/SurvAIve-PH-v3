@@ -1,9 +1,17 @@
+const glowClasses = {
+  blue:   'shadow-[0_0_20px_rgba(0,212,255,0.4)] hover:shadow-[0_0_30px_rgba(0,212,255,0.7)]',
+  red:    'shadow-[0_0_20px_rgba(239,68,68,0.4)] hover:shadow-[0_0_30px_rgba(239,68,68,0.7)]',
+  violet: 'shadow-[0_0_20px_rgba(139,92,246,0.4)] hover:shadow-[0_0_30px_rgba(139,92,246,0.7)]',
+  orange: 'shadow-[0_0_20px_rgba(249,115,22,0.4)] hover:shadow-[0_0_30px_rgba(249,115,22,0.7)]',
+  green:  'shadow-[0_0_20px_rgba(34,197,94,0.4)] hover:shadow-[0_0_30px_rgba(34,197,94,0.7)]',
+}
+
 const variants = {
-  blue:   'bg-gradient-to-r from-[#00d4ff] to-[#0ea5e9] text-[#050a18] shadow-[0_0_20px_rgba(0,212,255,0.4)] hover:shadow-[0_0_30px_rgba(0,212,255,0.7)]',
-  red:    'bg-gradient-to-r from-[#ef4444] to-[#dc2626] text-white shadow-[0_0_20px_rgba(239,68,68,0.4)] hover:shadow-[0_0_30px_rgba(239,68,68,0.7)]',
-  violet: 'bg-gradient-to-r from-[#8b5cf6] to-[#7c3aed] text-white shadow-[0_0_20px_rgba(139,92,246,0.4)] hover:shadow-[0_0_30px_rgba(139,92,246,0.7)]',
-  orange: 'bg-gradient-to-r from-[#f97316] to-[#ea580c] text-white shadow-[0_0_20px_rgba(249,115,22,0.4)] hover:shadow-[0_0_30px_rgba(249,115,22,0.7)]',
-  green:  'bg-gradient-to-r from-[#22c55e] to-[#16a34a] text-white shadow-[0_0_20px_rgba(34,197,94,0.4)] hover:shadow-[0_0_30px_rgba(34,197,94,0.7)]',
+  blue:   'bg-gradient-to-r from-[#00d4ff] to-[#0ea5e9] text-[#050a18]',
+  red:    'bg-gradient-to-r from-[#ef4444] to-[#dc2626] text-white',
+  violet: 'bg-gradient-to-r from-[#8b5cf6] to-[#7c3aed] text-white',
+  orange: 'bg-gradient-to-r from-[#f97316] to-[#ea580c] text-white',
+  green:  'bg-gradient-to-r from-[#22c55e] to-[#16a34a] text-white',
   ghost:  'bg-transparent border border-[rgba(0,212,255,0.3)] text-[#00d4ff] hover:bg-[rgba(0,212,255,0.08)] hover:border-[rgba(0,212,255,0.6)]',
 }
 
@@ -21,6 +29,7 @@ export function NeonButton({
   className = '',
   disabled = false,
   loading = false,
+  noGlow = false,
   type = 'button',
   onClick,
   ...props
@@ -33,6 +42,7 @@ export function NeonButton({
       className={`
         font-semibold tracking-wide transition-all duration-200 active:scale-95
         ${variants[variant]}
+        ${!noGlow && glowClasses[variant] ? glowClasses[variant] : ''}
         ${sizes[size]}
         ${disabled || loading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
         ${className}

@@ -1,4 +1,4 @@
-export function GlassInput({ label, error, icon: Icon, className = '', ...props }) {
+export function GlassInput({ label, error, icon: Icon, className = '', noRing = false, ...props }) {
   return (
     <div className="flex flex-col gap-1.5">
       {label && <label className="text-xs font-medium text-slate-400 uppercase tracking-wider">{label}</label>}
@@ -12,7 +12,7 @@ export function GlassInput({ label, error, icon: Icon, className = '', ...props 
           className={`
             w-full glass rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-500
             border border-[rgba(255,255,255,0.08)] focus:border-[rgba(0,212,255,0.4)]
-            focus:outline-none focus:ring-1 focus:ring-[rgba(0,212,255,0.2)]
+            focus:outline-none ${noRing ? '' : 'focus:ring-1 focus:ring-[rgba(0,212,255,0.2)]'}
             transition-all duration-200
             ${Icon ? 'pl-10' : ''}
             ${error ? 'border-[rgba(239,68,68,0.5)] focus:border-[rgba(239,68,68,0.7)]' : ''}
@@ -48,7 +48,7 @@ export function GlassSelect({ label, error, children, className = '', ...props }
   )
 }
 
-export function GlassTextarea({ label, error, className = '', ...props }) {
+export function GlassTextarea({ label, error, className = '', noRing = false, ...props }) {
   return (
     <div className="flex flex-col gap-1.5">
       {label && <label className="text-xs font-medium text-slate-400 uppercase tracking-wider">{label}</label>}
@@ -56,7 +56,7 @@ export function GlassTextarea({ label, error, className = '', ...props }) {
         className={`
           w-full glass rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-500
           border border-[rgba(255,255,255,0.08)] focus:border-[rgba(0,212,255,0.4)]
-          focus:outline-none focus:ring-1 focus:ring-[rgba(0,212,255,0.2)]
+          focus:outline-none ${noRing ? '' : 'focus:ring-1 focus:ring-[rgba(0,212,255,0.2)]'}
           resize-none transition-all duration-200
           ${error ? 'border-[rgba(239,68,68,0.5)]' : ''}
           ${className}

@@ -121,7 +121,7 @@ export function ResponderAssistant() {
         subtitle="Field Response Assistant"
         onBack
         rightSlot={
-          <NeonButton size="sm" variant="ghost" onClick={refresh} loading={loading}>
+          <NeonButton noGlow size="sm" variant="ghost" onClick={refresh} loading={loading}>
             <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
           </NeonButton>
         }
@@ -325,13 +325,14 @@ export function ResponderAssistant() {
                 Type or dictate your observations; I'll structure them into a draft rescue report.
               </p>
               <GlassTextarea
+                noRing
                 placeholder={'e.g. "4 victims rescued, transferred to Del Carmen gym, one elderly needs medical check"'}
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 rows={4}
               />
               <div className="flex gap-2 mt-3">
-                <NeonButton variant="primary" size="md" onClick={analyzeNotes} className="flex-1">
+                <NeonButton noGlow variant="primary" size="md" onClick={analyzeNotes} className="flex-1">
                   Structure Notes
                 </NeonButton>
                 {HAS_SPEECH && (
@@ -368,7 +369,7 @@ export function ResponderAssistant() {
 
             {noteDraft && (
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-                <GlassCard glow>
+                <GlassCard>
                   <p className="text-xs font-semibold text-[#00d4ff] uppercase tracking-wider mb-2">
                     Draft Documentation — review required
                   </p>
@@ -404,7 +405,7 @@ export function ResponderAssistant() {
                     </p>
                   )}
 
-                  <NeonButton variant="secondary" size="md" onClick={copyDraft} className="w-full mt-3">
+                  <NeonButton noGlow variant="secondary" size="md" onClick={copyDraft} className="w-full mt-3">
                     {copied ? <Check size={13} className="mr-1.5" /> : <Copy size={13} className="mr-1.5" />}
                     {copied ? 'Copied' : 'Copy Draft to Clipboard'}
                   </NeonButton>

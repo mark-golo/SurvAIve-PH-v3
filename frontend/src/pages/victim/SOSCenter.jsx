@@ -210,7 +210,7 @@ export function SOSCenter() {
           animate={{ scale: 1, opacity: 1 }}
           whileTap={{ scale: 0.96 }}
         >
-          <NeonButton variant="red" size="lg" className="w-full py-5 gap-3" onClick={() => navigate('/sos/new')}>
+          <NeonButton noGlow variant="red" size="lg" className="w-full py-5 flex items-center justify-center gap-3" onClick={() => navigate('/sos/new')}>
             <AlertOctagon size={24} />
             <span className="text-lg font-black tracking-wide">Send Emergency SOS</span>
           </NeonButton>

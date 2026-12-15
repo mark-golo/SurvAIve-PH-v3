@@ -214,7 +214,7 @@ export function RescueFeedback() {
           <p className="text-sm text-slate-400 text-center">
             Thank you for rating your response. Your feedback helps improve emergency services.
           </p>
-          <NeonButton variant="ghost" size="md" onClick={() => navigate('/sos/history', { state: { overrideTitle: 'Post-Rescue Feedback', overrideTab: 'completed' } })}>
+          <NeonButton noGlow variant="ghost" size="md" onClick={() => navigate('/sos/history', { state: { overrideTitle: 'Post-Rescue Feedback', overrideTab: 'completed' } })}>
             Review Another
           </NeonButton>
           <button onClick={() => navigate('/sos/history')} className="text-xs text-slate-500 underline">
@@ -294,7 +294,7 @@ export function RescueFeedback() {
 
         {error && <p className="text-xs text-red-400 text-center">{error}</p>}
 
-        <NeonButton variant="orange" size="lg" className="w-full" loading={submitting} disabled={!canSubmit || submitting} onClick={submit}>
+        <NeonButton noGlow variant="orange" size="lg" className="w-full" loading={submitting} disabled={!canSubmit || submitting} onClick={submit}>
           <Send size={15} /> Submit Feedback
         </NeonButton>
 

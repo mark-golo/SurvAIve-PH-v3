@@ -14,11 +14,11 @@ import { useAuthStore } from '../../store/auth'
 import { getBarangays } from '../../lib/philippineLocations'
 
 const STATUS_COLORS = {
-  sos_sent: { bg: 'bg-[rgba(239,68,68,0.1)]',  text: 'text-[#ef4444]',  label: 'Unsafe'   },
-  rescued:  { bg: 'bg-[rgba(34,197,94,0.1)]',  text: 'text-[#22c55e]',  label: 'Safe'     },
-  unknown:  { bg: 'bg-[rgba(107,114,128,0.1)]',text: 'text-[#9ca3af]',  label: 'Unknown'  },
+  safe:    { bg: 'bg-[rgba(34,197,94,0.1)]',  text: 'text-[#22c55e]',  label: 'Safe'    },
+  unsafe:  { bg: 'bg-[rgba(239,68,68,0.1)]',  text: 'text-[#ef4444]',  label: 'Unsafe'  },
+  unknown: { bg: 'bg-[rgba(107,114,128,0.1)]',text: 'text-[#9ca3af]',  label: 'Unknown' },
 }
-const SAFETY_STATUSES = new Set(['sos_sent', 'rescued', 'unknown'])
+const WELFARE_STATUSES = new Set(['safe', 'unsafe', 'unknown'])
 
 export function ConstituentRegistry() {
   const { scope } = useAuthStore()
@@ -42,17 +42,17 @@ export function ConstituentRegistry() {
     api.get(muni ? `/constituents?municipality=${encodeURIComponent(muni)}` : '/constituents')
       .then(rows => {
         setData(rows.map(r => ({
-          id:              r.id,
-          name:            r.name,
-          contact:         r.contact_number,
-          barangay:        r.barangay,
-          household:       r.household_count,
-          status:          SAFETY_STATUSES.has(r.status) ? r.status : 'unknown',
-          verified:        !!r.is_verified,
+          id:             r.id,
+          name:           r.name,
+          contact:        r.contact_number,
+          barangay:       r.barangay,
+          household:      r.household_count,
+          welfare_status: WELFARE_STATUSES.has(r.welfare_status) ? r.welfare_status : 'unknown',
+          verified:       !!r.is_verified,
           vulnerabilities: r.vulnerabilities ?? [],
-          account_status:  r.account_status,   // null | 'active' | 'inactive'
-          victim_id:       r.victim_id ?? null,
-          admin_entry:     r.trust_score === 'ADMIN_ENTRY',
+          account_status: r.account_status,
+          victim_id:      r.victim_id ?? null,
+          admin_entry:    r.trust_score === 'ADMIN_ENTRY',
         })))
         // Mirror victims to MySQL so the Constituent Registry works offline
         localFetch('sync?action=victims', {
@@ -74,7 +74,9 @@ export function ConstituentRegistry() {
         { event: 'UPDATE', schema: 'public', table: 'victims' },
         payload => {
           const v = payload.new
-          setData(d => d.map(r => r.victim_id && r.victim_id === v.victim_id ? { ...r, status: v.status } : r))
+          setData(d => d.map(r => r.victim_id && r.victim_id === v.victim_id
+            ? { ...r, welfare_status: WELFARE_STATUSES.has(v.welfare_status) ? v.welfare_status : r.welfare_status }
+            : r))
         }
       )
       .on('postgres_changes',
@@ -90,7 +92,7 @@ export function ConstituentRegistry() {
     setEditId(c.id)
     setEditForm({
       name: c.name, contact_number: c.contact, barangay: c.barangay,
-      household_count: c.household, status: c.status,
+      household_count: c.household, welfare_status: c.welfare_status,
       account_active: c.account_status !== null ? c.account_status !== 'inactive' : null,
     })
   }
@@ -101,7 +103,7 @@ export function ConstituentRegistry() {
       await api.put(`/constituents/${editId}`, editForm)
       setData(prev => prev.map(r => r.id === editId
         ? { ...r, name: editForm.name, contact: editForm.contact_number, barangay: editForm.barangay,
-            household: Number(editForm.household_count), status: editForm.status,
+            household: Number(editForm.household_count), welfare_status: editForm.welfare_status,
             account_status: editForm.account_active === null ? null : (editForm.account_active ? 'active' : 'inactive') }
         : r))
       setEditId(null)
@@ -126,7 +128,7 @@ export function ConstituentRegistry() {
       setData(prev => [...prev, {
         id: res.id, name: addForm.name, contact: addForm.contact_number,
         barangay: addForm.barangay, household: Number(addForm.household_count),
-        status: 'unknown', verified: false, vulnerabilities: [],
+        welfare_status: 'unknown', verified: false, vulnerabilities: [],
         victim_id: vid, admin_entry: true,
       }])
       setLastAdded({ name: addForm.name, victim_id: vid })
@@ -139,7 +141,7 @@ export function ConstituentRegistry() {
   const filtered = data.filter(c => {
     if (search && !c.name.toLowerCase().includes(search.toLowerCase()) && !c.barangay.toLowerCase().includes(search.toLowerCase())) return false
     if (barangayFilter !== 'all' && c.barangay !== barangayFilter) return false
-    if (statusFilter !== 'all' && c.status !== statusFilter) return false
+    if (statusFilter !== 'all' && c.welfare_status !== statusFilter) return false
     return true
   })
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
@@ -149,10 +151,10 @@ export function ConstituentRegistry() {
   useEffect(() => { setPage(0) }, [search, barangayFilter, statusFilter])
 
   const summary = {
-    total: data.length,
-    sos: data.filter(c => c.status === 'sos_sent').length,
-    rescued: data.filter(c => c.status === 'rescued').length,
-    unknown: data.filter(c => c.status === 'unknown').length,
+    total:   data.length,
+    safe:    data.filter(c => c.welfare_status === 'safe').length,
+    unsafe:  data.filter(c => c.welfare_status === 'unsafe').length,
+    unknown: data.filter(c => c.welfare_status === 'unknown').length,
   }
 
   function exportCSV() {
@@ -164,7 +166,7 @@ export function ConstituentRegistry() {
       c.barangay ?? '',
       c.household ?? '',
       c.vulnerabilities.join('; '),
-      STATUS_COLORS[c.status]?.label ?? c.status,
+      STATUS_COLORS[c.welfare_status]?.label ?? c.welfare_status,
       c.admin_entry ? 'Admin-Entered' : c.victim_id ? 'Self-Registered' : c.verified ? 'Verified' : 'Admin-Entered',
     ])
     const csv = [headers, ...rows]
@@ -187,9 +189,9 @@ export function ConstituentRegistry() {
         {/* Summary cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <SummaryChip label="Registered"   value={summary.total}   color="var(--neon-blue)" />
-          <SummaryChip label="Safe"     value={summary.rescued} color="var(--neon-green)" />
-          <SummaryChip label="Unsafe"   value={summary.sos}     color="var(--neon-red)" />
-          <SummaryChip label="Unknown"  value={summary.unknown} color="var(--color-muted)" />
+          <SummaryChip label="Safe"    value={summary.safe}    color="var(--neon-green)" />
+          <SummaryChip label="Unsafe"  value={summary.unsafe}  color="var(--neon-red)" />
+          <SummaryChip label="Unknown" value={summary.unknown} color="var(--color-muted)" />
         </div>
 
         {/* Controls */}
@@ -203,8 +205,9 @@ export function ConstituentRegistry() {
           </GlassSelect>
           <GlassSelect value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="w-40">
             <option value="all">All Status</option>
-            <option value="sos_sent">Unsafe</option>
-            <option value="rescued">Safe</option>
+            <option value="unsafe">Unsafe</option>
+            <option value="safe">Safe</option>
+            <option value="unknown">Unknown</option>
             <option value="unknown">Unknown</option>
           </GlassSelect>
           <NeonButton variant="ghost" size="sm" onClick={exportCSV}>
@@ -289,8 +292,8 @@ export function ConstituentRegistry() {
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          {STATUS_COLORS[c.status]
-                            ? <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_COLORS[c.status].bg} ${STATUS_COLORS[c.status].text}`}>{STATUS_COLORS[c.status].label}</span>
+                          {STATUS_COLORS[c.welfare_status]
+                            ? <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_COLORS[c.welfare_status].bg} ${STATUS_COLORS[c.welfare_status].text}`}>{STATUS_COLORS[c.welfare_status].label}</span>
                             : <span className="text-xs text-slate-600">—</span>
                           }
                         </td>
@@ -330,10 +333,10 @@ export function ConstituentRegistry() {
                                   {getBarangays(muni).map(b => <option key={b} value={b}>{b}</option>)}
                                 </GlassSelect>
                                 <GlassInput label="Household Count" type="number" value={editForm.household_count} onChange={e => setEditForm(p => ({ ...p, household_count: e.target.value }))} />
-                                <GlassSelect label="Status" value={editForm.status} onChange={e => setEditForm(p => ({ ...p, status: e.target.value }))}>
-                                  <option value="sos_sent">Unsafe</option>
-                                  <option value="rescued">Safe</option>
+                                <GlassSelect label="Welfare Status" value={editForm.welfare_status} onChange={e => setEditForm(p => ({ ...p, welfare_status: e.target.value }))}>
                                   <option value="unknown">Unknown</option>
+                                  <option value="safe">Safe</option>
+                                  <option value="unsafe">Unsafe</option>
                                 </GlassSelect>
                               </div>
                               {editForm.account_active !== null && (

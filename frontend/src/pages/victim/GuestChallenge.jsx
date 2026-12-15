@@ -138,7 +138,7 @@ export function GuestChallenge() {
                   </div>
                 )}
 
-                <NeonButton variant="orange"
+                <NeonButton noGlow variant="orange"
                   onClick={() => setStep(1)}
                   disabled={locMethod === 'gps' ? gpsStatus !== 'found' : !barangay}
                   className="w-full">
@@ -161,7 +161,7 @@ export function GuestChallenge() {
                     <button key={icon.id} onClick={() => setSelected(icon.id)}
                       className={`h-16 rounded-xl text-3xl transition-all border ${
                         selected === icon.id
-                          ? 'bg-[rgba(0,212,255,0.15)] border-[rgba(0,212,255,0.5)] shadow-[0_0_12px_rgba(0,212,255,0.3)]'
+                          ? 'bg-[rgba(0,212,255,0.15)] border-[rgba(0,212,255,0.5)]'
                           : 'glass border-[rgba(255,255,255,0.08)] hover:border-[rgba(255,255,255,0.2)]'
                       }`}>
                       {icon.emoji}
@@ -169,7 +169,7 @@ export function GuestChallenge() {
                   ))}
                 </div>
                 {captchaError && <p className="text-xs text-[#ef4444] text-center">Incorrect. Please try again.</p>}
-                <NeonButton variant="orange" onClick={verifyCaptha} disabled={!selected} className="w-full">
+                <NeonButton noGlow variant="orange" onClick={verifyCaptha} disabled={!selected} className="w-full">
                   Confirm
                 </NeonButton>
               </GlassCard>
@@ -196,7 +196,7 @@ export function GuestChallenge() {
                     className="mt-0.5 accent-[#00d4ff]" />
                   <span className="text-xs text-slate-300">I understand and confirm this is a real emergency</span>
                 </label>
-                <NeonButton variant="orange" onClick={proceed} disabled={!accepted} className="w-full" size="lg">
+                <NeonButton noGlow variant="orange" onClick={proceed} disabled={!accepted} className="w-full" size="lg">
                   I Understand – Proceed to SOS
                 </NeonButton>
               </GlassCard>

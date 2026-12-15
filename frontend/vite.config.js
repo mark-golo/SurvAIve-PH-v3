@@ -73,9 +73,21 @@ export default defineConfig(({ mode }) => {
     },
 
     build: {
-      // No rollupOptions.input override — input is always index.html
-      // so output is always dist/index.html (required by Capacitor sync).
       outDir: 'dist',
+      rollupOptions: {
+        output: {
+          // Split heavyweight vendor libraries into separate long-cached chunks.
+          // App code changes don't invalidate vendor chunks, reducing repeat download cost.
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return
+            if (id.includes('react-dom') || id.includes('react-router') || id.includes('/react/')) return 'vendor-react'
+            if (id.includes('framer-motion')) return 'vendor-motion'
+            if (id.includes('@supabase')) return 'vendor-supabase'
+            if (id.includes('leaflet')) return 'vendor-leaflet'
+            if (id.includes('lucide-react')) return 'vendor-lucide'
+          },
+        },
+      },
     },
 
     server: {

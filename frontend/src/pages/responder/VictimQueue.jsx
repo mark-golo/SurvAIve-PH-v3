@@ -31,7 +31,7 @@ export function VictimQueue() {
   const muni = scope?.municipality
 
   const refresh = useCallback(async () => {
-    setLoading(true)
+    setQueue(q => { if (q.length === 0) setLoading(true); return q })
     try {
       const url = muni
         ? `/sos?assigned_to=me&municipality=${encodeURIComponent(muni)}`
@@ -109,7 +109,7 @@ export function VictimQueue() {
         subtitle={`${activeQueue.filter(r => r.priority === 'CRITICAL').length} critical · ${activeQueue.length} total`}
         onBack
         rightSlot={
-          <NeonButton size="sm" variant="ghost" onClick={refresh} loading={loading}>
+          <NeonButton noGlow size="sm" variant="ghost" onClick={refresh} loading={loading}>
             <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
           </NeonButton>
         }
@@ -159,7 +159,7 @@ export function VictimQueue() {
           ))}
         </AnimatePresence>
 
-        {loading ? (
+        {loading && queue.length === 0 ? (
           <LoadingState message="Loading queue…" />
         ) : filtered.length === 0 ? (
           <EmptyState title="No victims in this filter" description="Try a different priority filter." />

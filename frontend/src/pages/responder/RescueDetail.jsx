@@ -259,7 +259,9 @@ export function RescueDetail() {
           }).then(({ error }) => { if (error) console.warn('[RescueDetail] event insert:', error.message) })
         }
       } catch {
-        // local state already reflects the change; failure is surfaced by submitReport if needed
+        // Roll back optimistic state so the button returns to its pre-click appearance
+        // and the responder can retry (requirement: if acknowledgment fails, retain original button)
+        setRescueStatus(prevStatus)
       }
     }
   }
@@ -446,39 +448,43 @@ export function RescueDetail() {
             </div>
           )}
 
-          {/* Accept Assignment — links this responder to the report */}
+          {/* Acknowledge SOS — first; highlighted orange once acknowledged */}
           <NeonButton
+            noGlow
+            variant={rescueStatus === 'acknowledged' ? 'orange' : 'ghost'}
+            onClick={() => updateStatus('acknowledged')}
+            disabled={!canTransition(rescueStatus, 'acknowledged')}
+            className="w-full mb-2 flex items-center justify-center gap-2"
+          >
+            <CheckCircle size={14} />
+            {rescueStatus === 'acknowledged' ? 'SOS Acknowledged' : 'Acknowledge SOS'}
+          </NeonButton>
+
+          {/* Accept Assignment — second; links this responder to the report */}
+          <NeonButton
+            noGlow
             variant={victim?.assigned_responder_id === responderProfile?.id ? 'blue' : 'ghost'}
             onClick={acceptAssignment}
             disabled={submitting || !responderProfile}
             loading={submitting}
-            className="w-full mb-1"
+            className="w-full mb-2 flex items-center justify-center gap-2"
           >
-            <UserCheck size={14} className="mr-1.5" />
+            <UserCheck size={14} />
             {victim?.assigned_responder_id === responderProfile?.id ? 'Assignment Accepted' : 'Accept Assignment'}
           </NeonButton>
           {acceptError && <p className="text-xs text-[#ef4444] mb-2">{acceptError}</p>}
 
-          {/* Acknowledge SOS — full-width prominence button above the action grid */}
-          <NeonButton
-            variant={rescueStatus === 'acknowledged' ? 'orange' : 'ghost'}
-            onClick={() => updateStatus('acknowledged')}
-            disabled={!canTransition(rescueStatus, 'acknowledged')}
-            className="w-full mb-2"
-          >
-            <CheckCircle size={14} className="mr-1.5" />
-            Acknowledge SOS
-          </NeonButton>
           <div className="grid grid-cols-2 gap-2">
             {ACTIONS.map(({ label, value, variant, icon: Icon }) => {
               const allowed = canTransition(rescueStatus, value)
               return (
                 <NeonButton
+                  noGlow
                   key={value}
                   variant={rescueStatus === value ? variant : 'ghost'}
                   onClick={() => allowed && updateStatus(value)}
                   disabled={!allowed}
-                  className="flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex items-center justify-center gap-2"
                   size="sm"
                 >
                   <Icon size={13} />
@@ -513,6 +519,7 @@ export function RescueDetail() {
             )}
           </div>
           <GlassTextarea
+            noRing
             placeholder="Describe the scene, actions taken, equipment used…"
             value={notes}
             onChange={(e) => { setNotes(e.target.value); setNotesDraft(null) }}
@@ -592,7 +599,8 @@ export function RescueDetail() {
         {rescueStatus !== 'rescued' && (
           <>
             <NeonButton
-              variant={submitted ? 'green' : 'violet'}
+              noGlow
+              variant={submitted ? 'green' : 'red'}
               onClick={submitReport}
               disabled={submitting}
               loading={submitting}
