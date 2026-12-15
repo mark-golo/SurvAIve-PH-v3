@@ -98,7 +98,7 @@ export function ResponseFeedback() {
         // PHP unavailable (Vercel) or MySQL table missing — fall through to Supabase
       }
 
-      if (!Array.isArray(data)) {
+      if (!Array.isArray(data) || data.length === 0) {
         // Supabase fallback: anon policy (migration 20261215_fix_feedback_admin_read)
         // allows SELECT without a Supabase Auth session.
         // No joins available without auth; barangay/sos_date/victim_name show as —.
