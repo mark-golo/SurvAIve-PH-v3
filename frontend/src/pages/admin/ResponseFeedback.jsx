@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Star, WifiOff, RefreshCw, SlidersHorizontal, MessageSquare } from 'lucide-react'
+import { supabase } from '../../lib/supabase'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -88,7 +89,36 @@ export function ResponseFeedback() {
       const qs = scope?.municipality
         ? `&municipality=${encodeURIComponent(scope.municipality)}`
         : ''
-      const data = await localFetch(`feedback${qs}`)
+
+      // Primary: PHP/MySQL (XAMPP dev environment)
+      let data = null
+      try {
+        data = await localFetch(`feedback${qs}`)
+      } catch {
+        // PHP unavailable (Vercel) or MySQL table missing — fall through to Supabase
+      }
+
+      if (!Array.isArray(data)) {
+        // Supabase fallback: anon policy (migration 20261215_fix_feedback_admin_read)
+        // allows SELECT without a Supabase Auth session.
+        // No joins available without auth; barangay/sos_date/victim_name show as —.
+        const { data: sbData } = await supabase
+          .from('response_feedback')
+          .select('id, sos_id, target_type, target_id, rating, comments, display_anonymously, moderation_status, created_at')
+          .order('created_at', { ascending: false })
+          .limit(300)
+        data = (sbData ?? []).map(r => ({
+          ...r,
+          barangay: null,
+          municipality: null,
+          sos_date: null,
+          victim_name: null,
+        }))
+        if (scope?.municipality) {
+          data = data.filter(r => !r.municipality || r.municipality === scope.municipality)
+        }
+      }
+
       setRows(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error('[ResponseFeedback] fetch failed:', err)

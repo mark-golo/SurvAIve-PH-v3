@@ -409,3 +409,26 @@ CREATE TABLE IF NOT EXISTS province_reports (
   saved_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_province_date (province, date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ── Response Feedback (citizen ratings on completed rescues) ──────────────────
+CREATE TABLE IF NOT EXISTS response_feedback (
+  id                  CHAR(36)         NOT NULL,
+  sos_id              BIGINT           NOT NULL,
+  victim_id           BIGINT UNSIGNED  NULL,
+  target_type         ENUM('responder','agency') NOT NULL,
+  target_id           VARCHAR(255)     NOT NULL,
+  rating              TINYINT UNSIGNED NOT NULL,
+  comments            TEXT             DEFAULT NULL,
+  display_anonymously TINYINT(1)       NOT NULL DEFAULT 0,
+  moderation_status   ENUM('visible','flagged','hidden') NOT NULL DEFAULT 'visible',
+  moderation_reason   TEXT             DEFAULT NULL,
+  moderated_by        BIGINT UNSIGNED  DEFAULT NULL,
+  moderated_at        DATETIME         DEFAULT NULL,
+  created_at          DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_sos_victim_target (sos_id, victim_id, target_type, target_id(100)),
+  INDEX idx_rf_sos_id (sos_id),
+  INDEX idx_rf_target (target_type, target_id(50)),
+  INDEX idx_rf_victim (victim_id),
+  CONSTRAINT fk_rf_sos FOREIGN KEY (sos_id) REFERENCES sos_reports(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

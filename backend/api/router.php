@@ -55,6 +55,33 @@ function _runPendingMigrations(): void {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
             $db->prepare("INSERT INTO _migrations (name) VALUES (?)")->execute([$name2]);
         }
+
+        // ── 2026-12-15: response_feedback table ──────────────────────────────
+        $nameRf = '20261215_create_response_feedback';
+        $stRf = $db->prepare("SELECT 1 FROM _migrations WHERE name = ?");
+        $stRf->execute([$nameRf]);
+        if (!$stRf->fetch()) {
+            $db->exec("CREATE TABLE IF NOT EXISTS `response_feedback` (
+                `id`                  CHAR(36) NOT NULL,
+                `sos_id`              BIGINT NOT NULL,
+                `victim_id`           BIGINT UNSIGNED NULL,
+                `target_type`         ENUM('responder','agency') NOT NULL,
+                `target_id`           VARCHAR(255) NOT NULL,
+                `rating`              TINYINT UNSIGNED NOT NULL,
+                `comments`            TEXT DEFAULT NULL,
+                `display_anonymously` TINYINT(1) NOT NULL DEFAULT 0,
+                `moderation_status`   ENUM('visible','flagged','hidden') NOT NULL DEFAULT 'visible',
+                `moderation_reason`   TEXT DEFAULT NULL,
+                `moderated_by`        BIGINT UNSIGNED DEFAULT NULL,
+                `moderated_at`        DATETIME DEFAULT NULL,
+                `created_at`          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uq_rf` (`sos_id`, `victim_id`, `target_type`, `target_id`(100)),
+                INDEX `idx_rf_sos` (`sos_id`),
+                CONSTRAINT `fk_rf_sos` FOREIGN KEY (`sos_id`) REFERENCES `sos_reports`(`id`) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+            $db->prepare("INSERT INTO _migrations (name) VALUES (?)")->execute([$nameRf]);
+        }
     } catch (\Throwable $e) {
         // Never break an API request over a migration check
     }
