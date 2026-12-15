@@ -30,6 +30,7 @@ export function NeonButton({
   disabled = false,
   loading = false,
   noGlow = false,
+  isActive = false,
   type = 'button',
   onClick,
   ...props
@@ -44,7 +45,7 @@ export function NeonButton({
         ${variants[variant]}
         ${!noGlow && glowClasses[variant] ? glowClasses[variant] : ''}
         ${sizes[size]}
-        ${disabled || loading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+        ${disabled || loading ? `${isActive ? '' : 'opacity-50'} cursor-not-allowed` : 'cursor-pointer'}
         ${className}
       `}
       {...props}

@@ -454,6 +454,7 @@ export function RescueDetail() {
             variant={rescueStatus === 'acknowledged' ? 'orange' : 'ghost'}
             onClick={() => updateStatus('acknowledged')}
             disabled={!canTransition(rescueStatus, 'acknowledged')}
+            isActive={rescueStatus === 'acknowledged'}
             className="w-full mb-2 flex items-center justify-center gap-2"
           >
             <CheckCircle size={14} />
@@ -467,6 +468,7 @@ export function RescueDetail() {
             onClick={acceptAssignment}
             disabled={submitting || !responderProfile}
             loading={submitting}
+            isActive={victim?.assigned_responder_id === responderProfile?.id}
             className="w-full mb-2 flex items-center justify-center gap-2"
           >
             <UserCheck size={14} />
@@ -484,6 +486,7 @@ export function RescueDetail() {
                   variant={rescueStatus === value ? variant : 'ghost'}
                   onClick={() => allowed && updateStatus(value)}
                   disabled={!allowed}
+                  isActive={rescueStatus === value}
                   className="flex items-center justify-center gap-2"
                   size="sm"
                 >
