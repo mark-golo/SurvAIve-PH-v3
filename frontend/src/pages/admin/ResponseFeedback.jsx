@@ -135,7 +135,7 @@ export function ResponseFeedback() {
     let r = rows
     if (fromDate)  r = r.filter(x => (x.created_at ?? '') >= fromDate)
     if (toDate)    r = r.filter(x => (x.created_at ?? '') <= toDate + 'T23:59:59')
-    if (minRating) r = r.filter(x => x.rating >= Number(minRating))
+    if (minRating) r = r.filter(x => x.rating === Number(minRating))
     if (tab !== 'all') r = r.filter(x => x.target_type === (tab === 'responder' ? 'responder' : 'agency'))
     return r
   }, [rows, fromDate, toDate, minRating, tab])
