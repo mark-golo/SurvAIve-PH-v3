@@ -11,7 +11,7 @@ if ($method === 'GET') {
     $stmt = $db->prepare("SELECT id,name,contact_number,gmail,province,municipality,barangay,sitio,
                                  household_count,vulnerabilities,medical_conditions,
                                  emergency_contact_name,emergency_contact_number,emergency_contact_relationship,
-                                 status,is_verified,created_at
+                                 status,welfare_status,is_verified,created_at
                           FROM victims WHERE id=?");
     $stmt->execute([$id]);
     $row = $stmt->fetch();
@@ -23,7 +23,7 @@ if ($method === 'GET') {
 if ($method === 'PUT') {
     $body    = json_decode(file_get_contents('php://input'), true) ?? [];
     $allowed = ['name', 'contact_number', 'barangay', 'sitio', 'household_count',
-                'medical_conditions', 'status',
+                'medical_conditions', 'welfare_status',
                 'emergency_contact_name', 'emergency_contact_number', 'emergency_contact_relationship'];
     $sets    = [];
     $params  = [];

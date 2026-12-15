@@ -20,7 +20,7 @@ if ($method === 'GET') {
     $sql  = "SELECT id,victim_id,trust_score,name,contact_number,gmail,province,municipality,barangay,sitio,
                     household_count,vulnerabilities,medical_conditions,
                     emergency_contact_name,emergency_contact_number,emergency_contact_relationship,
-                    status,is_verified,created_at
+                    status,welfare_status,is_verified,created_at
              FROM victims WHERE " . implode(' AND ', $where) . " ORDER BY barangay, name LIMIT 500";
     $stmt = $db->prepare($sql);
     $stmt->execute($params);
