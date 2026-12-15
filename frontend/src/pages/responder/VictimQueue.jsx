@@ -31,7 +31,7 @@ export function VictimQueue() {
   const muni = scope?.municipality
 
   const refresh = useCallback(async () => {
-    setLoading(true)
+    setQueue(q => { if (q.length === 0) setLoading(true); return q })
     try {
       const url = muni
         ? `/sos?assigned_to=me&municipality=${encodeURIComponent(muni)}`
@@ -159,7 +159,7 @@ export function VictimQueue() {
           ))}
         </AnimatePresence>
 
-        {loading ? (
+        {loading && queue.length === 0 ? (
           <LoadingState message="Loading queue…" />
         ) : filtered.length === 0 ? (
           <EmptyState title="No victims in this filter" description="Try a different priority filter." />

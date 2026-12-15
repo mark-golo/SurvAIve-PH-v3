@@ -159,7 +159,7 @@ export function VictimAssistant() {
             rows={3}
           />
           <div className="flex gap-2 mt-3">
-            <NeonButton noGlow variant="blue" size="md" onClick={analyze} className="flex-1">
+            <NeonButton noGlow variant="blue" size="md" onClick={analyze} className="flex-1 flex items-center justify-center">
               <Send size={14} className="mr-1.5" /> Analyze Situation
             </NeonButton>
             {hasSpeech && (

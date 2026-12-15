@@ -79,7 +79,7 @@ export function IncidentHistory() {
   const [reloadKey, setReloadKey] = useState(0)
 
   async function load() {
-    setLoading(true)
+    if (reports.length === 0) setLoading(true)
     try {
       let rows = []
 
@@ -202,7 +202,7 @@ export function IncidentHistory() {
       )}
 
       <main className="flex-1 overflow-y-auto px-4 pb-nav space-y-2 pt-2">
-        {loading ? (
+        {loading && reports.length === 0 ? (
           <LoadingState />
         ) : filtered.length === 0 ? (
           <EmptyState

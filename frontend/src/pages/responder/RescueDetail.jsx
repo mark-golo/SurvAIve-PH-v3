@@ -597,7 +597,7 @@ export function RescueDetail() {
           <>
             <NeonButton
               noGlow
-              variant={submitted ? 'green' : 'violet'}
+              variant={submitted ? 'green' : 'red'}
               onClick={submitReport}
               disabled={submitting}
               loading={submitting}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Clock, WifiOff, Home, List, Map, Sparkles, Settings, RefreshCw } from 'lucide-react'
@@ -43,26 +43,31 @@ export function ResponderHistory() {
   const [loading, setLoading] = useState(false)
   const [filter, setFilter]   = useState('all')
   const [reloadKey, setReloadKey] = useState(0)
+  const responderIdRef = useRef(null)
 
   async function load() {
-    setLoading(true)
+    if (reports.length === 0) setLoading(true)
     try {
-      const { data: { user: authUser } } = await supabase.auth.getUser()
-      const contact = authUser?.user_metadata?.contact_number
-      if (!contact) { setReports([]); return }
+      // Resolve responder ID once per session — skip auth + lookup on subsequent polls
+      if (!responderIdRef.current) {
+        const { data: { user: authUser } } = await supabase.auth.getUser()
+        const contact = authUser?.user_metadata?.contact_number
+        if (!contact) { setReports([]); return }
 
-      const { data: responderRow } = await supabase
-        .from('responders')
-        .select('id')
-        .eq('contact_number', contact)
-        .single()
+        const { data: responderRow } = await supabase
+          .from('responders')
+          .select('id')
+          .eq('contact_number', contact)
+          .single()
 
-      if (!responderRow?.id) { setReports([]); return }
+        if (!responderRow?.id) { setReports([]); return }
+        responderIdRef.current = responderRow.id
+      }
 
       const { data, error } = await supabase
         .from('sos_reports')
         .select('*')
-        .eq('assigned_responder_id', responderRow.id)
+        .eq('assigned_responder_id', responderIdRef.current)
         .eq('rescue_status', 'rescued')
         .order('confirmed_at', { ascending: false, nullsFirst: false })
         .order('created_at', { ascending: false })
@@ -140,7 +145,7 @@ export function ResponderHistory() {
       <main className="flex-1 px-4 pb-4 space-y-2">
         {!isOnline ? (
           <EmptyState icon={WifiOff} title="You are offline" description="Incident history requires an internet connection." />
-        ) : loading ? (
+        ) : loading && reports.length === 0 ? (
           <LoadingState />
         ) : (
           <>

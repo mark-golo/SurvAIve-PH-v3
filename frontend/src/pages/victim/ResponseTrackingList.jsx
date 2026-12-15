@@ -72,7 +72,7 @@ export function ResponseTrackingList() {
 
   // ── List fetch (3-stage, same as IncidentHistory) ─────────────────────
   async function load() {
-    setLoading(true)
+    if (reports.length === 0) setLoading(true)
     try {
       let rows = []
 
@@ -168,7 +168,7 @@ export function ResponseTrackingList() {
       <main className="flex-1 overflow-y-auto px-4 pb-nav space-y-2 pt-2">
         {!isOnline ? (
           <EmptyState icon={WifiOff} title="No connection" description="Response tracking requires an internet connection." />
-        ) : loading ? (
+        ) : loading && reports.length === 0 ? (
           <LoadingState />
         ) : displayed.length === 0 ? (
           <EmptyState title="No active incidents" icon={AlertOctagon} />

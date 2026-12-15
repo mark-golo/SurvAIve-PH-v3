@@ -4,6 +4,11 @@ export function MobileNavBar({ items }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
+  // Longest-match wins: /responder/queue beats /responder when both prefix-match
+  const activePath = [...items]
+    .filter(i => pathname === i.path || pathname.startsWith(i.path + '/'))
+    .sort((a, b) => b.path.length - a.path.length)[0]?.path
+
   return (
     <nav
       className="fixed bottom-0 left-0 right-0 z-50 border-t border-[rgba(0,0,0,0.12)]"
@@ -11,7 +16,7 @@ export function MobileNavBar({ items }) {
     >
       <div className="flex items-center justify-around px-2 py-2 max-w-md mx-auto">
         {items.map(({ icon: Icon, label, path }) => {
-          const active = pathname === path || pathname.startsWith(path + '/')
+          const active = path === activePath
           return (
             <button
               key={path}
