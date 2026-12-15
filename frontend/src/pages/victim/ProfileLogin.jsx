@@ -143,6 +143,7 @@ export function ProfileLogin() {
           <GlassCard>
             <div className="space-y-3">
               <GlassInput
+                noRing
                 label="Victim ID"
                 placeholder="VCT-XXXXXXXX"
                 value={victimId}
@@ -196,6 +197,7 @@ export function ProfileLogin() {
             {error && <p className="text-xs text-[#ef4444] text-center">{error}</p>}
 
             <NeonButton
+              noGlow
               onClick={signIn}
               loading={loading}
               disabled={!victimId.trim() || pin.length < 6}

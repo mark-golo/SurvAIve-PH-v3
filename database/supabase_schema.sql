@@ -103,6 +103,8 @@ CREATE TABLE IF NOT EXISTS victims (
   pin_salt                       TEXT,
   status                         TEXT NOT NULL DEFAULT 'active'
                                    CHECK (status IN ('active','sos_sent','rescued','unknown')),
+  welfare_status                 TEXT NOT NULL DEFAULT 'unknown'
+                                   CHECK (welfare_status IN ('safe','unsafe','unknown')),
   is_verified                    BOOLEAN NOT NULL DEFAULT FALSE,
   trust_score                    TEXT DEFAULT 'LOW',
   created_at                     TIMESTAMPTZ DEFAULT NOW()
@@ -430,7 +432,9 @@ CREATE POLICY "anon read victims"
   USING (true);
 
 -- SECURITY DEFINER function so victims (anon role, no Supabase Auth
--- session) can update their own safety status bypassing RLS.
+-- session) can record their self-reported welfare status bypassing RLS.
+-- Targets welfare_status (not status) to keep welfare check-ins separate
+-- from SOS rescue status ('sos_sent'/'rescued'/'unknown').
 CREATE OR REPLACE FUNCTION update_victim_safety_status(
   p_victim_id TEXT,
   p_new_status TEXT
@@ -440,10 +444,10 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 AS $$
 BEGIN
-  IF p_new_status NOT IN ('sos_sent', 'rescued', 'unknown') THEN
-    RAISE EXCEPTION 'Invalid safety status: %', p_new_status;
+  IF p_new_status NOT IN ('safe', 'unsafe') THEN
+    RAISE EXCEPTION 'Invalid welfare status: %', p_new_status;
   END IF;
-  UPDATE victims SET status = p_new_status WHERE victim_id = p_victim_id;
+  UPDATE victims SET welfare_status = p_new_status WHERE victim_id = p_victim_id;
 END;
 $$;
 

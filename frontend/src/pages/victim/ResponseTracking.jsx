@@ -711,12 +711,12 @@ export function ResponseTracking() {
                   <p className="text-[10px] text-slate-400 mt-1">Share your experience to improve emergency response</p>
                   <div className="flex gap-2 mt-2.5">
                     <motion.div whileTap={{ scale: 0.97 }} className="flex-1">
-                      <NeonButton variant="orange" size="sm" className="w-full" onClick={() => navigate(`/sos/${report.id}/feedback`)}>
+                      <NeonButton noGlow variant="orange" size="sm" className="w-full" onClick={() => navigate(`/sos/${report.id}/feedback`)}>
                         REVIEW NOW
                       </NeonButton>
                     </motion.div>
                     <motion.div whileTap={{ scale: 0.97 }} className="flex-1">
-                      <NeonButton variant="ghost" size="sm" className="w-full" onClick={() => navigate('/sos/history', { state: { overrideTitle: 'Post-Rescue Feedback' } })}>
+                      <NeonButton noGlow variant="ghost" size="sm" className="w-full" onClick={() => navigate('/sos/history', { state: { overrideTitle: 'Post-Rescue Feedback' } })}>
                         MAYBE LATER
                       </NeonButton>
                     </motion.div>

@@ -104,7 +104,7 @@ export function ResponderHistory() {
         subtitle={`${reports.length} total`}
         onBack
         rightSlot={
-          <NeonButton size="sm" variant="ghost" onClick={load} loading={loading}>
+          <NeonButton noGlow size="sm" variant="ghost" onClick={load} loading={loading}>
             <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
           </NeonButton>
         }

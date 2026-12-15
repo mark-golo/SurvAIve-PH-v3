@@ -331,7 +331,7 @@ export function ResponderSettings() {
                       {pwMsg.text}
                     </div>
                   ) : <span />}
-                  <NeonButton type="submit" variant="ghost" size="sm" loading={pwSaving} disabled={pwSaving || !currentPw || !newPw || !confirmPw}>
+                  <NeonButton noGlow type="submit" variant="ghost" size="sm" loading={pwSaving} disabled={pwSaving || !currentPw || !newPw || !confirmPw}>
                     Change Password
                   </NeonButton>
                 </div>
@@ -352,7 +352,7 @@ export function ResponderSettings() {
                   placeholder="192.168.43.1"
                   className="flex-1 bg-[rgba(255,255,255,0.05)] border border-[rgba(0,212,255,0.2)] rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-[rgba(0,212,255,0.5)] transition-colors"
                 />
-                <NeonButton variant={xamppSaved ? 'green' : 'ghost'} size="sm" onClick={handleSaveXamppHost}>
+                <NeonButton noGlow variant={xamppSaved ? 'green' : 'ghost'} size="sm" onClick={handleSaveXamppHost}>
                   {xamppSaved ? <><Check size={12} /> Saved</> : 'Save'}
                 </NeonButton>
               </div>
@@ -374,7 +374,7 @@ export function ResponderSettings() {
                   onClick={toggleTheme}
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${theme === 'light' ? 'bg-[#00d4ff]' : 'bg-slate-700'}`}
                 >
-                  <span className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${theme === 'light' ? 'translate-x-5' : 'translate-x-0'}`} />
+                  <span className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white ring-0 transition duration-200 ease-in-out ${theme === 'light' ? 'translate-x-5' : 'translate-x-0'}`} />
                 </button>
               </div>
             </RowAccordion>
@@ -414,7 +414,7 @@ export function ResponderSettings() {
                         <p className="text-[10px] text-slate-500">Simulate the full visual and audio alert</p>
                       </div>
                     </div>
-                    <NeonButton variant="red" size="sm" onClick={() => window.__triggerTestAlert?.()}>
+                    <NeonButton noGlow variant="red" size="sm" onClick={() => window.__triggerTestAlert?.()}>
                       Test
                     </NeonButton>
                   </div>
@@ -428,7 +428,7 @@ export function ResponderSettings() {
                         <p className="text-[10px] text-slate-500">Stop active audio and visual pulse</p>
                       </div>
                     </div>
-                    <NeonButton variant="ghost" size="sm" onClick={() => window.__muteCurrentAlert?.()}>
+                    <NeonButton noGlow variant="ghost" size="sm" onClick={() => window.__muteCurrentAlert?.()}>
                       Mute
                     </NeonButton>
                   </div>
@@ -480,7 +480,7 @@ export function ResponderSettings() {
         </CardAccordion>
 
         {/* ── Sign Out ─────────────────────────────────────────────────── */}
-        <NeonButton variant="ghost" onClick={() => setShowLogoutDialog(true)} className="w-full">
+        <NeonButton noGlow variant="ghost" onClick={() => setShowLogoutDialog(true)} className="w-full">
           Sign Out
         </NeonButton>
 

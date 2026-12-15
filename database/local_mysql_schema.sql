@@ -124,6 +124,7 @@ CREATE TABLE IF NOT EXISTS victims (
   device_key_hash                 VARCHAR(64)      DEFAULT NULL,
   pin_salt                        VARCHAR(64)      DEFAULT NULL,
   status                          ENUM('active','sos_sent','rescued','unknown') NOT NULL DEFAULT 'active',
+  welfare_status                  ENUM('safe','unsafe','unknown') NOT NULL DEFAULT 'unknown',
   is_verified                     TINYINT(1)       NOT NULL DEFAULT 0,
   trust_score                     VARCHAR(20)      DEFAULT 'LOW',
   created_at                      TIMESTAMP        DEFAULT CURRENT_TIMESTAMP,

@@ -451,6 +451,7 @@ export function ResponderHome() {
               </div>
             </div>
             <NeonButton
+              noGlow
               size="sm"
               variant={onDuty ? 'ghost' : 'green'}
               onClick={handleDutyToggle}
@@ -467,7 +468,7 @@ export function ResponderHome() {
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             onClick={() => navigate('/responder/queue')}
-            className="glass rounded-xl px-5 pt-4 pb-5 border border-[rgba(239,68,68,0.5)] cursor-pointer hover:border-[rgba(239,68,68,0.8)] transition-all shadow-[0_0_16px_rgba(239,68,68,0.15)]"
+            className="glass rounded-xl px-5 pt-4 pb-5 border border-[rgba(239,68,68,0.5)] cursor-pointer hover:border-[rgba(239,68,68,0.8)] transition-all"
           >
             {/* Icon · Number · Text — single horizontal row, all vertically centered */}
             <div className="flex items-center gap-4">
@@ -543,15 +544,15 @@ export function ResponderHome() {
 
         {/* ── 4. Quick Actions ────────────────────────────────────────── */}
         <div className="grid grid-cols-3 gap-3">
-          <NeonButton variant="blue" className="flex flex-col items-center justify-center gap-1.5 h-16 w-full" onClick={() => navigate('/responder/queue')}>
+          <NeonButton noGlow variant="blue" className="flex flex-col items-center justify-center gap-1.5 h-16 w-full" onClick={() => navigate('/responder/queue')}>
             <List size={18} />
             <span className="text-[11px] font-bold">View Queue</span>
           </NeonButton>
-          <NeonButton variant="violet" className="flex flex-col items-center justify-center gap-1.5 h-16 w-full" onClick={() => navigate('/responder/map')}>
+          <NeonButton noGlow variant="violet" className="flex flex-col items-center justify-center gap-1.5 h-16 w-full" onClick={() => navigate('/responder/map')}>
             <MapIcon size={18} />
             <span className="text-[11px] font-bold">Open Map</span>
           </NeonButton>
-          <NeonButton variant="ghost" className="flex flex-col items-center justify-center gap-1.5 h-16 w-full" loading={syncing} onClick={syncNow} disabled={syncing}>
+          <NeonButton noGlow variant="ghost" className="flex flex-col items-center justify-center gap-1.5 h-16 w-full" loading={syncing} onClick={syncNow} disabled={syncing}>
             <RefreshCw size={18} />
             <span className="text-[11px] font-bold">{syncing ? 'Syncing…' : 'Sync Data'}</span>
           </NeonButton>
@@ -644,10 +645,10 @@ export function ResponderHome() {
                 </p>
               )}
               <div className="flex gap-3">
-                <NeonButton variant="ghost" onClick={() => setShowStandbyConfirm(false)} className="flex-1">
+                <NeonButton noGlow variant="ghost" onClick={() => setShowStandbyConfirm(false)} className="flex-1">
                   Cancel
                 </NeonButton>
-                <NeonButton variant="red" onClick={confirmGoStandby} className="flex-1">
+                <NeonButton noGlow variant="red" onClick={confirmGoStandby} className="flex-1">
                   Go Standby
                 </NeonButton>
               </div>

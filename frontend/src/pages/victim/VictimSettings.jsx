@@ -42,7 +42,7 @@ function Toggle({ on, onToggle, label, sub }) {
       >
         <span
           aria-hidden="true"
-          className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${on ? 'translate-x-5' : 'translate-x-0'}`}
+          className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white ring-0 transition duration-200 ease-in-out ${on ? 'translate-x-5' : 'translate-x-0'}`}
         />
       </button>
     </div>
@@ -357,7 +357,7 @@ export function VictimSettings() {
                       {pinMsg.text}
                     </div>
                   ) : <span />}
-                  <NeonButton type="submit" variant="ghost" size="sm" loading={pinSaving} disabled={pinSaving || !currentPin || !newPin || !confirmPin}>
+                  <NeonButton noGlow type="submit" variant="ghost" size="sm" loading={pinSaving} disabled={pinSaving || !currentPin || !newPin || !confirmPin}>
                     Change PIN
                   </NeonButton>
                 </div>
@@ -447,7 +447,7 @@ export function VictimSettings() {
         </CardAccordion>
 
         {/* ── Sign Out ─────────────────────────────────────────────────── */}
-        <NeonButton variant="ghost" onClick={() => setShowLogoutDialog(true)} className="w-full">
+        <NeonButton noGlow variant="ghost" onClick={() => setShowLogoutDialog(true)} className="w-full">
           {isGuest ? 'Exit Guest Mode' : 'Sign Out'}
         </NeonButton>
 
@@ -475,7 +475,7 @@ export function VictimSettings() {
               <QrCode size={16} className="text-[#00d4ff]" />
               <p className="text-sm font-semibold text-white/80">My QR Code</p>
             </div>
-            <div className="p-5 bg-white rounded-2xl shadow-[0_0_40px_rgba(0,212,255,0.3)]">
+            <div className="p-5 bg-white rounded-2xl">
               <QRCodeSVG value={qrValue} size={260} level="M" includeMargin={false} />
             </div>
             <p className="text-sm font-semibold text-white/80">{user?.name}</p>

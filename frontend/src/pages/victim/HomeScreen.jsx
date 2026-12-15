@@ -10,6 +10,7 @@ import { getVictimTheme, saveVictimTheme, resolveTheme } from '../../lib/victimT
 import { ThemeToggle } from '../../components/ui/ThemeToggle'
 import { NeonButton } from '../../components/ui/NeonButton'
 import { getNetworkOnline, onNetworkChange } from '../../lib/capacitor'
+import { Geolocation } from '@capacitor/geolocation'
 import { WeatherCard } from '../../components/ui/WeatherCard'
 import { supabase } from '../../lib/supabase'
 
@@ -205,15 +206,28 @@ export function HomeScreen() {
 
     const handlePromise = onNetworkChange(connected => setIsOnline(connected))
 
-    if (navigator.permissions) {
-      const stateMap = { granted: 'active', denied: 'denied', prompt: 'unknown' }
-      gpsHandlerRef.current = () => setGpsState(stateMap[permResultRef.current?.state] ?? 'unknown')
-      navigator.permissions.query({ name: 'geolocation' }).then(result => {
-        permResultRef.current = result
-        setGpsState(stateMap[result.state] ?? 'unknown')
-        result.addEventListener('change', gpsHandlerRef.current)
-      }).catch(() => {})
+    const initGPS = async () => {
+      try {
+        let { location } = await Geolocation.checkPermissions()
+        if (location === 'prompt' || location === 'prompt-with-rationale') {
+          const result = await Geolocation.requestPermissions({ permissions: ['location'] })
+          location = result.location
+        }
+        setGpsState(location === 'granted' ? 'active' : location === 'denied' ? 'denied' : 'unknown')
+      } catch {
+        // Web / browser fallback — navigator.permissions is reliable in desktop browsers
+        if (navigator.permissions) {
+          const stateMap = { granted: 'active', denied: 'denied', prompt: 'unknown' }
+          navigator.permissions.query({ name: 'geolocation' }).then(result => {
+            permResultRef.current = result
+            setGpsState(stateMap[result.state] ?? 'unknown')
+            gpsHandlerRef.current = () => setGpsState(stateMap[permResultRef.current?.state] ?? 'unknown')
+            result.addEventListener('change', gpsHandlerRef.current)
+          }).catch(() => {})
+        }
+      }
     }
+    initGPS()
 
     if (navigator.getBattery) {
       batHandlerRef.current = () => { if (batObjectRef.current) setBattery(Math.round(batObjectRef.current.level * 100)) }
@@ -348,10 +362,10 @@ export function HomeScreen() {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <NeonButton variant="red" size="sm" className="flex-1" onClick={() => navigate('/sos/new')}>
+                  <NeonButton noGlow variant="red" size="sm" className="flex-1" onClick={() => navigate('/sos/new')}>
                     Submit SOS Report
                   </NeonButton>
-                  <NeonButton variant="ghost" size="sm" onClick={() => setUnsafeSuggestion(false)}>
+                  <NeonButton noGlow variant="ghost" size="sm" onClick={() => setUnsafeSuggestion(false)}>
                     Dismiss
                   </NeonButton>
                 </div>

@@ -151,6 +151,7 @@ export function VictimAssistant() {
             emergency type, who needs help, and prepare an SOS draft for you to review.
           </p>
           <GlassTextarea
+            noRing
             placeholder={'e.g. "Nakulong kami sa baha, 4 kami, may lola…"'}
             icon={FileText}
             value={input}
@@ -158,7 +159,7 @@ export function VictimAssistant() {
             rows={3}
           />
           <div className="flex gap-2 mt-3">
-            <NeonButton variant="blue" size="md" onClick={analyze} className="flex-1">
+            <NeonButton noGlow variant="blue" size="md" onClick={analyze} className="flex-1">
               <Send size={14} className="mr-1.5" /> Analyze Situation
             </NeonButton>
             {hasSpeech && (
@@ -210,7 +211,7 @@ export function VictimAssistant() {
               className="space-y-4"
             >
               {/* ── AI Incident Card (editable) ───────────────────────────── */}
-              <GlassCard glow>
+              <GlassCard>
                 <div className="flex items-center justify-between mb-3">
                   <p className="text-xs font-semibold text-[#00d4ff] uppercase tracking-wider">
                     AI Interpretation — review &amp; correct
@@ -316,7 +317,7 @@ export function VictimAssistant() {
                   </div>
                 )}
 
-                <NeonButton variant="red" size="lg" onClick={useInSOS} className="w-full mt-4">
+                <NeonButton noGlow variant="red" size="lg" onClick={useInSOS} className="w-full mt-4">
                   Use in SOS Report
                 </NeonButton>
                 <p className="text-[10px] text-slate-500 mt-1.5 text-center">

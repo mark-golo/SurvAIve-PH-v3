@@ -30,7 +30,6 @@ export function LandingAuth() {
               src="/logo.png"
               alt="SurvAIve PH"
               className="w-full h-full object-contain"
-              style={{ filter: 'drop-shadow(0 0 8px rgba(0,212,255,0.8)) drop-shadow(0 0 20px rgba(0,212,255,0.4)) drop-shadow(0 0 40px rgba(0,212,255,0.15))' }}
             />
           </motion.div>
           <h1 className="text-3xl font-black text-white tracking-tight mb-1">

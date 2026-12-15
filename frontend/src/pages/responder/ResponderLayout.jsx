@@ -226,8 +226,7 @@ export function ResponderLayout() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9, y: -8 }}
                 transition={{ duration: 0.2 }}
-                className="pointer-events-auto rounded-2xl border border-[rgba(239,68,68,0.45)] bg-[rgba(12,3,3,0.93)] backdrop-blur-xl shadow-2xl p-4"
-                style={{ boxShadow: '0 0 36px rgba(239,68,68,0.22), 0 8px 32px rgba(0,0,0,0.6)' }}
+                className="pointer-events-auto rounded-2xl border border-[rgba(239,68,68,0.45)] bg-[rgba(12,3,3,0.93)] backdrop-blur-xl p-4"
               >
                 <div className="flex items-center gap-2 mb-1.5">
                   <Bell size={13} className="text-[#ef4444] animate-bounce shrink-0" />
@@ -246,10 +245,10 @@ export function ResponderLayout() {
                 </p>
                 <p className="text-[10px] text-slate-600 mt-0.5">{alert.ts}</p>
                 <div className="flex gap-2 mt-3">
-                  <NeonButton variant="red" size="sm" className="flex-1" onClick={() => acknowledgeAlert(alert.id)}>
+                  <NeonButton noGlow variant="red" size="sm" className="flex-1" onClick={() => acknowledgeAlert(alert.id)}>
                     Acknowledge SOS
                   </NeonButton>
-                  <NeonButton variant="ghost" size="sm" onClick={muteCurrentAlert}>
+                  <NeonButton noGlow variant="ghost" size="sm" onClick={muteCurrentAlert}>
                     Mute
                   </NeonButton>
                 </div>

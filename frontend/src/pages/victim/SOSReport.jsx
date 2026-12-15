@@ -386,7 +386,7 @@ export function SOSReport() {
             <>
               <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[rgba(34,197,94,0.3)] to-[rgba(22,163,74,0.3)]
                               border-2 border-[rgba(34,197,94,0.5)] flex items-center justify-center mx-auto
-                              shadow-[0_0_32px_rgba(34,197,94,0.4)]">
+                              ">
                 <Check size={28} className="text-white" />
               </div>
               <h2 className="text-xl font-black text-white">SOS Delivered</h2>
@@ -418,7 +418,7 @@ export function SOSReport() {
             <>
               <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[rgba(0,212,255,0.3)] to-[rgba(14,165,233,0.3)]
                               border-2 border-[rgba(0,212,255,0.5)] flex items-center justify-center mx-auto
-                              shadow-[0_0_32px_rgba(0,212,255,0.4)]">
+                              ">
                 <Check size={28} className="text-white" />
               </div>
               <h2 className="text-xl font-black text-white">SMS Sent</h2>
@@ -444,7 +444,7 @@ export function SOSReport() {
             <>
               <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[rgba(0,212,255,0.3)] to-[rgba(0,153,255,0.3)]
                               border-2 border-[rgba(0,212,255,0.5)] flex items-center justify-center mx-auto
-                              shadow-[0_0_32px_rgba(0,212,255,0.4)]">
+                              ">
                 <Check size={28} className="text-white" />
               </div>
               <h2 className="text-xl font-black text-white">SMS App Opened</h2>
@@ -469,7 +469,7 @@ export function SOSReport() {
             <>
               <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[rgba(239,68,68,0.3)] to-[rgba(220,38,38,0.3)]
                               border-2 border-[rgba(239,68,68,0.5)] flex items-center justify-center mx-auto
-                              shadow-[0_0_32px_rgba(239,68,68,0.4)]">
+                              ">
                 <Check size={28} className="text-white" />
               </div>
               <h2 className="text-xl font-black text-white">SMS Failed — Saved</h2>
@@ -518,7 +518,7 @@ export function SOSReport() {
             <>
               <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[rgba(245,158,11,0.3)] to-[rgba(217,119,6,0.3)]
                               border-2 border-[rgba(245,158,11,0.5)] flex items-center justify-center mx-auto
-                              shadow-[0_0_32px_rgba(245,158,11,0.4)]">
+                              ">
                 <Check size={28} className="text-white" />
               </div>
               <h2 className="text-xl font-black text-white">SOS Saved</h2>
@@ -542,14 +542,14 @@ export function SOSReport() {
           )}
           <div className="space-y-2 w-full">
             {newSosId && (
-              <NeonButton variant="blue" onClick={() => navigate(`/sos/${newSosId}`)} className="w-full">
+              <NeonButton noGlow variant="blue" onClick={() => navigate(`/sos/${newSosId}`)} className="w-full">
                 Track Response
               </NeonButton>
             )}
-            <NeonButton variant="ghost" onClick={() => navigate('/sos/history')} className="w-full">
+            <NeonButton noGlow variant="ghost" onClick={() => navigate('/sos/history')} className="w-full">
               View My Reports
             </NeonButton>
-            <NeonButton variant="ghost" onClick={() => navigate('/home')} className="w-full">
+            <NeonButton noGlow variant="ghost" onClick={() => navigate('/home')} className="w-full">
               Return to Home
             </NeonButton>
           </div>
@@ -640,7 +640,7 @@ export function SOSReport() {
                         : [...cur, s.value],
                     }
                   })}
-                  className="relative flex flex-col items-center justify-center rounded-xl transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                  className="relative flex flex-col items-center justify-center rounded-xl transition-all duration-200 outline-none"
                   style={{
                     height: '78px',
                     background: active
@@ -649,7 +649,6 @@ export function SOSReport() {
                         ? `linear-gradient(rgba(5,10,24,0.85),rgba(5,10,24,0.85)) padding-box, ${s.gradient} border-box`
                         : `linear-gradient(rgba(255,255,255,0.88),rgba(255,255,255,0.88)) padding-box, ${s.gradient} border-box`,
                     border: active ? '1.5px solid rgba(255,255,255,0.25)' : '1.5px solid transparent',
-                    boxShadow: active ? `0 4px 14px ${s.color}55` : 'none',
                   }}
                 >
                   <s.Icon
@@ -700,6 +699,7 @@ export function SOSReport() {
           </p>
           <div className="space-y-3">
             <GlassInput
+              noRing
               type="number"
               label="Number of People"
               min={1}
@@ -806,6 +806,7 @@ export function SOSReport() {
           )}
 
           <GlassTextarea
+            noRing
             label="Notes (Optional)"
             placeholder="Describe your situation, landmarks, injuries, special needs…"
             icon={FileText}
@@ -854,6 +855,7 @@ export function SOSReport() {
           <div className="space-y-2">
             {isSMSCapable() && (
               <NeonButton
+                noGlow
                 variant="red"
                 size="lg"
                 onClick={() => submit(true)}
@@ -864,6 +866,7 @@ export function SOSReport() {
               </NeonButton>
             )}
             <NeonButton
+              noGlow
               variant={isSMSCapable() ? 'ghost' : 'red'}
               size="lg"
               onClick={() => submit(false)}
@@ -875,6 +878,7 @@ export function SOSReport() {
           </div>
         ) : (
           <NeonButton
+            noGlow
             variant="red"
             size="lg"
             onClick={() => submit(false)}

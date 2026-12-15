@@ -448,6 +448,7 @@ export function RescueDetail() {
 
           {/* Accept Assignment — links this responder to the report */}
           <NeonButton
+            noGlow
             variant={victim?.assigned_responder_id === responderProfile?.id ? 'blue' : 'ghost'}
             onClick={acceptAssignment}
             disabled={submitting || !responderProfile}
@@ -461,6 +462,7 @@ export function RescueDetail() {
 
           {/* Acknowledge SOS — full-width prominence button above the action grid */}
           <NeonButton
+            noGlow
             variant={rescueStatus === 'acknowledged' ? 'orange' : 'ghost'}
             onClick={() => updateStatus('acknowledged')}
             disabled={!canTransition(rescueStatus, 'acknowledged')}
@@ -474,6 +476,7 @@ export function RescueDetail() {
               const allowed = canTransition(rescueStatus, value)
               return (
                 <NeonButton
+                  noGlow
                   key={value}
                   variant={rescueStatus === value ? variant : 'ghost'}
                   onClick={() => allowed && updateStatus(value)}
@@ -513,6 +516,7 @@ export function RescueDetail() {
             )}
           </div>
           <GlassTextarea
+            noRing
             placeholder="Describe the scene, actions taken, equipment used…"
             value={notes}
             onChange={(e) => { setNotes(e.target.value); setNotesDraft(null) }}
@@ -592,6 +596,7 @@ export function RescueDetail() {
         {rescueStatus !== 'rescued' && (
           <>
             <NeonButton
+              noGlow
               variant={submitted ? 'green' : 'violet'}
               onClick={submitReport}
               disabled={submitting}

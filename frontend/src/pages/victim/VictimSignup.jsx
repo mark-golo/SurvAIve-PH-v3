@@ -220,9 +220,9 @@ export function VictimSignup() {
               <GlassCard>
                 <p className="text-xs font-semibold text-[#8b5cf6] uppercase tracking-wider mb-3">Personal Information</p>
                 <div className="space-y-3">
-                  <GlassInput label="Full Name *" placeholder="Juan Dela Cruz"
+                  <GlassInput noRing label="Full Name *" placeholder="Juan Dela Cruz"
                     value={form.name} onChange={(e) => f('name')(e.target.value)} />
-                  <GlassInput label="Contact Number *" placeholder="09XXXXXXXXX"
+                  <GlassInput noRing label="Contact Number *" placeholder="09XXXXXXXXX"
                     icon={Phone} value={form.contact_number}
                     onChange={(e) => f('contact_number')(e.target.value)} />
                 </div>
@@ -247,7 +247,7 @@ export function VictimSignup() {
                     <option value="">Select Barangay</option>
                     {barangays.map(b => <option key={b} value={b}>{b}</option>)}
                   </GlassSelect>
-                  <GlassInput label="Purok / Zone *" placeholder="e.g. Purok 3"
+                  <GlassInput noRing label="Purok / Zone *" placeholder="e.g. Purok 3"
                     value={form.sitio} onChange={(e) => f('sitio')(e.target.value)} />
                 </div>
               </GlassCard>
@@ -255,7 +255,7 @@ export function VictimSignup() {
               <GlassCard>
                 <p className="text-xs font-semibold text-[#8b5cf6] uppercase tracking-wider mb-3">Household</p>
                 <div className="space-y-3">
-                  <GlassInput type="number" label="Number of Household Members" min={1} max={99}
+                  <GlassInput noRing type="number" label="Number of Household Members" min={1} max={99}
                     value={form.household_count} onChange={(e) => f('household_count')(+e.target.value)} />
                   <div>
                     <p className="text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Vulnerabilities</p>
@@ -270,7 +270,7 @@ export function VictimSignup() {
                       ))}
                     </div>
                   </div>
-                  <GlassTextarea label="Known Medical Conditions (Optional)"
+                  <GlassTextarea noRing label="Known Medical Conditions (Optional)"
                     placeholder="e.g. diabetes, hypertension" value={form.medical_conditions}
                     onChange={(e) => f('medical_conditions')(e.target.value)} rows={2} />
                 </div>
@@ -279,20 +279,20 @@ export function VictimSignup() {
               <GlassCard>
                 <p className="text-xs font-semibold text-[#8b5cf6] uppercase tracking-wider mb-3">Emergency Contact</p>
                 <div className="space-y-3">
-                  <GlassInput label="Contact Name *" value={form.emergency_contact_name}
+                  <GlassInput noRing label="Contact Name *" value={form.emergency_contact_name}
                     onChange={(e) => f('emergency_contact_name')(e.target.value)} />
                   <GlassSelect label="Relationship *" value={form.emergency_contact_relationship}
                     onChange={(e) => f('emergency_contact_relationship')(e.target.value)}>
                     <option value="">Select Relationship</option>
                     {RELATIONSHIP_OPTIONS.map(r => <option key={r} value={r}>{r}</option>)}
                   </GlassSelect>
-                  <GlassInput label="Contact Number *" value={form.emergency_contact_number}
+                  <GlassInput noRing label="Contact Number *" value={form.emergency_contact_number}
                     onChange={(e) => f('emergency_contact_number')(e.target.value)} />
                 </div>
               </GlassCard>
 
               {error && <p className="text-xs text-[#ef4444] text-center">{error}</p>}
-              <NeonButton onClick={advanceToPin} className="w-full !shadow-none hover:!shadow-none" size="lg">
+              <NeonButton noGlow onClick={advanceToPin} className="w-full" size="lg">
                 Continue
               </NeonButton>
 
@@ -356,10 +356,11 @@ export function VictimSignup() {
                 {error && <p className="text-xs text-[#ef4444] text-center">{error}</p>}
 
                 <NeonButton
+                  noGlow
                   onClick={advanceToReview}
                   loading={loading}
                   disabled={activePinState.length < 6}
-                  className="w-full !shadow-none hover:!shadow-none">
+                  className="w-full">
                   {pinPhase === 'set' ? 'Confirm PIN' : 'Generate Victim ID'}
                 </NeonButton>
 
@@ -431,7 +432,7 @@ export function VictimSignup() {
 
               {error && <p className="text-xs text-[#ef4444] text-center">{error}</p>}
 
-              <NeonButton onClick={activateAccount} loading={loading} className="w-full !shadow-none hover:!shadow-none" size="lg">
+              <NeonButton noGlow onClick={activateAccount} loading={loading} className="w-full" size="lg">
                 Activate Account
               </NeonButton>
             </motion.div>

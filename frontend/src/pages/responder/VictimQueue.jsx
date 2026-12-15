@@ -109,7 +109,7 @@ export function VictimQueue() {
         subtitle={`${activeQueue.filter(r => r.priority === 'CRITICAL').length} critical · ${activeQueue.length} total`}
         onBack
         rightSlot={
-          <NeonButton size="sm" variant="ghost" onClick={refresh} loading={loading}>
+          <NeonButton noGlow size="sm" variant="ghost" onClick={refresh} loading={loading}>
             <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
           </NeonButton>
         }

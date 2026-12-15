@@ -27,15 +27,13 @@ const priorityColor = { CRITICAL: '#ef4444', HIGH: '#f97316', MODERATE: '#f59e0b
 const numberedIcon = (num, color) => L.divIcon({
   className: '',
   html: `<div style="width:28px;height:28px;background:${color};border:2px solid white;border-radius:50%;
-         display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:12px;
-         box-shadow:0 0 10px ${color}">${num}</div>`,
+         display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:12px">${num}</div>`,
   iconSize: [28, 28], iconAnchor: [14, 14],
 })
 
 const responderIcon = () => L.divIcon({
   className: '',
-  html: `<div style="width:20px;height:20px;background:#00d4ff;border:3px solid white;border-radius:50%;
-         box-shadow:0 0 12px #00d4ff"></div>`,
+  html: `<div style="width:20px;height:20px;background:#00d4ff;border:3px solid white;border-radius:50%"></div>`,
   iconSize: [20, 20], iconAnchor: [10, 10],
 })
 
@@ -44,7 +42,7 @@ const shelterIcon = (status) => {
   return L.divIcon({
     className: '',
     html: `<div style="width:20px;height:20px;background:${color};border:2px solid white;border-radius:5px;
-           display:flex;align-items:center;justify-content:center;box-shadow:0 0 8px ${color};font-size:11px">⛺</div>`,
+           display:flex;align-items:center;justify-content:center;font-size:11px">⛺</div>`,
     iconSize: [20, 20], iconAnchor: [10, 10],
   })
 }
@@ -313,12 +311,12 @@ export function FieldMap() {
       <div className="px-3 pb-2">
         <div className="glass rounded-xl p-3 flex flex-wrap gap-3 items-center">
           <div className="flex items-center gap-1.5">
-            <div className="w-4 h-4 rounded-full bg-[#00d4ff]" style={{ boxShadow: '0 0 6px #00d4ff' }} />
+            <div className="w-4 h-4 rounded-full bg-[#00d4ff]" />
             <span className="text-[10px] text-slate-400">You</span>
           </div>
           {Object.entries(priorityColor).slice(0, 3).map(([k, c]) => (
             <div key={k} className="flex items-center gap-1.5">
-              <div className="w-4 h-4 rounded-full" style={{ background: c, boxShadow: `0 0 6px ${c}` }} />
+              <div className="w-4 h-4 rounded-full" style={{ background: c }} />
               <span className="text-[10px] text-slate-400 capitalize">{k.toLowerCase()}</span>
             </div>
           ))}
@@ -334,7 +332,7 @@ export function FieldMap() {
           )}
           {assigned.length !== activeAssigned.length && (
             <div className="flex items-center gap-1.5">
-              <div className="w-4 h-4 rounded-full bg-[#22c55e]" style={{ boxShadow: '0 0 6px #22c55e' }} />
+              <div className="w-4 h-4 rounded-full bg-[#22c55e]" />
               <span className="text-[10px] text-slate-400">{assigned.length - activeAssigned.length} Rescued</span>
             </div>
           )}
