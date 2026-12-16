@@ -2,7 +2,7 @@
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { Users, AlertTriangle, CheckCircle, Radio, RefreshCw, Shield, X, WifiOff, CalendarDays, ChevronDown, Clock, MapPin } from 'lucide-react'
+import { Users, AlertTriangle, CheckCircle, Radio, RefreshCw, Shield, X, WifiOff, CalendarDays, ChevronDown, Clock, MapPin, Heart } from 'lucide-react'
 import { assessDelay, tierColor, tierLabel } from '../../lib/ai/erdiEngine'
 import { clusterSOS } from '../../lib/kmeans'
 
@@ -401,6 +401,7 @@ export function CommandCenter() {
   const activeCount      = adjustedReports.filter(r => !r.dismissed && r.rescue_status !== 'rescued').length
   const unassignedCount  = adjustedReports.filter(r => r.rescue_status === 'pending' && !r.dismissed).length
   const centersAttention = centers.filter(c => c.status === 'full' || c.status === 'closed').length
+  const inCareCount      = reports.filter(r => r.rescue_status === 'rescued' && r.care_status && !['safe','transferred_to_care'].includes(r.care_status)).length
 
   return (
     <>
@@ -424,12 +425,13 @@ export function CommandCenter() {
 
         {/* ── Top operational summary ──────────────────────────────────────── */}
         <div className="flex items-center gap-2 px-4 py-2.5 border-b border-[rgba(255,255,255,0.08)] shrink-0">
-          <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 flex-1 min-w-0">
+          <div className="grid grid-cols-2 sm:grid-cols-7 gap-2 flex-1 min-w-0">
             {[
               { label: 'Active',      value: activeCount,             icon: AlertTriangle, color: 'var(--neon-blue)'   },
               { label: 'Critical',    value: criticalCount,           icon: Shield,        color: 'var(--neon-red)'    },
               { label: 'Unassigned',  value: unassignedCount,         icon: Clock,         color: 'var(--neon-amber)'  },
               { label: 'Rescued',     value: rescuedCount,            icon: CheckCircle,   color: 'var(--neon-green)'  },
+              { label: 'In Care',     value: inCareCount,             icon: Heart,         color: 'var(--neon-green)'  },
               { label: 'Responders',  value: activeResponders.length, icon: Radio,         color: 'var(--neon-violet)' },
               { label: 'Evac. Attn.', value: centersAttention,        icon: MapPin,        color: 'var(--neon-orange)' },
             ].map(({ label, value, icon: Icon, color }) => (

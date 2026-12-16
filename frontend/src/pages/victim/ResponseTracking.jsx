@@ -94,12 +94,15 @@ function PanToResponder({ lat, lng }) {
   return null
 }
 
+const CARE_STAGE_DONE = ['transport_in_progress','arrived_at_destination','assessment_in_progress','assistance_in_progress','awaiting_safety_confirmation','safe','transferred_to_care']
+const CARE_FINAL = ['safe','transferred_to_care']
+
 function buildTimeline(r, evts) {
   const statusAt = (targetStatus) => {
-    const ev = evts.find(e => e.new_status === targetStatus)
+    const ev = evts.find(e => e.new_status === targetStatus || e.event_type === `care_${targetStatus}`)
     return ev?.created_at ?? null
   }
-  return [
+  const stages = [
     { label: 'SOS Submitted',           done: true,                                  ts: r?.created_at },
     { label: 'Report Received by System',done: !!r?.id,                               ts: r?.created_at },
     { label: 'Agency Acknowledged',      done: !['pending'].includes(r?.rescue_status) || evts.some(e => e.event_type?.includes('acknowledge')), ts: statusAt('acknowledged') },
@@ -108,6 +111,50 @@ function buildTimeline(r, evts) {
     { label: 'Responder On Scene',       done: ['on_scene','rescued','cannot_reach'].includes(r?.rescue_status), ts: statusAt('on_scene') },
     { label: 'Rescue / Assistance Completed', done: r?.rescue_status === 'rescued',  ts: r?.confirmed_at ?? statusAt('rescued') },
   ]
+
+  // Post-rescue care stages — only shown when care has been started
+  if (r?.care_status) {
+    const isTransport = ['hospital','evacuation_center'].includes(r.care_destination_type)
+    const pathwayLabel = {
+      hospital:          'Transport to Hospital',
+      evacuation_center: 'Transfer to Evacuation Center',
+      on_site:           'On-Site Assistance',
+      other:             'Other Assistance / Referral',
+    }[r.care_destination_type] ?? 'Post-Rescue Care'
+    const careEvt = evts.find(e => e.event_type && e.event_type.startsWith('care_transport') || e.event_type?.startsWith('care_on_site') || e.event_type?.startsWith('care_other'))
+    stages.push({ label: pathwayLabel, done: true, ts: careEvt?.created_at ?? null })
+
+    if (isTransport) {
+      stages.push({
+        label: 'Transport in Progress',
+        done: CARE_STAGE_DONE.includes(r.care_status),
+        ts: statusAt('transport_in_progress'),
+      })
+      const dest = r.care_destination_name ? ` at ${r.care_destination_name}` : ' at Destination'
+      stages.push({
+        label: `Arrived${dest}`,
+        done: ['arrived_at_destination','assessment_in_progress','assistance_in_progress','awaiting_safety_confirmation','safe','transferred_to_care'].includes(r.care_status),
+        ts: r.care_arrival_at ?? statusAt('arrived_at_destination'),
+      })
+    }
+
+    stages.push({
+      label: 'Assessment / Assistance in Progress',
+      done: ['assessment_in_progress','assistance_in_progress','awaiting_safety_confirmation','safe','transferred_to_care'].includes(r.care_status),
+      ts: statusAt('assessment_in_progress') ?? statusAt('assistance_in_progress'),
+    })
+    stages.push({
+      label: 'Awaiting Final Safety Confirmation',
+      done: ['awaiting_safety_confirmation','safe','transferred_to_care'].includes(r.care_status),
+      ts: statusAt('awaiting_safety_confirmation'),
+    })
+    stages.push({
+      label: r.care_outcome === 'transferred_to_care' ? 'Transferred to Continuing Care' : 'Victim Declared Safe',
+      done: CARE_FINAL.includes(r.care_status),
+      ts: r.care_confirmed_at ?? statusAt('safe') ?? statusAt('transferred_to_care'),
+    })
+  }
+  return stages
 }
 
 // v2 — IncidentHistory card style
@@ -371,7 +418,7 @@ export function ResponseTracking() {
     () => buildTimeline(report, events),
     // recompute only when the fields buildTimeline actually reads change
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [report?.rescue_status, report?.id, report?.assigned_responder_id, report?.confirmed_at, report?.created_at, events],
+    [report?.rescue_status, report?.id, report?.assigned_responder_id, report?.confirmed_at, report?.created_at, report?.care_status, report?.care_destination_type, report?.care_destination_name, report?.care_arrival_at, report?.care_confirmed_at, report?.care_outcome, events],
   )
 
   return (

@@ -27,7 +27,12 @@ if ($method === 'PUT') {
     $auth = requireAuth(['admin', 'response_agency', 'responder']);
     $body = json_decode(file_get_contents('php://input'), true) ?? [];
 
-    $responderFields = ['rescue_status', 'notes', 'confirmed_by_name', 'confirmed_at'];
+    $careFields = [
+        'care_status', 'care_destination_type', 'care_destination_id',
+        'care_destination_name', 'care_departure_at', 'care_arrival_at',
+        'care_outcome', 'care_confirmed_by', 'care_confirmed_at', 'care_notes',
+    ];
+    $responderFields = array_merge(['rescue_status', 'notes', 'confirmed_by_name', 'confirmed_at'], $careFields);
     $agencyFields    = array_merge($responderFields, [
         'assigned_responder_id', 'dismissed', 'flagged', 'removed_from_view',
         'ai_review_status', 'ai_review_note', 'ai_reviewed_by', 'ai_reviewed_at',
@@ -61,10 +66,26 @@ if ($method === 'PUT') {
         }
     }
 
+    // Validate care_status value if supplied
+    if (array_key_exists('care_status', $body) && $body['care_status'] !== null && $body['care_status'] !== '') {
+        $validCareStatuses = [
+            'transport_to_hospital','transport_to_evacuation','on_site_assistance','other_assistance',
+            'transport_in_progress','arrived_at_destination',
+            'assessment_in_progress','assistance_in_progress',
+            'awaiting_safety_confirmation','safe','transferred_to_care',
+        ];
+        if (!in_array($body['care_status'], $validCareStatuses, true)) {
+            errorResponse('Invalid care_status value', 400);
+        }
+    }
+
     $sets    = [];
     $params  = [];
     foreach ($allowed as $f) {
-        if (array_key_exists($f, $body)) { $sets[] = "$f=?"; $params[] = $body[$f]; }
+        if (array_key_exists($f, $body)) {
+            $sets[]   = "$f=?";
+            $params[] = ($body[$f] === '') ? null : $body[$f];
+        }
     }
     if (!$sets) errorResponse('No fields to update');
 

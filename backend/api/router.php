@@ -82,6 +82,24 @@ function _runPendingMigrations(): void {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
             $db->prepare("INSERT INTO _migrations (name) VALUES (?)")->execute([$nameRf]);
         }
+
+        // ── 2026-12-16: victim care tracking columns ─────────────────────
+        $nameCare = '20261216_add_care_status';
+        $stCare = $db->prepare("SELECT 1 FROM _migrations WHERE name = ?");
+        $stCare->execute([$nameCare]);
+        if (!$stCare->fetch()) {
+            try { $db->exec("ALTER TABLE sos_reports ADD COLUMN IF NOT EXISTS care_status VARCHAR(60) DEFAULT NULL"); } catch (\Throwable) {}
+            try { $db->exec("ALTER TABLE sos_reports ADD COLUMN IF NOT EXISTS care_destination_type VARCHAR(20) DEFAULT NULL"); } catch (\Throwable) {}
+            try { $db->exec("ALTER TABLE sos_reports ADD COLUMN IF NOT EXISTS care_destination_id BIGINT DEFAULT NULL"); } catch (\Throwable) {}
+            try { $db->exec("ALTER TABLE sos_reports ADD COLUMN IF NOT EXISTS care_destination_name VARCHAR(255) DEFAULT NULL"); } catch (\Throwable) {}
+            try { $db->exec("ALTER TABLE sos_reports ADD COLUMN IF NOT EXISTS care_departure_at DATETIME DEFAULT NULL"); } catch (\Throwable) {}
+            try { $db->exec("ALTER TABLE sos_reports ADD COLUMN IF NOT EXISTS care_arrival_at DATETIME DEFAULT NULL"); } catch (\Throwable) {}
+            try { $db->exec("ALTER TABLE sos_reports ADD COLUMN IF NOT EXISTS care_outcome VARCHAR(30) DEFAULT NULL"); } catch (\Throwable) {}
+            try { $db->exec("ALTER TABLE sos_reports ADD COLUMN IF NOT EXISTS care_confirmed_by VARCHAR(255) DEFAULT NULL"); } catch (\Throwable) {}
+            try { $db->exec("ALTER TABLE sos_reports ADD COLUMN IF NOT EXISTS care_confirmed_at DATETIME DEFAULT NULL"); } catch (\Throwable) {}
+            try { $db->exec("ALTER TABLE sos_reports ADD COLUMN IF NOT EXISTS care_notes TEXT DEFAULT NULL"); } catch (\Throwable) {}
+            $db->prepare("INSERT INTO _migrations (name) VALUES (?)")->execute([$nameCare]);
+        }
     } catch (\Throwable $e) {
         // Never break an API request over a migration check
     }

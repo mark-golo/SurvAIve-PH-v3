@@ -14,6 +14,19 @@ import { supabase } from '../../lib/supabase'
 import { getBarangays } from '../../lib/philippineLocations'
 
 const RESCUE_LABEL = { pending: 'Pending', acknowledged: 'Acknowledged', en_route: 'En Route', on_scene: 'On Scene', rescued: 'Rescued', cannot_reach: 'Cannot Reach' }
+const CARE_LABEL = {
+  transport_to_hospital:     'To Hospital',
+  transport_to_evacuation:   'To Evac. Center',
+  on_site_assistance:        'On-Site',
+  other_assistance:          'Other',
+  transport_in_progress:     'In Transit',
+  arrived_at_destination:    'Arrived',
+  assessment_in_progress:    'Assessment',
+  assistance_in_progress:    'In Progress',
+  awaiting_safety_confirmation: 'Awaiting Conf.',
+  safe:                      'Safe',
+  transferred_to_care:       'Transferred',
+}
 
 export function VictimTable() {
   const navigate = useNavigate()
@@ -53,6 +66,7 @@ export function VictimTable() {
         ai_priority_score: r.ai_priority_score ?? 50,
         verified:       !!r.is_verified,
         rescue:         r.rescue_status,
+        care:           r.care_status ?? null,
         lat:            r.lat ?? null,
         lng:            r.lng ?? null,
         flagged:           r.flagged           ?? false,
@@ -78,7 +92,7 @@ export function VictimTable() {
           const r = payload.new
           if (muni && r.municipality !== null && r.municipality !== muni) return
           setData(d => d.map(x => x.id === r.id
-            ? { ...x, rescue: r.rescue_status ?? x.rescue,
+            ? { ...x, rescue: r.rescue_status ?? x.rescue, care: r.care_status ?? x.care,
                 ai_priority_score: r.ai_priority_score ?? x.ai_priority_score,
                 score: (() => {
                   const raw = r.ai_priority_score ?? x.ai_priority_score
@@ -149,6 +163,7 @@ export function VictimTable() {
     { label: 'AI Score', sortKey: 'score' },
     { label: 'Verified', sortKey: null },
     { label: 'Rescue',       sortKey: null },
+    { label: 'Care',         sortKey: null },
     { label: 'Confirmed By', sortKey: null },
     { label: 'Actions',      sortKey: null },
   ]
@@ -367,6 +382,16 @@ export function VictimTable() {
                         r.rescue === 'acknowledged' ? 'bg-[rgba(245,158,11,0.1)] border-[rgba(245,158,11,0.3)] text-[#f59e0b]' :
                         'bg-[rgba(107,114,128,0.1)] border-[rgba(107,114,128,0.3)] text-[#9ca3af]'
                       }`}>{RESCUE_LABEL[r.rescue] ?? '—'}</span>
+                    </td>
+                    <td className="px-4 py-3">
+                      {r.care ? (
+                        <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${
+                          r.care === 'safe'               ? 'bg-[rgba(34,197,94,0.1)] border-[rgba(34,197,94,0.3)] text-[#22c55e]' :
+                          r.care === 'transferred_to_care'? 'bg-[rgba(139,92,246,0.1)] border-[rgba(139,92,246,0.3)] text-[#a78bfa]' :
+                          r.care === 'awaiting_safety_confirmation' ? 'bg-[rgba(249,115,22,0.1)] border-[rgba(249,115,22,0.3)] text-[#f97316]' :
+                          'bg-[rgba(0,212,255,0.1)] border-[rgba(0,212,255,0.3)] text-[#00d4ff]'
+                        }`}>{CARE_LABEL[r.care] ?? r.care}</span>
+                      ) : <span className="text-xs text-slate-600">—</span>}
                     </td>
                     <td className="px-4 py-3">
                       {r.confirmed_by_name

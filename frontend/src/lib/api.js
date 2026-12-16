@@ -1154,6 +1154,11 @@ async function put(path, body = {}) {
     if (!getNetworkOnline()) {
       return await localFetch(`sos/${id}`, { method: 'PUT', body: JSON.stringify(body) })
     }
+    const CARE_FIELDS = [
+      'care_status', 'care_destination_type', 'care_destination_id',
+      'care_destination_name', 'care_departure_at', 'care_arrival_at',
+      'care_outcome', 'care_confirmed_by', 'care_confirmed_at', 'care_notes',
+    ]
     const updatePayload = {}
     if (body.rescue_status !== undefined)         updatePayload.rescue_status = body.rescue_status
     if (body.confirmed_by_name !== undefined)     updatePayload.confirmed_by_name = body.confirmed_by_name
@@ -1165,6 +1170,7 @@ async function put(path, body = {}) {
     if (typeof body.removed_from_view === 'boolean')   updatePayload.removed_from_view = body.removed_from_view
     if (body.status !== undefined)                     updatePayload.status = body.status
     if (body.confirmed_by_role !== undefined)          updatePayload.confirmed_by_role = body.confirmed_by_role
+    CARE_FIELDS.forEach(f => { if (body[f] !== undefined) updatePayload[f] = body[f] === '' ? null : body[f] })
     const supaPayload = { ...updatePayload }
     const [supaResult, phpResult] = await Promise.allSettled([
       supabase.from('sos_reports').update(supaPayload).eq('id', Number(id)).select('id'),
@@ -1397,6 +1403,30 @@ export async function syncLocalStaffToCloud() {
   }
   logActivity('SYNC', 'profiles', 'profiles', null, { synced_count: synced, skipped_count: skipped })
   return { synced, skipped, error: null }
+}
+
+// ── Victim Care Status Update ─────────────────────────────────────────────────
+// Direct Supabase UPDATE + PHP/MySQL mirror for post-rescue care field changes.
+// Care updates don't need the rescue_status transition validation — they operate
+// on a separate care_status column.
+export async function updateCare(sosId, fields) {
+  const payload = {}
+  const CARE_FIELDS = [
+    'care_status', 'care_destination_type', 'care_destination_id',
+    'care_destination_name', 'care_departure_at', 'care_arrival_at',
+    'care_outcome', 'care_confirmed_by', 'care_confirmed_at', 'care_notes',
+  ]
+  CARE_FIELDS.forEach(f => { if (fields[f] !== undefined) payload[f] = fields[f] === '' ? null : fields[f] })
+  if (!Object.keys(payload).length) return { id: sosId }
+
+  if (getNetworkOnline()) {
+    const { error } = await supabase.from('sos_reports').update(payload).eq('id', sosId)
+    if (error) throwErr(error.message ?? 'Care update failed')
+  }
+  // Mirror to XAMPP (offline / hotspot) — fire-and-forget
+  localFetch(`sos/${sosId}`, { method: 'PUT', body: JSON.stringify(payload) }).catch(() => {})
+  logActivity('PUT', 'sos', 'sos_reports', sosId, { care_status: payload.care_status })
+  return { id: sosId }
 }
 
 // ── AI Human Review — blueprint §3.6, §3.8, §6.1 ─────────────────────────────

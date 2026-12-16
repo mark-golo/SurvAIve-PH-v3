@@ -2,13 +2,13 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import { getResponderTheme } from '../../lib/victimTheme'
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { MapPin, Users, Phone, Navigation, CheckCircle, XCircle, AlertTriangle, UserCheck, Home, List, Map, Sparkles, Settings, Radio, Brain, ChevronDown } from 'lucide-react'
+import { MapPin, Users, Phone, Navigation, CheckCircle, XCircle, AlertTriangle, UserCheck, Home, List, Map, Sparkles, Settings, Radio, Brain, ChevronDown, Stethoscope, Truck, Building, Heart, ShieldCheck, ChevronRight } from 'lucide-react'
 import { TopBar, MobileNavBar } from '../../components/ui/NavBar'
 import { GlassCard } from '../../components/ui/GlassCard'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { NeonButton } from '../../components/ui/NeonButton'
 import { GlassTextarea } from '../../components/ui/GlassInput'
-import api, { logActivity, canTransition } from '../../lib/api'
+import api, { logActivity, canTransition, updateCare } from '../../lib/api'
 import { supabase } from '../../lib/supabase'
 import { getNetworkOnline } from '../../lib/capacitor'
 import { Geolocation } from '@capacitor/geolocation'
@@ -34,6 +34,34 @@ const STATUS_MESSAGE = {
   on_scene:     'Responder has arrived on scene',
   rescued:      'Rescue / assistance completed',
   cannot_reach: 'Responder was unable to reach the location',
+}
+
+const CARE_PATHWAYS = [
+  { label: 'Transport to Hospital',       value: 'hospital',           icon: Stethoscope },
+  { label: 'Transfer to Evac. Center',    value: 'evacuation_center',  icon: Building    },
+  { label: 'On-site Assistance',          value: 'on_site',            icon: Heart       },
+  { label: 'Other Assistance/Referral',   value: 'other',              icon: Truck       },
+]
+
+const CARE_STATUS_LABELS = {
+  transport_to_hospital:     'Transport to hospital initiated',
+  transport_to_evacuation:   'Transfer to evacuation center initiated',
+  on_site_assistance:        'On-site assistance started',
+  other_assistance:          'Other assistance/referral started',
+  transport_in_progress:     'Transport in progress',
+  arrived_at_destination:    'Arrived at destination',
+  assessment_in_progress:    'Assessment in progress',
+  assistance_in_progress:    'Assistance in progress',
+  awaiting_safety_confirmation: 'Awaiting final safety confirmation',
+  safe:                      'Victim declared safe',
+  transferred_to_care:       'Transferred to continuing care',
+}
+
+const PATHWAY_INIT_STATUS = {
+  hospital:          'transport_to_hospital',
+  evacuation_center: 'transport_to_evacuation',
+  on_site:           'on_site_assistance',
+  other:             'other_assistance',
 }
 
 const NAV = [
@@ -73,6 +101,16 @@ export function RescueDetail() {
   const [acceptError,  setAcceptError]   = useState(null)
   const [submitError,  setSubmitError]   = useState(null)
 
+  // Care state
+  const [careStatus,   setCareStatus]    = useState(null)
+  const [carePathway,  setCarePathway]   = useState(null)
+  const [careDestName, setCareDestName]  = useState('')
+  const [careDestId,   setCareDestId]    = useState(null)
+  const [careNotes,    setCareNotes]     = useState('')
+  const [evacCenters,  setEvacCenters]   = useState([])
+  const [careSubmitting, setCareSubmitting] = useState(false)
+  const [careError,    setCareError]     = useState(null)
+
   useEffect(() => {
     api.get(`/sos/${id}`)
       .then(row => {
@@ -102,6 +140,10 @@ export function RescueDetail() {
         })
         setRescueStatus(row.rescue_status ?? 'pending')
         setNotes(row.notes || '')
+        setCareStatus(row.care_status ?? null)
+        setCarePathway(row.care_destination_type ?? null)
+        setCareDestName(row.care_destination_name ?? '')
+        setCareDestId(row.care_destination_id ?? null)
       })
       .catch(() => setNotFound(true))
       .finally(() => setDataLoading(false))
@@ -295,6 +337,47 @@ export function RescueDetail() {
       setSubmitError('Submit failed. Please try again.')
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  // Load evacuation centers when responder picks that pathway
+  useEffect(() => {
+    if (carePathway !== 'evacuation_center' || evacCenters.length) return
+    api.get(`/evacuation_centers${victim?.municipality ? `?municipality=${encodeURIComponent(victim.municipality)}` : ''}`)
+      .then(rows => setEvacCenters(Array.isArray(rows) ? rows : []))
+      .catch(() => {})
+  }, [carePathway])
+
+  const doCareUpdate = async (fields) => {
+    if (!victim?.id) return
+    setCareSubmitting(true)
+    setCareError(null)
+    try {
+      await updateCare(victim.id, fields)
+      if (fields.care_status) {
+        setCareStatus(fields.care_status)
+        // Write care event to sos_status_events (best-effort, online only)
+        if (getNetworkOnline()) {
+          supabase.from('sos_status_events').insert({
+            sos_id:              Number(victim.id),
+            event_type:          `care_${fields.care_status}`,
+            old_status:          careStatus,
+            new_status:          fields.care_status,
+            actor_role:          'responder',
+            actor_name_snapshot: responderProfile?.name ?? null,
+            source:              'online',
+            message:             CARE_STATUS_LABELS[fields.care_status] ?? 'Care updated',
+            idempotency_key:     crypto.randomUUID(),
+          }).catch(() => {})
+        }
+      }
+      if (fields.care_destination_name !== undefined) setCareDestName(fields.care_destination_name)
+      if (fields.care_destination_id !== undefined)   setCareDestId(fields.care_destination_id)
+      if (fields.care_destination_type !== undefined) setCarePathway(fields.care_destination_type)
+    } catch (e) {
+      setCareError(e?.message ?? 'Care update failed. Please try again.')
+    } finally {
+      setCareSubmitting(false)
     }
   }
 
@@ -507,6 +590,175 @@ export function RescueDetail() {
             </div>
           )}
         </GlassCard>
+
+        {/* Extended Victim Care — only shown after rescue */}
+        {rescueStatus === 'rescued' && (
+          <GlassCard>
+            <p className="text-xs font-semibold text-[#22c55e] uppercase tracking-wider mb-1">Extended Victim Care</p>
+            <p className="text-[11px] text-slate-500 mb-3">Track post-rescue care and confirm victim safety.</p>
+
+            {/* Complete */}
+            {(careStatus === 'safe' || careStatus === 'transferred_to_care') && (
+              <div className="rounded-xl border border-[rgba(34,197,94,0.3)] bg-[rgba(34,197,94,0.07)] p-4 flex items-start gap-3">
+                <ShieldCheck size={20} className="text-[#22c55e] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-bold text-[#22c55e]">
+                    {careStatus === 'safe' ? 'Victim Declared Safe' : 'Transferred to Continuing Care'}
+                  </p>
+                  {careDestName && <p className="text-xs text-slate-400 mt-0.5">Destination: {careDestName}</p>}
+                </div>
+              </div>
+            )}
+
+            {/* In-progress care: show next-step button */}
+            {careStatus && careStatus !== 'safe' && careStatus !== 'transferred_to_care' && (
+              <div className="space-y-2">
+                <div className="rounded-xl border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.03)] px-3 py-2 mb-3">
+                  <p className="text-[10px] text-slate-500 uppercase tracking-wider">Current Stage</p>
+                  <p className="text-xs text-white font-medium mt-0.5">{CARE_STATUS_LABELS[careStatus] ?? careStatus}</p>
+                  {careDestName && <p className="text-[10px] text-slate-400 mt-0.5">→ {careDestName}</p>}
+                </div>
+
+                {/* Transport pathway progression */}
+                {['transport_to_hospital','transport_to_evacuation'].includes(careStatus) && (
+                  <NeonButton noGlow variant="blue" className="w-full"
+                    disabled={careSubmitting} loading={careSubmitting}
+                    onClick={() => doCareUpdate({ care_status: 'transport_in_progress' })}>
+                    <Truck size={13} className="mr-2" /> Mark Transport in Progress
+                  </NeonButton>
+                )}
+                {careStatus === 'transport_in_progress' && (
+                  <NeonButton noGlow variant="blue" className="w-full"
+                    disabled={careSubmitting} loading={careSubmitting}
+                    onClick={() => doCareUpdate({ care_status: 'arrived_at_destination', care_arrival_at: new Date().toISOString() })}>
+                    <MapPin size={13} className="mr-2" /> Mark Arrived at Destination
+                  </NeonButton>
+                )}
+                {careStatus === 'arrived_at_destination' && (
+                  <NeonButton noGlow variant="orange" className="w-full"
+                    disabled={careSubmitting} loading={careSubmitting}
+                    onClick={() => doCareUpdate({ care_status: 'assessment_in_progress' })}>
+                    <Stethoscope size={13} className="mr-2" /> Begin Assessment
+                  </NeonButton>
+                )}
+                {/* On-site / other pathway */}
+                {['on_site_assistance','other_assistance'].includes(careStatus) && (
+                  <NeonButton noGlow variant="orange" className="w-full"
+                    disabled={careSubmitting} loading={careSubmitting}
+                    onClick={() => doCareUpdate({ care_status: 'assistance_in_progress' })}>
+                    <Heart size={13} className="mr-2" /> Mark Assistance in Progress
+                  </NeonButton>
+                )}
+                {/* Common: assessment/assistance → awaiting confirmation */}
+                {['assessment_in_progress','assistance_in_progress'].includes(careStatus) && (
+                  <NeonButton noGlow variant="orange" className="w-full"
+                    disabled={careSubmitting} loading={careSubmitting}
+                    onClick={() => doCareUpdate({ care_status: 'awaiting_safety_confirmation' })}>
+                    <ChevronRight size={13} className="mr-2" /> Awaiting Safety Confirmation
+                  </NeonButton>
+                )}
+                {/* Final confirmation */}
+                {careStatus === 'awaiting_safety_confirmation' && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <NeonButton noGlow variant="green" size="sm"
+                      disabled={careSubmitting} loading={careSubmitting}
+                      onClick={() => doCareUpdate({ care_status: 'safe', care_outcome: 'safe', care_confirmed_by: responderProfile?.name ?? null, care_confirmed_at: new Date().toISOString() })}>
+                      <ShieldCheck size={12} className="mr-1" /> Victim Safe
+                    </NeonButton>
+                    <NeonButton noGlow variant="blue" size="sm"
+                      disabled={careSubmitting} loading={careSubmitting}
+                      onClick={() => doCareUpdate({ care_status: 'transferred_to_care', care_outcome: 'transferred_to_care', care_confirmed_by: responderProfile?.name ?? null, care_confirmed_at: new Date().toISOString() })}>
+                      <Building size={12} className="mr-1" /> Transfer to Care
+                    </NeonButton>
+                  </div>
+                )}
+                {careError && <p className="text-xs text-[#ef4444]">{careError}</p>}
+              </div>
+            )}
+
+            {/* No care started — pathway selector */}
+            {!careStatus && (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                  {CARE_PATHWAYS.map(({ label, value, icon: Icon }) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => { setCarePathway(value); setCareError(null) }}
+                      className={`p-3 rounded-xl border text-xs font-medium flex flex-col items-center gap-1.5 transition-all text-center leading-tight ${
+                        carePathway === value
+                          ? 'border-[rgba(34,197,94,0.5)] bg-[rgba(34,197,94,0.1)] text-[#22c55e]'
+                          : 'border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.03)] text-slate-400'
+                      }`}
+                    >
+                      <Icon size={16} />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {carePathway === 'hospital' && (
+                  <input
+                    className="w-full bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[rgba(34,197,94,0.4)]"
+                    placeholder="Hospital name…"
+                    value={careDestName}
+                    onChange={e => setCareDestName(e.target.value)}
+                  />
+                )}
+                {carePathway === 'evacuation_center' && (
+                  <select
+                    className="w-full bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[rgba(34,197,94,0.4)]"
+                    value={careDestId ?? ''}
+                    onChange={e => {
+                      const sel = evacCenters.find(c => String(c.id) === e.target.value)
+                      setCareDestId(sel ? sel.id : null)
+                      setCareDestName(sel ? sel.name : '')
+                    }}
+                  >
+                    <option value="">Select evacuation center…</option>
+                    {evacCenters.map(c => (
+                      <option key={c.id} value={c.id}>{c.name} ({c.barangay})</option>
+                    ))}
+                  </select>
+                )}
+                {(carePathway === 'on_site' || carePathway === 'other') && (
+                  <input
+                    className="w-full bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[rgba(34,197,94,0.4)]"
+                    placeholder="Description of assistance…"
+                    value={careDestName}
+                    onChange={e => setCareDestName(e.target.value)}
+                  />
+                )}
+                {carePathway && (
+                  <input
+                    className="w-full bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[rgba(34,197,94,0.4)]"
+                    placeholder="Notes (optional)…"
+                    value={careNotes}
+                    onChange={e => setCareNotes(e.target.value)}
+                  />
+                )}
+
+                {carePathway && (
+                  <NeonButton
+                    noGlow variant="green" className="w-full"
+                    disabled={careSubmitting} loading={careSubmitting}
+                    onClick={() => doCareUpdate({
+                      care_status:            PATHWAY_INIT_STATUS[carePathway],
+                      care_destination_type:  carePathway,
+                      care_destination_name:  careDestName || null,
+                      care_destination_id:    careDestId,
+                      care_departure_at:      ['hospital','evacuation_center'].includes(carePathway) ? new Date().toISOString() : null,
+                      care_notes:             careNotes || null,
+                    })}
+                  >
+                    <ChevronRight size={13} className="mr-2" /> Begin Care Journey
+                  </NeonButton>
+                )}
+                {careError && <p className="text-xs text-[#ef4444]">{careError}</p>}
+              </div>
+            )}
+          </GlassCard>
+        )}
 
         {/* Field notes */}
         <GlassCard>
