@@ -401,7 +401,7 @@ export function CommandCenter() {
   const activeCount      = adjustedReports.filter(r => !r.dismissed && r.rescue_status !== 'rescued').length
   const unassignedCount  = adjustedReports.filter(r => r.rescue_status === 'pending' && !r.dismissed).length
   const centersAttention = centers.filter(c => c.status === 'full' || c.status === 'closed').length
-  const inCareCount      = reports.filter(r => r.rescue_status === 'rescued' && r.care_status && !['safe','transferred_to_care'].includes(r.care_status)).length
+  const inCareCount      = adjustedReports.filter(r => !r.dismissed && r.rescue_status === 'rescued' && r.care_status && !['safe','transferred_to_care'].includes(r.care_status)).length
 
   return (
     <>
