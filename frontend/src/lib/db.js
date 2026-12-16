@@ -113,7 +113,10 @@ export const db = {
 
   async getPendingSOS() {
     const database = await getDB()
-    return database.getAllFromIndex('sos_queue', 'synced', false)
+    // Booleans are not valid IndexedDB keys, so querying the 'synced' index throws
+    // DataError. Read the queue and filter here instead.
+    const all = await database.getAll('sos_queue')
+    return all.filter(r => !r.synced)
   },
 
   async getSMSPendingSOS() {

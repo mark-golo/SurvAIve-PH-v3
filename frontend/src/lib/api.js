@@ -904,7 +904,7 @@ async function post(path, body = {}) {
       removed_from_view:  false,
     }
 
-    let { error } = await supabase.from('sos_reports').insert(_extPayload)
+    let { error, status } = await supabase.from('sos_reports').insert(_extPayload)
     // If any column is missing from the Supabase schema cache, retry with core-only payload.
     if (error && (
       error.code === 'PGRST204' ||
@@ -912,12 +912,14 @@ async function post(path, body = {}) {
       String(error.message).includes('Could not find')
     )) {
       console.warn('[SOS INSERT] schema fallback — retrying core-only:', error.message)
-      ;({ error } = await supabase.from('sos_reports').insert(_corePayload))
+      ;({ error, status } = await supabase.from('sos_reports').insert(_corePayload))
     }
     // No .select() — anon victims cannot read back rows via RLS (avoids false RETURNING error).
     if (error) {
       console.error('[SOS INSERT] Supabase error:', error.code, error.message, error.details)
-      sbThrow(error)
+      // Keep the real HTTP status (0 = network failure, 409 = duplicate sos_dedup_id) so
+      // drainOfflineQueue can tell "retry later" and "already saved" from a rejected report.
+      throwErr(error.message ?? 'Database error', status)
     }
     // Best-effort: retrieve the integer ID for the "Track Response" link.
     // Works for OTP-authenticated victims (Supabase session present); returns null for anon.
