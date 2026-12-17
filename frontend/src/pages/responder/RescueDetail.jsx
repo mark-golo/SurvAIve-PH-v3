@@ -621,21 +621,21 @@ export function RescueDetail() {
 
                 {/* Transport pathway progression */}
                 {['transport_to_hospital','transport_to_evacuation'].includes(careStatus) && (
-                  <NeonButton noGlow variant="blue" className="w-full"
+                  <NeonButton noGlow variant="blue" className="w-full flex items-center justify-center"
                     disabled={careSubmitting} loading={careSubmitting}
                     onClick={() => doCareUpdate({ care_status: 'transport_in_progress' })}>
                     <Truck size={13} className="mr-2" /> Mark Transport in Progress
                   </NeonButton>
                 )}
                 {careStatus === 'transport_in_progress' && (
-                  <NeonButton noGlow variant="blue" className="w-full"
+                  <NeonButton noGlow variant="blue" className="w-full flex items-center justify-center"
                     disabled={careSubmitting} loading={careSubmitting}
                     onClick={() => doCareUpdate({ care_status: 'arrived_at_destination', care_arrival_at: new Date().toISOString() })}>
                     <MapPin size={13} className="mr-2" /> Mark Arrived at Destination
                   </NeonButton>
                 )}
                 {careStatus === 'arrived_at_destination' && (
-                  <NeonButton noGlow variant="orange" className="w-full"
+                  <NeonButton noGlow variant="orange" className="w-full flex items-center justify-center"
                     disabled={careSubmitting} loading={careSubmitting}
                     onClick={() => doCareUpdate({ care_status: 'assessment_in_progress' })}>
                     <Stethoscope size={13} className="mr-2" /> Begin Assessment
@@ -643,7 +643,7 @@ export function RescueDetail() {
                 )}
                 {/* On-site / other pathway */}
                 {['on_site_assistance','other_assistance'].includes(careStatus) && (
-                  <NeonButton noGlow variant="orange" className="w-full"
+                  <NeonButton noGlow variant="orange" className="w-full flex items-center justify-center"
                     disabled={careSubmitting} loading={careSubmitting}
                     onClick={() => doCareUpdate({ care_status: 'assistance_in_progress' })}>
                     <Heart size={13} className="mr-2" /> Mark Assistance in Progress
@@ -651,7 +651,7 @@ export function RescueDetail() {
                 )}
                 {/* Common: assessment/assistance → awaiting confirmation */}
                 {['assessment_in_progress','assistance_in_progress'].includes(careStatus) && (
-                  <NeonButton noGlow variant="orange" className="w-full"
+                  <NeonButton noGlow variant="orange" className="w-full flex items-center justify-center"
                     disabled={careSubmitting} loading={careSubmitting}
                     onClick={() => doCareUpdate({ care_status: 'awaiting_safety_confirmation' })}>
                     <ChevronRight size={13} className="mr-2" /> Awaiting Safety Confirmation
@@ -660,12 +660,12 @@ export function RescueDetail() {
                 {/* Final confirmation */}
                 {careStatus === 'awaiting_safety_confirmation' && (
                   <div className="grid grid-cols-2 gap-2">
-                    <NeonButton noGlow variant="green" size="sm"
+                    <NeonButton noGlow variant="green" size="sm" className="flex items-center justify-center"
                       disabled={careSubmitting} loading={careSubmitting}
                       onClick={() => doCareUpdate({ care_status: 'safe', care_outcome: 'safe', care_confirmed_by: responderProfile?.name ?? null, care_confirmed_at: new Date().toISOString() })}>
                       <ShieldCheck size={12} className="mr-1" /> Victim Safe
                     </NeonButton>
-                    <NeonButton noGlow variant="blue" size="sm"
+                    <NeonButton noGlow variant="blue" size="sm" className="flex items-center justify-center"
                       disabled={careSubmitting} loading={careSubmitting}
                       onClick={() => doCareUpdate({ care_status: 'transferred_to_care', care_outcome: 'transferred_to_care', care_confirmed_by: responderProfile?.name ?? null, care_confirmed_at: new Date().toISOString() })}>
                       <Building size={12} className="mr-1" /> Transfer to Care
@@ -740,7 +740,7 @@ export function RescueDetail() {
 
                 {carePathway && (
                   <NeonButton
-                    noGlow variant="green" className="w-full"
+                    noGlow variant="green" className="w-full flex items-center justify-center"
                     disabled={careSubmitting} loading={careSubmitting}
                     onClick={() => doCareUpdate({
                       care_status:            PATHWAY_INIT_STATUS[carePathway],
