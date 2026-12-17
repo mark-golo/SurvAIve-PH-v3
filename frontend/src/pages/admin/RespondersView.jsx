@@ -137,13 +137,13 @@ function TrackingPanel({ r, td }) {
   const displayEvts = showAllEvents ? td.events : td.events.slice(0, 8)
 
   return (
-    <div className="mt-2 rounded-xl border border-[rgba(0,212,255,0.2)] bg-[rgba(0,0,0,0.25)] overflow-hidden">
+    <div className="mt-2 rounded-xl border border-gray-200 bg-white overflow-hidden">
 
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-[rgba(255,255,255,0.06)]">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
         <div className="flex items-center gap-2">
-          <Activity size={11} className="text-[#00d4ff]" />
-          <span className="text-[11px] font-semibold text-[#00d4ff]">
+          <Activity size={11} className="text-[#0ea5e9]" />
+          <span className="text-[11px] font-semibold text-[#0ea5e9]">
             Live Tracking — #{r.id}
           </span>
         </div>
@@ -152,7 +152,7 @@ function TrackingPanel({ r, td }) {
             {freshChip.label}
           </span>
           {td.responder?.last_seen_at && (
-            <span className="text-[9px] text-slate-500">
+            <span className="text-[9px] text-gray-500">
               Updated {formatLastSeen(td.responder.last_seen_at)}
             </span>
           )}
@@ -198,13 +198,13 @@ function TrackingPanel({ r, td }) {
             </MapContainer>
           ) : (
             <div className="flex flex-col items-center justify-center gap-2 text-center px-4" style={{ minHeight: '160px' }}>
-              <MapPin size={20} className="text-slate-600" />
-              <p className="text-xs text-slate-500">Location not available</p>
+              <MapPin size={20} className="text-gray-400" />
+              <p className="text-xs text-gray-500">Location not available</p>
               {td.responder?.last_seen_at && (
-                <p className="text-[10px] text-slate-600">Last seen {formatLastSeen(td.responder.last_seen_at)}</p>
+                <p className="text-[10px] text-gray-400">Last seen {formatLastSeen(td.responder.last_seen_at)}</p>
               )}
               {!r.assigned_responder_id && (
-                <p className="text-[10px] text-slate-600">No responder assigned yet</p>
+                <p className="text-[10px] text-gray-400">No responder assigned yet</p>
               )}
             </div>
           )}
@@ -212,19 +212,19 @@ function TrackingPanel({ r, td }) {
 
         {/* Stage progress + event log */}
         <div
-          className="lg:w-56 xl:w-64 border-t lg:border-t-0 lg:border-l border-[rgba(255,255,255,0.06)] overflow-y-auto"
+          className="lg:w-56 xl:w-64 border-t lg:border-t-0 lg:border-l border-gray-200 overflow-y-auto"
           style={{ maxHeight: '280px' }}
         >
           {/* Timeline */}
           <div className="px-3 pt-3 pb-2">
-            <p className="text-[9px] font-semibold text-slate-500 uppercase tracking-wider mb-2">Progress</p>
+            <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Progress</p>
             <div className="space-y-1.5">
               {timeline.map((s, i) => (
                 <div key={i} className="flex items-start gap-2">
-                  <div className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${s.done ? 'bg-[#22c55e]' : 'bg-slate-700'}`} />
+                  <div className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${s.done ? 'bg-[#22c55e]' : 'bg-gray-300'}`} />
                   <div className="flex-1 min-w-0">
-                    <p className={`text-[10px] font-medium leading-tight ${s.done ? 'text-white' : 'text-slate-600'}`}>{s.label}</p>
-                    {s.ts && <p className="text-[9px] text-slate-600">{fmtEvtTime(s.ts)}</p>}
+                    <p className={`text-[10px] font-medium leading-tight ${s.done ? 'text-gray-800' : 'text-gray-400'}`}>{s.label}</p>
+                    {s.ts && <p className="text-[9px] text-gray-400">{fmtEvtTime(s.ts)}</p>}
                   </div>
                 </div>
               ))}
@@ -233,15 +233,15 @@ function TrackingPanel({ r, td }) {
 
           {/* Event log */}
           {td.events.length > 0 && (
-            <div className="px-3 pb-3 pt-2 border-t border-[rgba(255,255,255,0.05)]">
-              <p className="text-[9px] font-semibold text-slate-500 uppercase tracking-wider mb-2">Activity Log</p>
+            <div className="px-3 pb-3 pt-2 border-t border-gray-100">
+              <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Activity Log</p>
               <div className="space-y-1.5">
                 {displayEvts.map(ev => (
                   <div key={ev.id} className="flex items-start gap-1.5">
-                    <div className="w-1.5 h-1.5 rounded-full bg-slate-700 mt-0.5 shrink-0" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-gray-300 mt-0.5 shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-[10px] text-slate-300 leading-tight">{EVT_LABEL[ev.event_type] ?? ev.message ?? ev.event_type}</p>
-                      <p className="text-[9px] text-slate-600">{ev.actor_name_snapshot ?? ev.actor_role ?? '—'} · {fmtEvtTime(ev.created_at)}</p>
+                      <p className="text-[10px] text-gray-700 leading-tight">{EVT_LABEL[ev.event_type] ?? ev.message ?? ev.event_type}</p>
+                      <p className="text-[9px] text-gray-400">{ev.actor_name_snapshot ?? ev.actor_role ?? '—'} · {fmtEvtTime(ev.created_at)}</p>
                     </div>
                   </div>
                 ))}
@@ -249,7 +249,7 @@ function TrackingPanel({ r, td }) {
               {td.events.length > 8 && (
                 <button
                   onClick={() => setShowAllEvents(v => !v)}
-                  className="mt-1.5 text-[10px] text-slate-500 hover:text-[#00d4ff] transition-colors"
+                  className="mt-1.5 text-[10px] text-gray-400 hover:text-[#0ea5e9] transition-colors"
                 >
                   {showAllEvents ? 'Show less' : `+${td.events.length - 8} more events`}
                 </button>
