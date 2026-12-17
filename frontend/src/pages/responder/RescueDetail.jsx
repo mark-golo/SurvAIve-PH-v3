@@ -586,7 +586,7 @@ export function RescueDetail() {
                 <StatusBadge status="ACCEPTED" />
               )}
               <StatusBadge status={rescueStatus.toUpperCase().replace('_', ' ')} pulse={rescueStatus === 'en_route'} />
-              {elapsed && <p className="text-xs text-slate-500">On scene {elapsed}s</p>}
+              {elapsed !== null && elapsed > 0 && <p className="text-xs text-slate-500">On scene {elapsed}s</p>}
             </div>
           )}
         </GlassCard>
