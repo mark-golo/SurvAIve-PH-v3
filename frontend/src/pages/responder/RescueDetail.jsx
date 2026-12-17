@@ -368,7 +368,7 @@ export function RescueDetail() {
             source:              'online',
             message:             CARE_STATUS_LABELS[fields.care_status] ?? 'Care updated',
             idempotency_key:     crypto.randomUUID(),
-          }).catch(() => {})
+          }).then(null, () => {})
         }
       }
       if (fields.care_destination_name !== undefined) setCareDestName(fields.care_destination_name)

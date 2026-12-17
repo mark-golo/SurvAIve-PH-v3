@@ -733,7 +733,7 @@ export function ResponseTracking() {
                         ) : (
                           <div className="w-5 h-5 rounded-full border-2 border-slate-700 bg-[rgba(255,255,255,0.03)]" />
                         )}
-                        {i < 6 && <div className={`w-0.5 h-5 mt-1 ${done ? 'bg-green-800' : 'bg-slate-800'}`} />}
+                        {i < timeline.length - 1 && <div className={`w-0.5 h-5 mt-1 ${done ? 'bg-green-500' : 'bg-slate-800'}`} />}
                       </div>
                       <div className="flex-1 pb-2">
                         <p className={`text-sm font-medium ${done ? 'text-white' : 'text-slate-600'}`}>{label}</p>
