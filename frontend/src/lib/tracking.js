@@ -78,15 +78,43 @@ export function checkMilestones(prevMeters, currMeters, announcedSet) {
 /**
  * Speak text with the device's built-in TTS.
  * No-op if the Web Speech API is unavailable.
+ *
+ * Fixes applied vs. the broken original:
+ *  1. Use 'en-US' instead of 'en-PH' — en-PH is not present on most Android
+ *     devices / desktop browsers and causes the utterance to be silently dropped.
+ *  2. Explicitly select a matching voice — without u.voice the browser tries to
+ *     auto-match by lang; if no voice is found it silently discards the utterance.
+ *  3. Defer speaking until voiceschanged fires when getVoices() returns [] —
+ *     Capacitor Android WebView loads voices asynchronously on first access.
  */
 export function speak(text, lang = 'en') {
   if (typeof window === 'undefined' || !window.speechSynthesis) return
-  window.speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  u.lang   = lang === 'fil' || lang === 'bis' ? 'fil-PH' : 'en-PH'
-  u.rate   = 0.95
-  u.volume = 1
-  window.speechSynthesis.speak(u)
+  const bcp47 = (lang === 'fil' || lang === 'bis') ? 'fil-PH' : 'en-US'
+
+  const doSpeak = () => {
+    window.speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang   = bcp47
+    u.rate   = 0.95
+    u.volume = 1
+    // Explicit voice selection is required on Android WebView
+    const voices = window.speechSynthesis.getVoices()
+    const match  = voices.find(v => v.lang === bcp47)
+               ?? voices.find(v => v.lang.startsWith(bcp47.split('-')[0]))
+    if (match) u.voice = match
+    window.speechSynthesis.speak(u)
+  }
+
+  if (window.speechSynthesis.getVoices().length > 0) {
+    doSpeak()
+  } else {
+    // Voices load asynchronously in Capacitor Android WebView
+    const handler = () => {
+      window.speechSynthesis.removeEventListener('voiceschanged', handler)
+      doSpeak()
+    }
+    window.speechSynthesis.addEventListener('voiceschanged', handler)
+  }
 }
 
 /**
