@@ -17,6 +17,20 @@ const RESCUE_STATUS = {
   cannot_reach: { label: 'Cannot Reach', color: 'var(--neon-red)', bg: 'rgba(239,68,68,0.15)'   },
 }
 
+const CARE_LABEL = {
+  transport_to_hospital:        'Transport → Hospital',
+  transport_to_evacuation:      'Transport → Evac. Center',
+  on_site_assistance:           'On-Site Assistance',
+  other_assistance:             'Other Assistance',
+  transport_in_progress:        'In Transit',
+  arrived_at_destination:       'Arrived at Destination',
+  assessment_in_progress:       'Assessment in Progress',
+  assistance_in_progress:       'Assistance in Progress',
+  awaiting_safety_confirmation: 'Awaiting Safety Conf.',
+  safe:                         'Victim Declared Safe',
+  transferred_to_care:          'Transferred to Care',
+}
+
 export function RespondersView() {
   const { scope } = useAuthStore()
   const muni = scope?.municipality
@@ -82,7 +96,7 @@ export function RespondersView() {
             : r.rescue_status
           setSosReports(prev => prev.map(x =>
             x.id === r.id
-              ? { ...x, rescue_status: derivedStatus, notes: r.notes, assigned_responder_id: r.assigned_responder_id, confirmed_by_name: r.confirmed_by_name, confirmed_at: r.confirmed_at }
+              ? { ...x, rescue_status: derivedStatus, notes: r.notes, assigned_responder_id: r.assigned_responder_id, confirmed_by_name: r.confirmed_by_name, confirmed_at: r.confirmed_at, care_status: r.care_status ?? null, care_destination_name: r.care_destination_name ?? null }
               : x
           ))
         }
@@ -121,6 +135,11 @@ export function RespondersView() {
   const filteredReports = sortedReports.filter(r => {
     const dateStr = (r.created_at ?? '').slice(0, 10)
     if (dateStr < fromDate || dateStr > toDate) return false
+    if (statusFilter === 'in_care') {
+      return r.rescue_status === 'rescued'
+        && r.care_status
+        && !['safe', 'transferred_to_care'].includes(r.care_status)
+    }
     if (statusFilter !== 'all' && (r.rescue_status ?? 'pending') !== statusFilter) return false
     return true
   })
@@ -167,6 +186,7 @@ export function RespondersView() {
               { key: 'en_route',     label: 'En Route' },
               { key: 'on_scene',     label: 'On Scene' },
               { key: 'rescued',      label: 'Rescued' },
+              { key: 'in_care',      label: 'In Care' },
               { key: 'cannot_reach', label: 'Cannot Reach' },
             ].map(({ key, label }) => (
               <button key={key} onClick={() => setStatusFilter(key)}
@@ -189,12 +209,27 @@ export function RespondersView() {
               <div key={r.id} style={{ position: 'relative', zIndex: openDropdown === r.id ? 10 : 'auto' }} className="glass rounded-xl p-3 mb-2 border border-[rgba(255,255,255,0.06)] hover:border-[rgba(255,255,255,0.12)] transition-colors">
                 <div className="flex items-center justify-between mb-1">
                   <p className="text-sm font-semibold text-white truncate pr-2">{r.name ?? 'Anonymous'}</p>
-                  <span
-                    className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0"
-                    style={{ color: rs.color, background: rs.bg }}
-                  >
-                    {rs.label}
-                  </span>
+                  <div className="flex flex-col items-end gap-0.5 shrink-0">
+                    <span
+                      className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                      style={{ color: rs.color, background: rs.bg }}
+                    >
+                      {rs.label}
+                    </span>
+                    {r.care_status && (
+                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                        ['safe', 'transferred_to_care'].includes(r.care_status)
+                          ? 'text-[#22c55e] bg-[rgba(34,197,94,0.15)]'
+                          : 'text-[#f59e0b] bg-[rgba(245,158,11,0.12)]'
+                      }`}>
+                        {CARE_LABEL[r.care_status] ?? r.care_status}
+                      </span>
+                    )}
+                    {r.care_destination_name && r.care_status
+                      && !['safe', 'transferred_to_care'].includes(r.care_status) && (
+                      <span className="text-[9px] text-slate-500">→ {r.care_destination_name}</span>
+                    )}
+                  </div>
                 </div>
                 <p className="text-[10px] text-slate-500">{r.barangay}{r.municipality ? ` · ${r.municipality}` : ''}</p>
                 <div className="mt-2 flex items-center gap-2">
