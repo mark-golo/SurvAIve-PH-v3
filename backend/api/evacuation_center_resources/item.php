@@ -7,7 +7,8 @@ $id     = (int)$_GET['id'];
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
-    $stmt = $db->prepare("SELECT id, center_id, resource_name, quantity_available, unit, availability_status, last_updated_at
+    $stmt = $db->prepare("SELECT id, center_id, resource_name, category, quantity, quantity_available,
+                                 unit, min_threshold, notes, availability_status, last_updated_at
             FROM evacuation_center_resources WHERE id=?");
     $stmt->execute([$id]);
     $row = $stmt->fetch();
@@ -16,13 +17,18 @@ if ($method === 'GET') {
 }
 
 if ($method === 'PUT') {
-    requireAuth('admin');
+    requireAuth(['admin', 'superadmin', 'camp_manager']);
     $body    = json_decode(file_get_contents('php://input'), true) ?? [];
-    $allowed = ['resource_name', 'quantity_available', 'unit', 'availability_status'];
     $sets    = [];
     $params  = [];
-    foreach ($allowed as $f) {
+    foreach (['resource_name', 'category', 'unit', 'min_threshold', 'notes', 'availability_status'] as $f) {
         if (array_key_exists($f, $body)) { $sets[] = "$f=?"; $params[] = $body[$f]; }
+    }
+    // Keep quantity and quantity_available in sync
+    if (array_key_exists('quantity', $body) || array_key_exists('quantity_available', $body)) {
+        $qty = (int)($body['quantity'] ?? $body['quantity_available']);
+        $sets[] = 'quantity=?';         $params[] = $qty;
+        $sets[] = 'quantity_available=?'; $params[] = $qty;
     }
     if (!$sets) errorResponse('No fields to update');
     $params[] = $id;
@@ -31,7 +37,7 @@ if ($method === 'PUT') {
 }
 
 if ($method === 'DELETE') {
-    requireAuth('admin');
+    requireAuth(['admin', 'superadmin', 'camp_manager']);
     $db->prepare("DELETE FROM evacuation_center_resources WHERE id=?")->execute([$id]);
     jsonResponse(['success' => true]);
 }

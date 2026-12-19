@@ -196,6 +196,20 @@ function _runPendingMigrations(): void {
 
             $db->prepare("INSERT INTO _migrations (name) VALUES (?)")->execute([$nameCM]);
         }
+
+        // ── 2026-12-19: evacuation_center_resources camp-manager columns ─────
+        $nameECR = '20261219_ecr_camp_manager_columns';
+        $stECR = $db->prepare("SELECT 1 FROM _migrations WHERE name = ?");
+        $stECR->execute([$nameECR]);
+        if (!$stECR->fetch()) {
+            try { $db->exec("ALTER TABLE evacuation_center_resources ADD COLUMN IF NOT EXISTS category VARCHAR(50) NOT NULL DEFAULT 'other'"); } catch (\Throwable) {}
+            try { $db->exec("ALTER TABLE evacuation_center_resources ADD COLUMN IF NOT EXISTS quantity INT NOT NULL DEFAULT 0"); } catch (\Throwable) {}
+            try { $db->exec("ALTER TABLE evacuation_center_resources ADD COLUMN IF NOT EXISTS min_threshold INT NOT NULL DEFAULT 0"); } catch (\Throwable) {}
+            try { $db->exec("ALTER TABLE evacuation_center_resources ADD COLUMN IF NOT EXISTS notes TEXT NULL"); } catch (\Throwable) {}
+            // Backfill quantity from quantity_available for existing rows
+            try { $db->exec("UPDATE evacuation_center_resources SET quantity = quantity_available WHERE quantity = 0 AND quantity_available > 0"); } catch (\Throwable) {}
+            $db->prepare("INSERT INTO _migrations (name) VALUES (?)")->execute([$nameECR]);
+        }
     } catch (\Throwable $e) {
         // Never break an API request over a migration check
     }
@@ -220,6 +234,7 @@ $routes = [
   'evacuation_center_checkins'       => __DIR__ . '/evacuation_center_checkins/index.php',
   'evacuation_center_checkouts'      => __DIR__ . '/evacuation_center_checkouts/index.php',
   'evacuation_center_occupancy_events' => __DIR__ . '/evacuation_center_occupancy_events/index.php',
+  'evacuation_center_resources'      => __DIR__ . '/evacuation_center_resources/index.php',
   'analytics'     => __DIR__ . '/analytics/index.php',
   'feedback'      => __DIR__ . '/feedback/index.php',
   'sync'               => __DIR__ . '/sync/index.php',
@@ -294,6 +309,12 @@ if (preg_match('#^evacuation_centers/(\d+)$#', $path, $m)) {
 if (preg_match('#^evacuation_center_checkins/(\d+)$#', $path, $m)) {
   $_GET['id'] = $m[1];
   require __DIR__ . '/evacuation_center_checkins/item.php';
+  exit;
+}
+
+if (preg_match('#^evacuation_center_resources/(\d+)$#', $path, $m)) {
+  $_GET['id'] = $m[1];
+  require __DIR__ . '/evacuation_center_resources/item.php';
   exit;
 }
 

@@ -50,9 +50,22 @@ if ($method === 'GET') {
 
     // summary=1 returns aggregated totals only
     if (!empty($_GET['summary'])) {
-        $sql = "SELECT COUNT(*) AS total_evacuees,
-                       SUM(er.household_size) AS total_household_members,
-                       SUM(CASE WHEN er.departure_at IS NULL THEN 1 ELSE 0 END) AS currently_registered
+        $sql = "SELECT
+                  COUNT(*)                                                               AS total_evacuees,
+                  SUM(er.household_size)                                                AS total_household_members,
+                  SUM(CASE WHEN er.departure_at IS NULL THEN 1 ELSE 0 END)             AS total_registered,
+                  SUM(CASE WHEN DATE(er.arrival_at) = CURDATE()
+                           AND er.departure_at IS NULL THEN 1 ELSE 0 END)              AS arrivals_today,
+                  SUM(CASE WHEN DATE(er.departure_at) = CURDATE() THEN 1 ELSE 0 END)  AS departures_today,
+                  SUM(CASE WHEN er.departure_at IS NULL THEN er.needs_food        ELSE 0 END) AS needs_food,
+                  SUM(CASE WHEN er.departure_at IS NULL THEN er.needs_water       ELSE 0 END) AS needs_water,
+                  SUM(CASE WHEN er.departure_at IS NULL THEN er.needs_medical     ELSE 0 END) AS needs_medical,
+                  SUM(CASE WHEN er.departure_at IS NULL THEN er.needs_psychosocial ELSE 0 END) AS needs_psychosocial,
+                  SUM(CASE WHEN er.departure_at IS NULL THEN er.needs_clothing    ELSE 0 END) AS needs_clothing,
+                  SUM(CASE WHEN er.departure_at IS NULL THEN er.needs_bedding     ELSE 0 END) AS needs_bedding,
+                  SUM(CASE WHEN er.departure_at IS NULL THEN er.needs_hygiene     ELSE 0 END) AS needs_hygiene,
+                  SUM(CASE WHEN er.departure_at IS NULL AND er.needs_other IS NOT NULL
+                           AND er.needs_other != '' THEN 1 ELSE 0 END)             AS needs_other_count
                 FROM evacuee_registrations er
                 LEFT JOIN evacuation_centers ec ON ec.id = er.center_id";
         if ($where) $sql .= " WHERE " . implode(' AND ', $where);
