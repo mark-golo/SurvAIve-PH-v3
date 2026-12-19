@@ -126,6 +126,14 @@ export async function localFetch(path, opts = {}, timeoutMs = 8000) {
     return json
   } catch (err) {
     clearTimeout(timer)
+    // TypeError "Failed to fetch" or AbortError from the 8-second timeout —
+    // give callers an actionable message instead of a raw browser error.
+    if (err.name === 'TypeError' || err.name === 'AbortError') {
+      throw new Error(
+        'Cannot reach the local server. ' +
+        'This feature requires the XAMPP backend — connect to the local Wi-Fi network and ensure XAMPP is running.'
+      )
+    }
     throw err
   }
 }
