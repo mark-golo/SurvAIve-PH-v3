@@ -210,6 +210,32 @@ function _runPendingMigrations(): void {
             try { $db->exec("UPDATE evacuation_center_resources SET quantity = quantity_available WHERE quantity = 0 AND quantity_available > 0"); } catch (\Throwable) {}
             $db->prepare("INSERT INTO _migrations (name) VALUES (?)")->execute([$nameECR]);
         }
+
+        // ── 2026-12-19: drop center FK from camp_manager_assignments ────────────
+        // Supabase center IDs are stored here but XAMPP evacuation_centers may not
+        // have matching rows, causing INSERT IGNORE to silently discard all assignments.
+        $nameDrop = '20261219_drop_cma_center_fk';
+        $stDrop = $db->prepare("SELECT 1 FROM _migrations WHERE name = ?");
+        $stDrop->execute([$nameDrop]);
+        if (!$stDrop->fetch()) {
+            try {
+                $fkRow = $db->query("
+                    SELECT CONSTRAINT_NAME
+                    FROM information_schema.KEY_COLUMN_USAGE
+                    WHERE TABLE_SCHEMA = DATABASE()
+                      AND TABLE_NAME   = 'camp_manager_assignments'
+                      AND COLUMN_NAME  = 'center_id'
+                      AND REFERENCED_TABLE_NAME = 'evacuation_centers'
+                    LIMIT 1
+                ")->fetch(PDO::FETCH_ASSOC);
+                if ($fkRow && !empty($fkRow['CONSTRAINT_NAME'])) {
+                    $db->exec("ALTER TABLE camp_manager_assignments
+                        DROP FOREIGN KEY `{$fkRow['CONSTRAINT_NAME']}`");
+                }
+            } catch (\Throwable) {}
+            $db->prepare("INSERT INTO _migrations (name) VALUES (?)")->execute([$nameDrop]);
+        }
+
     } catch (\Throwable $e) {
         // Never break an API request over a migration check
     }
