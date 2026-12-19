@@ -4,7 +4,7 @@ import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useCamp } from './CampManagerLayout'
 import { useAuthStore } from '../../store/auth'
-import { localFetch } from '../../lib/api'
+import api from '../../lib/api'
 
 const STEPS = ['Identity', 'Household', 'Origin', 'Health', 'Needs']
 
@@ -202,7 +202,7 @@ export default function EvacueeManagement() {
   const load = useCallback(() => {
     if (!activeCenterId) { setLoading(false); return }
     setLoading(true)
-    localFetch(`evacuee_registrations?center_id=${activeCenterId}`)
+    api.get(`/evacuee_registrations?center_id=${activeCenterId}`)
       .then(d => setRecords(Array.isArray(d) ? d : []))
       .finally(() => setLoading(false))
   }, [activeCenterId])
@@ -213,24 +213,20 @@ export default function EvacueeManagement() {
 
   const openForm = () => { setForm({ ...BLANK }); setStep(0); setDupWarn(false); setShowForm(true) }
 
-  const checkDuplicate = async () => {
+  const checkDuplicate = () => {
     if (!form.full_name) return false
-    const rows = await localFetch(`evacuee_registrations?center_id=${activeCenterId}&name=${encodeURIComponent(form.full_name)}`).catch(() => [])
-    return Array.isArray(rows) && rows.length > 0
+    return records.some(r => r.full_name?.toLowerCase() === form.full_name.toLowerCase())
   }
 
   const handleNext = async () => {
     if (step === STEPS.length - 1) {
       if (!dupWarn) {
-        const dup = await checkDuplicate()
+        const dup = checkDuplicate()
         if (dup) { setDupWarn(true); return }
       }
       setSubmitting(true)
       try {
-        await localFetch('evacuee_registrations', {
-          method: 'POST',
-          body: JSON.stringify({ ...form, center_id: activeCenterId, camp_manager_id: user?.id }),
-        })
+        await api.post('/evacuee_registrations', { ...form, center_id: activeCenterId, camp_manager_id: user?.id })
         setShowForm(false)
         load()
       } catch (e) {

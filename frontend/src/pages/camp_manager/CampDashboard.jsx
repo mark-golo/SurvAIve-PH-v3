@@ -3,7 +3,7 @@ import { Users, Home, LogIn, LogOut, AlertTriangle, Package, TrendingUp } from '
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useCamp } from './CampManagerLayout'
-import { localFetch } from '../../lib/api'
+import api from '../../lib/api'
 
 function StatCard({ icon: Icon, label, value, sub, color = 'amber' }) {
   const colors = {
@@ -36,7 +36,7 @@ export default function CampDashboard() {
     const found = centers.find(c => c.id === activeCenterId)
     setCenter(found ?? null)
 
-    localFetch(`evacuee_registrations?center_id=${activeCenterId}&summary=1`)
+    api.get(`/evacuee_registrations?center_id=${activeCenterId}&summary=1`)
       .then(d => setSummary(d))
       .catch(() => setSummary(null))
       .finally(() => setLoading(false))

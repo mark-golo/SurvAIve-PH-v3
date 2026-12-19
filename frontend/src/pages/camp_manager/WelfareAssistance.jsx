@@ -3,7 +3,7 @@ import { Heart, Search, AlertTriangle, ChevronDown, ChevronUp } from 'lucide-rea
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useCamp } from './CampManagerLayout'
-import { localFetch } from '../../lib/api'
+import api from '../../lib/api'
 
 const NEED_KEYS = [
   ['needs_food','Food'], ['needs_water','Water'], ['needs_medical','Medical'],
@@ -26,7 +26,7 @@ export default function WelfareAssistance() {
   const load = useCallback(() => {
     if (!activeCenterId) { setLoading(false); return }
     setLoading(true)
-    localFetch(`evacuee_registrations?center_id=${activeCenterId}`)
+    api.get(`/evacuee_registrations?center_id=${activeCenterId}`)
       .then(d => setRecords(Array.isArray(d) ? d : []))
       .finally(() => setLoading(false))
   }, [activeCenterId])

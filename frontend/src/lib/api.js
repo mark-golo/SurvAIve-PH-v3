@@ -155,7 +155,10 @@ const TABLE = {
   admins:             'admins',
   agencies:           'response_agencies',
   superadmins:        'superadmins',
-  escalations:        'escalations',
+  escalations:            'escalations',
+  camp_managers:          'camp_managers',
+  evacuee_registrations:  'evacuee_registrations',
+  victim_extended_profiles: 'victim_extended_profiles',
 }
 
 // Query params that map directly to column equality filters
@@ -272,12 +275,8 @@ function _getAuthState() {
 }
 
 // ── PHP-only resources — always routed to localFetch, never to Supabase ───────
-// These tables exist only in MySQL/XAMPP and have no Supabase equivalent.
-const PHP_ONLY_RESOURCES = new Set([
-  'camp_managers',
-  'evacuee_registrations',
-  'victim_extended_profiles',
-])
+// All camp manager tables have been migrated to Supabase; this set is now empty.
+const PHP_ONLY_RESOURCES = new Set([])
 
 // ── GET ────────────────────────────────────────────────────────────────────────
 async function get(path) {
@@ -359,6 +358,15 @@ async function get(path) {
     const pathStr = id ? `${resource}/${id}` : `${resource}${qs ? '?' + qs : ''}`
     const rows = await localFetch(pathStr)
     return Array.isArray(rows) ? rows : (rows ? [rows] : [])
+  }
+
+  // ── Evacuee registrations summary (aggregate via Supabase RPC) ──────────────
+  if (resource === 'evacuee_registrations' && params.get('summary') === '1') {
+    const centerId = params.get('center_id')
+    if (!centerId) throwErr('center_id required for summary', 400)
+    const { data: summaryData, error: summaryErr } = await supabase.rpc('get_evacuee_summary', { p_center_id: centerId })
+    if (summaryErr) sbThrow(summaryErr)
+    return summaryData ?? {}
   }
 
   // Auto-inject service_type for response_agency role on every SOS fetch
@@ -596,19 +604,6 @@ async function post(path, body = {}) {
         }
       }
 
-      // Camp managers live only in XAMPP MySQL — always route to localFetch, even when online
-      if (body.role === 'camp_manager') {
-        const data = await localFetch('auth/login', {
-          method: 'POST',
-          body: JSON.stringify({
-            contact_number: body.contact_number,
-            password:       body.password,
-            role:           body.role,
-          }),
-        })
-        return { token: data.token, user: { ...data.user, role: data.user.role } }
-      }
-
       const email = body.role === 'victim'
         ? `${body.contact_number}@internal.survaive.ph`
         : `${body.contact_number}@survaive.ph`
@@ -632,6 +627,7 @@ async function post(path, body = {}) {
         response_agency: 'response_agencies',
         superadmin:      'superadmins',
         victim:          'victims',
+        camp_manager:    'camp_managers',
       }
       const staffTable = staffTableMap[userInfo.role]
       if (staffTable) {
@@ -1145,6 +1141,49 @@ async function post(path, body = {}) {
     return adminRow
   }
 
+  // ── Camp Manager creation: Supabase Auth + profiles + camp_managers table ──
+  if (table === 'camp_managers') {
+    const { password, center_ids, ...cmData } = body
+    if (!password) throwErr('Password is required to create a camp manager account.', 400)
+
+    const email = `${cmData.contact_number}@survaive.ph`
+    const userMeta = {
+      role: 'camp_manager', name: cmData.name,
+      contact_number: cmData.contact_number,
+      province: cmData.province ?? null, municipality: cmData.municipality ?? null,
+    }
+
+    const { data: authData, error: authError } = await signupClient.auth.signUp({
+      email, password, options: { data: userMeta },
+    })
+    if (authError) {
+      if (authError.message?.toLowerCase().includes('already'))
+        throwErr(`Contact number ${cmData.contact_number} already has an account.`, 409)
+      throwErr(authError.message || 'Failed to create camp manager account.', 500)
+    }
+    const uid = authData.user?.id
+    if (!uid) throwErr('Auth account created but no user ID returned.', 500)
+
+    await supabase.from('profiles').upsert({
+      id: uid, role: 'camp_manager', name: cmData.name,
+      contact_number: cmData.contact_number,
+      province: cmData.province ?? null, municipality: cmData.municipality ?? null,
+    })
+
+    const { data: cmRow, error: cmErr } = await supabase
+      .from('camp_managers')
+      .insert({ id: uid, ...cmData, center_ids: Array.isArray(center_ids) ? center_ids : [] })
+      .select().single()
+    if (cmErr) throwErr(cmErr.message, 500)
+
+    localFetch('camp_managers', {
+      method: 'POST',
+      body: JSON.stringify({ ...cmData, password, center_ids }),
+    }).catch(() => {})
+
+    return cmRow
+  }
+
   // ── Generic table insert (password field removed — Supabase Auth owns it) ──
   const { password: _pw, ...insertData } = body
   const { data, error } = await supabase.from(table).insert(insertData).select().single()
@@ -1248,6 +1287,22 @@ async function put(path, body = {}) {
   }
 
   if (!id) throwErr('ID required for update')
+
+  // ── Camp Manager update: Supabase + optional Auth password change ──
+  if (resource === 'camp_managers' && id) {
+    const { password, center_ids, ...cmData } = body
+    if (password) {
+      await signupClient.auth.admin.updateUserById(id, { password })
+        .then(r => { if (r.error) throwErr(r.error.message, 500) })
+        .catch(e => throwErr(e.message, 500))
+    }
+    const updatePayload = { ...cmData, updated_at: new Date().toISOString() }
+    if (center_ids !== undefined) updatePayload.center_ids = Array.isArray(center_ids) ? center_ids : []
+    const { data, error } = await supabase
+      .from('camp_managers').update(updatePayload).eq('id', id).select().single()
+    if (error) sbThrow(error)
+    return data
+  }
 
   // ── Admin update: dual-write Supabase + PHP/MySQL (password hash lives in MySQL) ──
   if (resource === 'admins') {

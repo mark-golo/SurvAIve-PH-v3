@@ -3,7 +3,7 @@ import { FileText, Users, Heart, Package, TrendingUp, Printer } from 'lucide-rea
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useCamp } from './CampManagerLayout'
-import { localFetch } from '../../lib/api'
+import api from '../../lib/api'
 
 const TABS = ['Census', 'Daily Activity', 'Needs Summary']
 
@@ -19,8 +19,8 @@ export default function EvacuationReports() {
     if (!activeCenterId) { setLoading(false); return }
     setLoading(true)
     Promise.all([
-      localFetch(`evacuee_registrations?center_id=${activeCenterId}`),
-      localFetch(`evacuation_center_resources?center_id=${activeCenterId}`),
+      api.get(`/evacuee_registrations?center_id=${activeCenterId}`),
+      api.get(`/evacuation_center_resources?center_id=${activeCenterId}`),
     ]).then(([r, res]) => {
       setRecords(Array.isArray(r) ? r : [])
       setResources(Array.isArray(res) ? res : [])

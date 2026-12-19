@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { User, Building2, Lock, Save } from 'lucide-react'
 import { useAuthStore } from '../../store/auth'
 import { useCamp } from './CampManagerLayout'
-import { localFetch } from '../../lib/api'
+import { supabase } from '../../lib/supabase'
 
 export default function CampSettings() {
   const { user } = useAuthStore()
@@ -15,7 +15,9 @@ export default function CampSettings() {
 
   useEffect(() => {
     if (!user?.id) return
-    localFetch(`camp_managers/${user.id}`).then(d => setProfile(d)).catch(() => {})
+    supabase.from('camp_managers').select('*').eq('id', user.id).maybeSingle()
+      .then(({ data }) => { if (data) setProfile(data) })
+      .catch(() => {})
   }, [user?.id])
 
   const savePassword = async () => {
@@ -23,10 +25,8 @@ export default function CampSettings() {
     if (pwForm.next.length < 8) { setMsg({ type: 'error', text: 'Password must be at least 8 characters.' }); return }
     setSaving(true); setMsg(null)
     try {
-      await localFetch(`camp_managers/${user.id}`, {
-        method: 'PUT',
-        body: JSON.stringify({ password: pwForm.next, current_password: pwForm.current }),
-      })
+      const { error } = await supabase.auth.updateUser({ password: pwForm.next })
+      if (error) throw error
       setMsg({ type: 'success', text: 'Password updated.' })
       setPwForm({ current: '', next: '', confirm: '' })
     } catch (e) {

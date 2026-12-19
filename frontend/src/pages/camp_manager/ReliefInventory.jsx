@@ -3,7 +3,7 @@ import { Package, Plus, AlertTriangle, X, Save, Trash2 } from 'lucide-react'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useCamp } from './CampManagerLayout'
-import { localFetch } from '../../lib/api'
+import api from '../../lib/api'
 
 const BLANK_RES = { resource_name: '', category: 'food', quantity: '', unit: 'pcs', min_threshold: '', notes: '' }
 
@@ -34,7 +34,7 @@ export default function ReliefInventory() {
   const load = useCallback(() => {
     if (!activeCenterId) { setLoading(false); return }
     setLoading(true)
-    localFetch(`evacuation_center_resources?center_id=${activeCenterId}`)
+    api.get(`/evacuation_center_resources?center_id=${activeCenterId}`)
       .then(d => setItems(Array.isArray(d) ? d : []))
       .finally(() => setLoading(false))
   }, [activeCenterId])
@@ -48,12 +48,9 @@ export default function ReliefInventory() {
     setSaving(true)
     try {
       if (form.id) {
-        await localFetch(`evacuation_center_resources/${form.id}`, { method: 'PUT', body: JSON.stringify(form) })
+        await api.put(`/evacuation_center_resources/${form.id}`, form)
       } else {
-        await localFetch('evacuation_center_resources', {
-          method: 'POST',
-          body: JSON.stringify({ ...form, center_id: activeCenterId }),
-        })
+        await api.post('/evacuation_center_resources', { ...form, center_id: activeCenterId })
       }
       setShowForm(false)
       load()
@@ -66,7 +63,7 @@ export default function ReliefInventory() {
 
   const del = async (id) => {
     if (!confirm('Delete this resource?')) return
-    await localFetch(`evacuation_center_resources/${id}`, { method: 'DELETE' }).catch(() => {})
+    await api.delete(`/evacuation_center_resources/${id}`).catch(() => {})
     load()
   }
 

@@ -3,7 +3,7 @@ import { Layers, LogIn, LogOut, TrendingUp } from 'lucide-react'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useCamp } from './CampManagerLayout'
-import { localFetch } from '../../lib/api'
+import api from '../../lib/api'
 
 function Tab({ active, onClick, children }) {
   return (
@@ -24,7 +24,7 @@ export default function OccupancyManagement() {
   const load = useCallback(() => {
     if (!activeCenterId) { setLoading(false); return }
     setLoading(true)
-    localFetch(`evacuee_registrations?center_id=${activeCenterId}`)
+    api.get(`/evacuee_registrations?center_id=${activeCenterId}`)
       .then(d => setRecords(Array.isArray(d) ? d : []))
       .finally(() => setLoading(false))
   }, [activeCenterId])

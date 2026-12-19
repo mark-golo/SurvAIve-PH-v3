@@ -7,7 +7,8 @@ import {
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuthStore } from '../../store/auth'
 import { LogoutConfirmDialog } from '../../components/ui/LogoutConfirmDialog'
-import api, { localFetch } from '../../lib/api'
+import api from '../../lib/api'
+import { supabase } from '../../lib/supabase'
 
 // ── Camp context — exposes assigned center IDs + center list to all child pages
 export const CampContext = createContext({ centerIds: [], centers: [], activeCenterId: null, setActiveCenterId: () => {} })
@@ -73,18 +74,20 @@ export function CampManagerLayout() {
 
   const loadProfile = useCallback(() => {
     if (!user?.id) return
-    localFetch(`camp_managers/${user.id}`).then(data => {
-      if (!data || typeof data !== 'object') return
-      const ids = Array.isArray(data.center_ids) ? data.center_ids : []
-      setCenterIds(ids)
-      if (ids.length > 0) {
-        api.get('/evacuation_centers').then(all => {
-          const assigned = Array.isArray(all) ? all.filter(c => ids.includes(c.id)) : []
-          setCenters(assigned)
-          if (assigned.length === 1) setActiveCenterId(assigned[0].id)
-        }).catch(() => {})
-      }
-    }).catch(() => {})
+    supabase.from('camp_managers').select('*').eq('id', user.id).maybeSingle()
+      .then(({ data }) => {
+        if (!data) return
+        const ids = Array.isArray(data.center_ids) ? data.center_ids : []
+        setCenterIds(ids)
+        if (ids.length > 0) {
+          api.get('/evacuation_centers').then(all => {
+            const assigned = Array.isArray(all) ? all.filter(c => ids.includes(c.id)) : []
+            setCenters(assigned)
+            if (assigned.length === 1) setActiveCenterId(assigned[0].id)
+          }).catch(() => {})
+        }
+      })
+      .catch(() => {})
   }, [user?.id])
 
   useEffect(() => { loadProfile() }, [loadProfile])
