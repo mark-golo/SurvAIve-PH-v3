@@ -31,7 +31,7 @@ CREATE POLICY "cm_admin_all"   ON public.camp_managers FOR ALL USING (
 -- ── 2. evacuee_registrations ────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS public.evacuee_registrations (
   id                   BIGSERIAL PRIMARY KEY,
-  center_id            UUID REFERENCES public.evacuation_centers(id),
+  center_id            BIGINT REFERENCES public.evacuation_centers(id),
   camp_manager_id      UUID REFERENCES auth.users(id),
   full_name            TEXT,
   age                  INTEGER,
@@ -117,7 +117,7 @@ CREATE POLICY "vep_cm_read" ON public.victim_extended_profiles FOR SELECT USING 
 );
 
 -- ── 4. Evacuee summary RPC ───────────────────────────────────────────────────────
-CREATE OR REPLACE FUNCTION public.get_evacuee_summary(p_center_id UUID)
+CREATE OR REPLACE FUNCTION public.get_evacuee_summary(p_center_id BIGINT)
 RETURNS JSON LANGUAGE sql SECURITY DEFINER AS $$
   SELECT json_build_object(
     'total_registered',   COUNT(*) FILTER (WHERE departure_at IS NULL),

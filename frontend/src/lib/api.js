@@ -364,7 +364,7 @@ async function get(path) {
   if (resource === 'evacuee_registrations' && params.get('summary') === '1') {
     const centerId = params.get('center_id')
     if (!centerId) throwErr('center_id required for summary', 400)
-    const { data: summaryData, error: summaryErr } = await supabase.rpc('get_evacuee_summary', { p_center_id: centerId })
+    const { data: summaryData, error: summaryErr } = await supabase.rpc('get_evacuee_summary', { p_center_id: Number(centerId) })
     if (summaryErr) sbThrow(summaryErr)
     return summaryData ?? {}
   }
