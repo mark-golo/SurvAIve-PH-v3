@@ -211,13 +211,6 @@ export function StaffManagement() {
             />
       )}
 
-      {/* Camp Manager local-backend notice */}
-      {isCMTab && (
-        <div className="text-xs rounded-lg px-3 py-2 bg-amber-500/10 border border-amber-500/30 text-amber-400">
-          Camp Manager accounts are managed via the local XAMPP server. Connect to the local Wi-Fi network and ensure XAMPP is running to add or edit accounts.
-        </div>
-      )}
-
       {/* Table */}
       <div className="glass rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
