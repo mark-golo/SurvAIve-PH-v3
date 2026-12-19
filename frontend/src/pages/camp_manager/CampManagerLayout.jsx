@@ -7,7 +7,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuthStore } from '../../store/auth'
 import { LogoutConfirmDialog } from '../../components/ui/LogoutConfirmDialog'
-import api from '../../lib/api'
+import api, { localFetch } from '../../lib/api'
 
 // ── Camp context — exposes assigned center IDs + center list to all child pages
 export const CampContext = createContext({ centerIds: [], centers: [], activeCenterId: null, setActiveCenterId: () => {} })
@@ -73,7 +73,8 @@ export function CampManagerLayout() {
 
   const loadProfile = useCallback(() => {
     if (!user?.id) return
-    api.get(`/camp_managers/${user.id}`).then(data => {
+    localFetch(`camp_managers/${user.id}`).then(data => {
+      if (!data || typeof data !== 'object') return
       const ids = Array.isArray(data.center_ids) ? data.center_ids : []
       setCenterIds(ids)
       if (ids.length > 0) {
