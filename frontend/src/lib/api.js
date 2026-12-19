@@ -596,6 +596,19 @@ async function post(path, body = {}) {
         }
       }
 
+      // Camp managers live only in XAMPP MySQL — always route to localFetch, even when online
+      if (body.role === 'camp_manager') {
+        const data = await localFetch('auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            contact_number: body.contact_number,
+            password:       body.password,
+            role:           body.role,
+          }),
+        })
+        return { token: data.token, user: { ...data.user, role: data.user.role } }
+      }
+
       const email = body.role === 'victim'
         ? `${body.contact_number}@internal.survaive.ph`
         : `${body.contact_number}@survaive.ph`
