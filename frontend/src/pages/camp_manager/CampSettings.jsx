@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { User, Building2, Lock, Save, ChevronDown, Sun, Moon } from 'lucide-react'
+import { User, Building2, Lock, Save, ChevronDown, Sun, Moon, LogOut } from 'lucide-react'
 import { useAuthStore } from '../../store/auth'
 import { useCamp } from './CampManagerLayout'
 import { supabase } from '../../lib/supabase'
@@ -41,7 +41,7 @@ function InfoRow({ label, value }) {
 
 export default function CampSettings() {
   const { user } = useAuthStore()
-  const { centers, theme, setTheme } = useCamp()
+  const { centers, theme, setTheme, setShowLogout } = useCamp()
 
   const [profile, setProfile] = useState(null)
   const [pwForm, setPwForm]   = useState({ current: '', next: '', confirm: '' })
@@ -162,6 +162,19 @@ export default function CampSettings() {
               )
             })}
           </div>
+        </div>
+      </CardAccordion>
+
+      {/* Sign Out */}
+      <CardAccordion title="Sign Out" icon={LogOut} iconColor="text-red-400">
+        <div className="pt-1">
+          <p className="text-xs text-slate-500 mb-3">Sign out of your Camp Manager account.</p>
+          <button
+            onClick={() => setShowLogout(true)}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-semibold hover:bg-red-500/20 transition-all"
+          >
+            <LogOut size={14} />Sign Out
+          </button>
         </div>
       </CardAccordion>
 
