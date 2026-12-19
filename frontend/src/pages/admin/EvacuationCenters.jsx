@@ -1307,7 +1307,7 @@ export function EvacuationCenters() {
             <select value={evacueeCenter} onChange={e => setEvacueeCenter(e.target.value)}
               className="bg-[rgba(30,30,40,0.9)] border border-[rgba(255,255,255,0.08)] rounded-xl px-3 py-2 text-sm text-white focus:outline-none">
               <option value="">All Centers</option>
-              {centers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {data.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
 
