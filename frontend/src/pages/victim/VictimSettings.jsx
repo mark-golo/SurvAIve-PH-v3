@@ -9,6 +9,7 @@ import {
   User, Shield, Settings, Home, Map, MessageSquare, Sparkles,
   Server, Check, Sun, QrCode, ChevronDown, Lock, Loader,
   CheckCircle, AlertCircle, Bell, Info, HelpCircle, FileText,
+  Users, Heart, Plus, Trash2,
 } from 'lucide-react'
 import { TopBar, MobileNavBar } from '../../components/ui/NavBar'
 import { GlassCard } from '../../components/ui/GlassCard'
@@ -224,6 +225,37 @@ export function VictimSettings() {
 
   const handleLogout = () => { logout(); navigate('/') }
 
+  // Extended profile (household & health data stored in MySQL via victim_extended_profiles)
+  const [extProfile, setExtProfile] = useState(null)
+  const [extSaving,  setExtSaving]  = useState(false)
+  const [extMsg,     setExtMsg]     = useState(null)
+
+  useEffect(() => {
+    if (!user?.id || isGuest) return
+    localFetch(`victim_extended_profiles?uid=${encodeURIComponent(user.id)}`)
+      .then(d => { if (d && !d.error) setExtProfile(d) })
+      .catch(() => {})
+  }, [user?.id, isGuest])
+
+  const saveExt = async () => {
+    if (!extProfile || !user?.id) return
+    setExtSaving(true); setExtMsg(null)
+    try {
+      await localFetch('victim_extended_profiles', {
+        method: 'PUT',
+        body: JSON.stringify({ ...extProfile, supabase_uid: user.id }),
+      })
+      setExtMsg({ ok: true, text: 'Saved.' })
+      setTimeout(() => setExtMsg(null), 2000)
+    } catch (e) {
+      setExtMsg({ ok: false, text: e?.message ?? 'Failed to save.' })
+    } finally {
+      setExtSaving(false)
+    }
+  }
+
+  const setExt = (k, v) => setExtProfile(p => ({ ...(p ?? {}), [k]: v }))
+
   // QR value — victim_id (stable) first, UUID fallback; never embed null/undefined
   const qrId    = user?.victim_id ?? user?.id
   const qrValue = qrId
@@ -308,7 +340,89 @@ export function VictimSettings() {
           <InfoRow label="Relationship"         value={user?.emergency_contact_relationship} />
         </CardAccordion>
 
-        {/* ── 4. Account & Preferences ─────────────────────────────────── */}
+        {/* ── 4. Household & Family ────────────────────────────────────── */}
+        {!isGuest && (
+          <CardAccordion title="Household & Family" icon={Users} iconColor="text-[#f59e0b]">
+            <p className="text-xs text-slate-500 mb-3">Help first responders and camp managers locate and assist your family.</p>
+
+            <div className="space-y-2 mb-3">
+              <p className="text-xs font-semibold text-slate-400">Household Members</p>
+              {(extProfile?.household_members ?? []).map((m, i) => (
+                <div key={i} className="flex gap-2 items-center">
+                  <input placeholder="Name" value={m.name ?? ''} onChange={e => { const hm = [...(extProfile?.household_members ?? [])]; hm[i] = { ...m, name: e.target.value }; setExt('household_members', hm) }}
+                    className="flex-1 bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.08)] rounded-lg px-2 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none" />
+                  <input placeholder="Age" type="number" value={m.age ?? ''} onChange={e => { const hm = [...(extProfile?.household_members ?? [])]; hm[i] = { ...m, age: e.target.value }; setExt('household_members', hm) }}
+                    className="w-16 bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.08)] rounded-lg px-2 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none" />
+                  <input placeholder="Relation" value={m.relationship ?? ''} onChange={e => { const hm = [...(extProfile?.household_members ?? [])]; hm[i] = { ...m, relationship: e.target.value }; setExt('household_members', hm) }}
+                    className="w-24 bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.08)] rounded-lg px-2 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none" />
+                  <button onClick={() => setExt('household_members', (extProfile?.household_members ?? []).filter((_, j) => j !== i))} className="text-red-500/60 hover:text-red-400"><Trash2 size={12} /></button>
+                </div>
+              ))}
+              <button onClick={() => setExt('household_members', [...(extProfile?.household_members ?? []), { name: '', age: '', relationship: '' }])}
+                className="text-xs text-[#f59e0b] hover:underline flex items-center gap-1"><Plus size={11} />Add member</button>
+            </div>
+
+            <div className="space-y-2 mb-3">
+              <p className="text-xs font-semibold text-slate-400">Emergency Contacts</p>
+              {(extProfile?.emergency_contacts ?? []).map((c, i) => (
+                <div key={i} className="flex gap-2 items-center">
+                  <input placeholder="Name" value={c.name ?? ''} onChange={e => { const ec = [...(extProfile?.emergency_contacts ?? [])]; ec[i] = { ...c, name: e.target.value }; setExt('emergency_contacts', ec) }}
+                    className="flex-1 bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.08)] rounded-lg px-2 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none" />
+                  <input placeholder="Contact #" value={c.contact ?? ''} onChange={e => { const ec = [...(extProfile?.emergency_contacts ?? [])]; ec[i] = { ...c, contact: e.target.value }; setExt('emergency_contacts', ec) }}
+                    className="w-32 bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.08)] rounded-lg px-2 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none" />
+                  <button onClick={() => setExt('emergency_contacts', (extProfile?.emergency_contacts ?? []).filter((_, j) => j !== i))} className="text-red-500/60 hover:text-red-400"><Trash2 size={12} /></button>
+                </div>
+              ))}
+              <button onClick={() => setExt('emergency_contacts', [...(extProfile?.emergency_contacts ?? []), { name: '', contact: '' }])}
+                className="text-xs text-[#f59e0b] hover:underline flex items-center gap-1"><Plus size={11} />Add contact</button>
+            </div>
+
+            <div className="flex items-center justify-between">
+              {extMsg && <span className={`text-xs ${extMsg.ok ? 'text-green-400' : 'text-red-400'}`}>{extMsg.text}</span>}
+              <button onClick={saveExt} disabled={extSaving}
+                className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[rgba(245,158,11,0.15)] border border-[rgba(245,158,11,0.3)] text-[#f59e0b] text-xs font-semibold hover:bg-[rgba(245,158,11,0.25)] disabled:opacity-50">
+                {extSaving ? <Loader size={11} className="animate-spin" /> : <Check size={11} />}Save
+              </button>
+            </div>
+          </CardAccordion>
+        )}
+
+        {/* ── 5. Health & Vulnerabilities ──────────────────────────────── */}
+        {!isGuest && (
+          <CardAccordion title="Health & Vulnerabilities" icon={Heart} iconColor="text-[#ef4444]">
+            <p className="text-xs text-slate-500 mb-3">Used by camp managers and responders to prioritize your care.</p>
+            {[
+              ['medical_conditions', 'Medical Conditions'],
+              ['allergies', 'Allergies'],
+              ['medications', 'Current Medications'],
+              ['mobility_needs', 'Mobility / Disability Needs'],
+            ].map(([k, label]) => (
+              <div key={k} className="mb-2">
+                <label className="text-xs text-slate-400 block mb-1">{label}</label>
+                <textarea value={extProfile?.[k] ?? ''} onChange={e => setExt(k, e.target.value)} rows={2}
+                  className="w-full bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.08)] rounded-lg px-2 py-1.5 text-xs text-white placeholder-slate-600 focus:outline-none resize-none" />
+              </div>
+            ))}
+            <div className="grid grid-cols-2 gap-2 mb-3">
+              {[['is_pregnant','Pregnant'],['has_infants','Has Infants'],['is_older_adult','Older Adult (60+)']].map(([k, l]) => (
+                <label key={k} className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                  <input type="checkbox" checked={!!(extProfile?.[k])} onChange={e => setExt(k, e.target.checked)}
+                    className="w-3.5 h-3.5 rounded accent-red-500" />
+                  {l}
+                </label>
+              ))}
+            </div>
+            <div className="flex items-center justify-between">
+              {extMsg && <span className={`text-xs ${extMsg.ok ? 'text-green-400' : 'text-red-400'}`}>{extMsg.text}</span>}
+              <button onClick={saveExt} disabled={extSaving}
+                className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[rgba(239,68,68,0.15)] border border-[rgba(239,68,68,0.3)] text-[#ef4444] text-xs font-semibold hover:bg-[rgba(239,68,68,0.25)] disabled:opacity-50">
+                {extSaving ? <Loader size={11} className="animate-spin" /> : <Check size={11} />}Save
+              </button>
+            </div>
+          </CardAccordion>
+        )}
+
+        {/* ── 6. Account & Preferences ─────────────────────────────────── */}
         <CardAccordion title="Account & Preferences" icon={Shield} iconColor="text-[#8b5cf6]">
 
           {/* Security & Privacy */}

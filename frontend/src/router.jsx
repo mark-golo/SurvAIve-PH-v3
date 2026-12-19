@@ -58,6 +58,17 @@ const AdminAnalytics       = lazy(() => import('./pages/admin/AdminAnalytics').t
 const SuperAdminHome       = lazy(() => import('./pages/admin/SuperAdminHome').then(m => ({ default: m.SuperAdminHome })))
 const SystemHealth         = lazy(() => import('./pages/admin/SystemHealth').then(m => ({ default: m.SystemHealth })))
 
+// ── Camp Manager ─────────────────────────────────────────────────────────────
+const CampManagerLayout   = lazy(() => import('./pages/camp_manager/CampManagerLayout').then(m => ({ default: m.CampManagerLayout })))
+const CampDashboard       = lazy(() => import('./pages/camp_manager/CampDashboard'))
+const EvacueeManagement   = lazy(() => import('./pages/camp_manager/EvacueeManagement'))
+const HouseholdRecords    = lazy(() => import('./pages/camp_manager/HouseholdRecords'))
+const OccupancyManagement = lazy(() => import('./pages/camp_manager/OccupancyManagement'))
+const WelfareAssistance   = lazy(() => import('./pages/camp_manager/WelfareAssistance'))
+const ReliefInventory     = lazy(() => import('./pages/camp_manager/ReliefInventory'))
+const EvacuationReports   = lazy(() => import('./pages/camp_manager/EvacuationReports'))
+const CampSettings        = lazy(() => import('./pages/camp_manager/CampSettings'))
+
 // ── Agency ───────────────────────────────────────────────────────────────────
 const AgencyLayout          = lazy(() => import('./pages/agency/AgencyLayout').then(m => ({ default: m.AgencyLayout })))
 const AgencyCommandCenter   = lazy(() => import('./pages/agency/AgencyCommandCenter').then(m => ({ default: m.AgencyCommandCenter })))
@@ -170,6 +181,24 @@ export const router = createHashRouter([
         { path: '/agency/analytics',         element: <Lazy><AgencyAnalytics /></Lazy> },
         { path: '/agency/settings',          element: <Lazy><AgencySettings /></Lazy> },
         { path: '/agency/service-feedback',  element: <Lazy><AgencyServiceFeedback /></Lazy> },
+      ],
+    }],
+  },
+
+  // ── Camp Manager ────────────────────────────────────────────────────────────
+  {
+    element: <RoleGuard allowed={['camp_manager']} />,
+    children: [{
+      element: <Lazy><CampManagerLayout /></Lazy>,
+      children: [
+        { path: '/camp',              element: <Lazy><CampDashboard /></Lazy> },
+        { path: '/camp/evacuees',     element: <Lazy><EvacueeManagement /></Lazy> },
+        { path: '/camp/households',   element: <Lazy><HouseholdRecords /></Lazy> },
+        { path: '/camp/occupancy',    element: <Lazy><OccupancyManagement /></Lazy> },
+        { path: '/camp/welfare',      element: <Lazy><WelfareAssistance /></Lazy> },
+        { path: '/camp/inventory',    element: <Lazy><ReliefInventory /></Lazy> },
+        { path: '/camp/reports',      element: <Lazy><EvacuationReports /></Lazy> },
+        { path: '/camp/settings',     element: <Lazy><CampSettings /></Lazy> },
       ],
     }],
   },

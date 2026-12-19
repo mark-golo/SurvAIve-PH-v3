@@ -20,6 +20,8 @@ $allCandidates = [
                                             FROM responders WHERE (contact_number=? OR gmail=?) AND status='active' LIMIT 1"],
   'response_agency' => ['response_agency', "SELECT id, name, password_hash, status, province, municipality, agency_type
                                             FROM response_agencies WHERE (contact_number=? OR gmail=?) AND status='active' LIMIT 1"],
+  'camp_manager'    => ['camp_manager',    "SELECT id, name, password_hash, status, province, municipality, NULL AS agency_type
+                                            FROM camp_managers WHERE (contact_number=? OR gmail=?) AND status='active' LIMIT 1"],
 ];
 
 $candidates = isset($allCandidates[$reqRole])

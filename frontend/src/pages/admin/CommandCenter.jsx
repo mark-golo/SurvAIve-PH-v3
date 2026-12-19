@@ -122,6 +122,7 @@ export function CommandCenter() {
   const [reports, setReports] = useState([])
   const [centers, setCenters] = useState([])
   const [activeResponders, setActiveResponders] = useState([])
+  const [totalEvacuees, setTotalEvacuees] = useState(null)
   const [selectedSOS, setSelectedSOS] = useState(null)
   const [weather, setWeather] = useState(null)
   const [weatherError, setWeatherError] = useState(false)
@@ -198,6 +199,13 @@ export function CommandCenter() {
       })
       .catch(() => setCenters([]))
   }, [])
+
+  useEffect(() => {
+    const qs = muni ? `municipality=${encodeURIComponent(muni)}&summary=1` : 'summary=1'
+    localFetch(`evacuee_registrations?${qs}`)
+      .then(d => { if (d?.total_registered != null) setTotalEvacuees(d.total_registered) })
+      .catch(() => {})
+  }, [muni])
 
   useEffect(() => {
     // Offline: read on-duty responders from local MySQL (bypasses Supabase)
@@ -425,7 +433,7 @@ export function CommandCenter() {
 
         {/* ── Top operational summary ──────────────────────────────────────── */}
         <div className="flex items-center gap-2 px-4 py-2.5 border-b border-[rgba(255,255,255,0.08)] shrink-0">
-          <div className="grid grid-cols-2 sm:grid-cols-7 gap-2 flex-1 min-w-0">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 flex-1 min-w-0">
             {[
               { label: 'Active',      value: activeCount,             icon: AlertTriangle, color: 'var(--neon-blue)'   },
               { label: 'Critical',    value: criticalCount,           icon: Shield,        color: 'var(--neon-red)'    },
@@ -434,6 +442,7 @@ export function CommandCenter() {
               { label: 'In Care',     value: inCareCount,             icon: Heart,         color: 'var(--neon-green)'  },
               { label: 'Responders',  value: activeResponders.length, icon: Radio,         color: 'var(--neon-violet)' },
               { label: 'Evac. Attn.', value: centersAttention,        icon: MapPin,        color: 'var(--neon-orange)' },
+              ...(totalEvacuees !== null ? [{ label: 'Evacuees', value: totalEvacuees, icon: Users, color: 'var(--neon-amber)' }] : []),
             ].map(({ label, value, icon: Icon, color }) => (
               <div key={label} className="glass rounded-xl overflow-hidden flex items-stretch">
                 <div className="w-1 shrink-0" style={{ backgroundColor: color }} />

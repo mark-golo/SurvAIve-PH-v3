@@ -2,7 +2,7 @@
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, Phone, Lock, Eye, EyeOff, ChevronRight,
-         Radio, Building2, MapPin, ShieldCheck } from 'lucide-react'
+         Radio, Building2, MapPin, ShieldCheck, Tent } from 'lucide-react'
 import { GlassInput, GlassSelect } from '../components/ui/GlassInput'
 import { NeonButton } from '../components/ui/NeonButton'
 import { useAuthStore } from '../store/auth'
@@ -44,6 +44,17 @@ const ROLES = [
     glow:  'rgba(139,92,246,0.15)',
     needsMunicipality: true,
   },
+  {
+    key:   'camp_manager',
+    label: 'Camp Manager',
+    sub:   'Evacuation center operations · Evacuee registration · Relief inventory',
+    icon:  Tent,
+    color: 'var(--neon-amber)',
+    bg:    'rgba(245,158,11,0.1)',
+    border:'rgba(245,158,11,0.25)',
+    glow:  'rgba(245,158,11,0.15)',
+    needsMunicipality: false,
+  },
 ]
 
 const ROLE_PATHS = {
@@ -52,6 +63,7 @@ const ROLE_PATHS = {
   victim:          '/home',
   response_agency: '/agency',
   superadmin:      '/superadmin',
+  camp_manager:    '/camp',
 }
 
 const slide = (dir) => ({

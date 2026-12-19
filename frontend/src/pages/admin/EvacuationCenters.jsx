@@ -28,6 +28,7 @@ const TABS = [
   { id: 'insights',   label: 'AI Insights',            icon: Brain },
   { id: 'comparison', label: 'Center Comparison',      icon: BarChart2 },
   { id: 'history',    label: 'Evacuation History',     icon: History },
+  { id: 'evacuees',   label: 'Evacuees',               icon: Tent },
 ]
 
 // ── Status config ──────────────────────────────────────────────────────────────
@@ -538,6 +539,23 @@ export function EvacuationCenters() {
   const [showHistAdd, setShowHistAdd]   = useState(false)
   const [histForm, setHistForm]         = useState(BLANK_HISTORY)
   const [histSaving, setHistSaving]     = useState(false)
+
+  // ── Evacuees tab state ────────────────────────────────────────────────────
+  const [evacuees, setEvacuees]           = useState([])
+  const [evacueeLoading, setEvacueeLoading] = useState(false)
+  const [evacueeCenter, setEvacueeCenter] = useState('')
+  const [evacueeSearch, setEvacueeSearch] = useState('')
+
+  useEffect(() => {
+    if (tab === 'evacuees') {
+      setEvacueeLoading(true)
+      const qs = evacueeCenter ? `center_id=${evacueeCenter}` : (muni ? `municipality=${encodeURIComponent(muni)}` : '')
+      api.get(`/evacuee_registrations${qs ? '?' + qs : ''}`)
+        .then(rows => setEvacuees(Array.isArray(rows) ? rows : []))
+        .catch(() => setEvacuees([]))
+        .finally(() => setEvacueeLoading(false))
+    }
+  }, [tab, evacueeCenter, muni])
 
   useEffect(() => {
     if (tab === 'history') {
@@ -1274,6 +1292,62 @@ export function EvacuationCenters() {
               </table>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ── Evacuees ─────────────────────────────────────────────────────── */}
+      {tab === 'evacuees' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-3 items-center">
+            <div className="relative flex-1 min-w-[180px]">
+              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+              <input value={evacueeSearch} onChange={e => setEvacueeSearch(e.target.value)} placeholder="Search evacuees…"
+                className="w-full pl-9 pr-3 py-2 bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.08)] rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none" />
+            </div>
+            <select value={evacueeCenter} onChange={e => setEvacueeCenter(e.target.value)}
+              className="bg-[rgba(30,30,40,0.9)] border border-[rgba(255,255,255,0.08)] rounded-xl px-3 py-2 text-sm text-white focus:outline-none">
+              <option value="">All Centers</option>
+              {centers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </div>
+
+          {evacueeLoading ? <LoadingState /> : (
+            <GlassCard>
+              {evacuees.filter(r => !evacueeSearch || r.full_name?.toLowerCase().includes(evacueeSearch.toLowerCase())).length === 0 ? (
+                <EmptyState icon={Users} title="No evacuees found" message="Evacuee registrations will appear here." />
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-[rgba(255,255,255,0.08)] text-xs text-slate-500 uppercase tracking-wide">
+                        <th className="text-left px-3 py-2.5">Name</th>
+                        <th className="text-left px-3 py-2.5 hidden sm:table-cell">Household</th>
+                        <th className="text-left px-3 py-2.5 hidden md:table-cell">Center</th>
+                        <th className="text-left px-3 py-2.5 hidden md:table-cell">Arrived</th>
+                        <th className="text-left px-3 py-2.5">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {evacuees
+                        .filter(r => !evacueeSearch || r.full_name?.toLowerCase().includes(evacueeSearch.toLowerCase()))
+                        .map(r => {
+                          const statusColor = r.record_status === 'registered' ? 'text-green-400' : r.record_status === 'draft' ? 'text-yellow-400' : 'text-slate-400'
+                          return (
+                            <tr key={r.id} className="border-b border-[rgba(255,255,255,0.05)] hover:bg-[rgba(255,255,255,0.02)]">
+                              <td className="px-3 py-2.5 font-medium text-white">{r.full_name}</td>
+                              <td className="px-3 py-2.5 text-slate-400 hidden sm:table-cell">{r.household_size ?? 1}</td>
+                              <td className="px-3 py-2.5 text-slate-400 hidden md:table-cell">{r.center_name ?? r.center_id}</td>
+                              <td className="px-3 py-2.5 text-slate-400 hidden md:table-cell">{r.arrival_at ? new Date(r.arrival_at).toLocaleDateString() : '—'}</td>
+                              <td className={`px-3 py-2.5 text-xs font-semibold ${statusColor}`}>{r.record_status}</td>
+                            </tr>
+                          )
+                        })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </GlassCard>
+          )}
         </div>
       )}
     </div>

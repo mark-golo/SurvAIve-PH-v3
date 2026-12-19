@@ -1,5 +1,5 @@
 ﻿import { useState, useEffect, Fragment } from 'react'
-import { Plus, Pencil, Trash2, Search, UserCog, ShieldCheck, Radio, Eye, EyeOff, CloudUpload } from 'lucide-react'
+import { Plus, Pencil, Trash2, Search, UserCog, ShieldCheck, Radio, Eye, EyeOff, CloudUpload, Tent } from 'lucide-react'
 
 import { PageHeader } from '../../components/ui/PageHeader'
 import { GlassCard } from '../../components/ui/GlassCard'
@@ -24,6 +24,7 @@ const AGENCY_TYPES = [
 const BLANK_ADMIN  = { name: '', contact_number: '', gmail: '', province: '', municipality: '', password: '', status: 'active' }
 const BLANK_AGENCY = { name: '', contact_number: '', agency_type: 'mdrrmo', province: '', municipality: '', password: '', status: 'active' }
 const BLANK_RESP   = { name: '', contact_number: '', gmail: '', province: '', municipality: '', barangay: '', password: '', team_id: '', unit_name: '', assigned_zone: '', assigned_barangay: '', status: 'active' }
+const BLANK_CM     = { name: '', contact_number: '', gmail: '', province: '', municipality: '', password: '', status: 'active', center_ids: [] }
 
 export function StaffManagement() {
   const { scope } = useAuthStore()
@@ -34,6 +35,8 @@ export function StaffManagement() {
   const [admins, setAdmins]       = useState([])
   const [agencies, setAgencies]   = useState([])
   const [resps, setResps]         = useState([])
+  const [campMgrs, setCampMgrs]   = useState([])
+  const [centers, setCenters]     = useState([])
   const [loading, setLoading]     = useState(true)
   const [search, setSearch]       = useState('')
   const [showAdd, setShowAdd]     = useState(false)
@@ -51,16 +54,19 @@ export function StaffManagement() {
       api.get('/admins').catch(() => []),
       api.get('/agencies').catch(() => []),
       api.get('/responders').catch(() => []),
-    ]).then(([a, ag, r]) => { setAdmins(a); setAgencies(ag); setResps(r) })
+      api.get('/camp_managers').catch(() => []),
+      api.get(muni ? `/evacuation_centers?municipality=${encodeURIComponent(muni)}` : '/evacuation_centers').catch(() => []),
+    ]).then(([a, ag, r, cm, ec]) => { setAdmins(a); setAgencies(ag); setResps(r); setCampMgrs(Array.isArray(cm) ? cm : []); setCenters(Array.isArray(ec) ? ec : []) })
       .finally(() => setLoading(false))
-  }, [])
+  }, [muni])
 
   const isAdminTab  = tab === 'admins'
   const isAgencyTab = tab === 'agencies'
-  const data        = isAdminTab ? admins  : isAgencyTab ? agencies : resps
-  const blank       = isAdminTab ? BLANK_ADMIN : isAgencyTab ? BLANK_AGENCY : BLANK_RESP
-  const setData     = isAdminTab ? setAdmins  : isAgencyTab ? setAgencies : setResps
-  const apiPath     = isAdminTab ? '/admins'  : isAgencyTab ? '/agencies' : '/responders'
+  const isCMTab     = tab === 'camp_managers'
+  const data        = isAdminTab ? admins  : isAgencyTab ? agencies : isCMTab ? campMgrs : resps
+  const blank       = isAdminTab ? BLANK_ADMIN : isAgencyTab ? BLANK_AGENCY : isCMTab ? BLANK_CM : BLANK_RESP
+  const setData     = isAdminTab ? setAdmins  : isAgencyTab ? setAgencies : isCMTab ? setCampMgrs : setResps
+  const apiPath     = isAdminTab ? '/admins'  : isAgencyTab ? '/agencies' : isCMTab ? '/camp_managers' : '/responders'
 
   const filtered = data.filter(r =>
     !search ||
@@ -88,11 +94,13 @@ export function StaffManagement() {
         ? { gmail: row.gmail ?? '' }
         : isAgencyTab
           ? { agency_type: row.agency_type ?? 'mdrrmo' }
-          : {
-              gmail: row.gmail ?? '',
-              barangay: row.barangay ?? '', team_id: row.team_id ?? '', unit_name: row.unit_name ?? '',
-              assigned_zone: row.assigned_zone ?? '', assigned_barangay: row.assigned_barangay ?? '',
-            }),
+          : isCMTab
+            ? { gmail: row.gmail ?? '', center_ids: Array.isArray(row.center_ids) ? row.center_ids : [] }
+            : {
+                gmail: row.gmail ?? '',
+                barangay: row.barangay ?? '', team_id: row.team_id ?? '', unit_name: row.unit_name ?? '',
+                assigned_zone: row.assigned_zone ?? '', assigned_barangay: row.assigned_barangay ?? '',
+              }),
       password: '', status: row.status ?? 'active',
     })
     setError('')
@@ -134,7 +142,7 @@ export function StaffManagement() {
     }
   }
 
-  const tabLabel = isAdminTab ? 'admin' : isAgencyTab ? 'agency' : 'responder'
+  const tabLabel = isAdminTab ? 'admin' : isAgencyTab ? 'agency' : isCMTab ? 'camp manager' : 'responder'
 
   return (
     <div className="p-4 space-y-4">
@@ -142,9 +150,10 @@ export function StaffManagement() {
 
       {/* Tabs */}
       <div className="flex gap-2 flex-wrap">
-        <TabBtn active={isAdminTab}             icon={UserCog}    label="Admin"      onClick={() => switchTab('admins')} />
-        <TabBtn active={isAgencyTab}            icon={ShieldCheck} label="Agencies"  onClick={() => switchTab('agencies')} />
-        <TabBtn active={!isAdminTab && !isAgencyTab} icon={Radio} label="Responders" onClick={() => switchTab('responders')} />
+        <TabBtn active={isAdminTab}  icon={UserCog}    label="Admin"          onClick={() => switchTab('admins')} />
+        <TabBtn active={isAgencyTab} icon={ShieldCheck} label="Agencies"      onClick={() => switchTab('agencies')} />
+        <TabBtn active={tab === 'responders'} icon={Radio} label="Responders" onClick={() => switchTab('responders')} />
+        <TabBtn active={isCMTab}     icon={Tent}       label="Camp Managers"  onClick={() => switchTab('camp_managers')} />
       </div>
 
       {/* Summary chips */}
@@ -161,7 +170,7 @@ export function StaffManagement() {
         </div>
         <NeonButton size="sm" onClick={openAdd}>
           <Plus size={13} className="mr-1.5" />
-          Add {isAdminTab ? 'Admin' : isAgencyTab ? 'Agency' : 'Responder'}
+          Add {isAdminTab ? 'Admin' : isAgencyTab ? 'Agency' : isCMTab ? 'Camp Manager' : 'Responder'}
         </NeonButton>
         <NeonButton size="sm" variant="ghost" disabled={syncing} onClick={async () => {
           setSyncing(true); setSyncResult(null)
@@ -182,15 +191,24 @@ export function StaffManagement() {
 
       {/* Add form */}
       {showAdd && (
-        <StaffForm
-          isAdmin={isAdminTab} isAgency={isAgencyTab} isEdit={false}
-          title={`New ${isAdminTab ? 'Admin Account' : isAgencyTab ? 'Agency' : 'Responder'}`}
-          form={form} setForm={setForm}
-          showPw={showPw} setShowPw={setShowPw}
-          error={error} saving={saving}
-          onSave={handleSave} onCancel={closeForm}
-          prov={prov}
-        />
+        isCMTab
+          ? <CampManagerForm isEdit={false}
+              title="New Camp Manager Account"
+              form={form} setForm={setForm}
+              showPw={showPw} setShowPw={setShowPw}
+              error={error} saving={saving}
+              onSave={handleSave} onCancel={closeForm}
+              prov={prov} centers={centers}
+            />
+          : <StaffForm
+              isAdmin={isAdminTab} isAgency={isAgencyTab} isEdit={false}
+              title={`New ${isAdminTab ? 'Admin Account' : isAgencyTab ? 'Agency' : 'Responder'}`}
+              form={form} setForm={setForm}
+              showPw={showPw} setShowPw={setShowPw}
+              error={error} saving={saving}
+              onSave={handleSave} onCancel={closeForm}
+              prov={prov}
+            />
       )}
 
       {/* Table */}
@@ -200,7 +218,9 @@ export function StaffManagement() {
             ? <AdminTable rows={filtered} loading={loading} editId={editId} form={form} setForm={setForm} showPw={showPw} setShowPw={setShowPw} error={error} saving={saving} onEdit={openEdit} onDelete={handleDelete} onSave={handleSave} onCancel={closeForm} prov={prov} />
             : isAgencyTab
               ? <AgencyTable rows={filtered} loading={loading} editId={editId} form={form} setForm={setForm} showPw={showPw} setShowPw={setShowPw} error={error} saving={saving} onEdit={openEdit} onDelete={handleDelete} onSave={handleSave} onCancel={closeForm} prov={prov} />
-              : <ResponderTable rows={filtered} loading={loading} editId={editId} form={form} setForm={setForm} showPw={showPw} setShowPw={setShowPw} error={error} saving={saving} onEdit={openEdit} onDelete={handleDelete} onSave={handleSave} onCancel={closeForm} prov={prov} />
+              : isCMTab
+                ? <CampManagerTable rows={filtered} loading={loading} editId={editId} form={form} setForm={setForm} showPw={showPw} setShowPw={setShowPw} error={error} saving={saving} onEdit={openEdit} onDelete={handleDelete} onSave={handleSave} onCancel={closeForm} prov={prov} centers={centers} />
+                : <ResponderTable rows={filtered} loading={loading} editId={editId} form={form} setForm={setForm} showPw={showPw} setShowPw={setShowPw} error={error} saving={saving} onEdit={openEdit} onDelete={handleDelete} onSave={handleSave} onCancel={closeForm} prov={prov} />
           }
         </div>
       </div>
@@ -447,5 +467,125 @@ function Chip({ label, value, color }) {
       <p className="text-2xl font-black" style={{ color }}>{value}</p>
       <p className="text-[10px] text-slate-500 mt-0.5 uppercase tracking-wider">{label}</p>
     </div>
+  )
+}
+
+function CampManagerTable({ rows, loading, editId, form, setForm, showPw, setShowPw, error, saving, onEdit, onDelete, onSave, onCancel, prov, centers }) {
+  return (
+    <table className="w-full">
+      <thead>
+        <tr className="border-b border-[rgba(255,255,255,0.06)]">
+          {['Name', 'Municipality', 'Contact', 'Assigned Centers', 'Status', 'Actions'].map(h => (
+            <th key={h} className="px-4 py-3 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {loading
+          ? <tr><td colSpan={6} className="px-4 py-6"><LoadingState /></td></tr>
+          : rows.length === 0
+            ? <tr><td colSpan={6} className="px-4 py-6"><EmptyState title="No camp managers found" /></td></tr>
+            : rows.map(row => (
+                <Fragment key={row.id}>
+                  <tr className="border-b border-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.02)]">
+                    <td className="px-4 py-3 text-sm font-medium text-white">
+                      <div className="flex items-center gap-2"><Tent size={13} className="text-[#22c55e]" />{row.name}</div>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-300">{row.municipality ?? '—'}</td>
+                    <td className="px-4 py-3 text-xs text-slate-400">{row.contact_number ?? '—'}</td>
+                    <td className="px-4 py-3 text-xs text-slate-400">
+                      {Array.isArray(row.center_ids) && row.center_ids.length > 0
+                        ? row.center_ids.join(', ')
+                        : <span className="text-slate-600">None</span>}
+                    </td>
+                    <td className="px-4 py-3"><StatusBadge status={row.status} /></td>
+                    <td className="px-4 py-3"><RowActions onEdit={() => onEdit(row)} onDelete={() => onDelete(row)} /></td>
+                  </tr>
+                  {editId === row.id && (
+                    <tr className="bg-[rgba(34,197,94,0.03)]">
+                      <td colSpan={6} className="px-4 py-3">
+                        <CampManagerForm isEdit title={`Edit — ${row.name}`} form={form} setForm={setForm} showPw={showPw} setShowPw={setShowPw} error={error} saving={saving} onSave={onSave} onCancel={onCancel} prov={prov} centers={centers} />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              ))
+        }
+      </tbody>
+    </table>
+  )
+}
+
+function CampManagerForm({ isEdit, title, form, setForm, showPw, setShowPw, error, saving, onSave, onCancel, prov, centers }) {
+  const set = (k, v) => setForm(p => ({ ...p, [k]: v }))
+  function toggleCenter(cid) {
+    setForm(p => ({
+      ...p,
+      center_ids: p.center_ids.includes(cid) ? p.center_ids.filter(x => x !== cid) : [...p.center_ids, cid],
+    }))
+  }
+  return (
+    <GlassCard>
+      <p className="text-xs font-semibold text-[#00d4ff] uppercase tracking-wider mb-3">{title}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <GlassInput label="Full Name *"      value={form.name}            onChange={e => set('name', e.target.value)}           placeholder="Full Name" />
+        <GlassInput label="Contact Number"   value={form.contact_number}  onChange={e => set('contact_number', e.target.value)} placeholder="09XXXXXXXXX" />
+        <GlassInput label="Gmail"            value={form.gmail ?? ''}     onChange={e => set('gmail', e.target.value)}          placeholder="user@gmail.com" />
+        <GlassSelect label="Province" value={form.province} onChange={e => set('province', e.target.value)} disabled>
+          <option value="">Select Province</option>
+          {PROVINCES.map(p => <option key={p} value={p}>{p}</option>)}
+        </GlassSelect>
+        <GlassSelect label="Municipality" value={form.municipality} onChange={e => set('municipality', e.target.value)}>
+          <option value="">Select Municipality</option>
+          {getMunicipalities(form.province || prov || '').map(m => <option key={m} value={m}>{m}</option>)}
+        </GlassSelect>
+        <div className="relative">
+          <GlassInput
+            label={isEdit ? 'New Password (blank = no change)' : 'Password *'}
+            type={showPw ? 'text' : 'password'}
+            value={form.password}
+            onChange={e => set('password', e.target.value)}
+            placeholder="••••••••"
+          />
+          <button type="button" onClick={() => setShowPw(v => !v)}
+            className="absolute right-3 top-8 text-slate-400 hover:text-white">
+            {showPw ? <EyeOff size={14} /> : <Eye size={14} />}
+          </button>
+        </div>
+        {isEdit && (
+          <GlassSelect label="Status" value={form.status ?? 'active'} onChange={e => set('status', e.target.value)}>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </GlassSelect>
+        )}
+      </div>
+      {/* Center assignment */}
+      <div className="mt-3">
+        <p className="text-xs text-slate-400 mb-2">Assigned Evacuation Centers</p>
+        {centers.length === 0
+          ? <p className="text-xs text-slate-600">No evacuation centers available.</p>
+          : <div className="flex flex-wrap gap-2">
+              {centers.map(c => {
+                const checked = (form.center_ids ?? []).includes(c.id)
+                return (
+                  <button key={c.id} type="button" onClick={() => toggleCenter(c.id)}
+                    className={`text-xs px-3 py-1.5 rounded-xl border transition-all ${
+                      checked
+                        ? 'bg-[rgba(34,197,94,0.15)] border-[rgba(34,197,94,0.4)] text-[#22c55e]'
+                        : 'bg-[rgba(255,255,255,0.03)] border-[rgba(255,255,255,0.1)] text-slate-400 hover:text-white'
+                    }`}>
+                    {c.name}
+                  </button>
+                )
+              })}
+            </div>
+        }
+      </div>
+      {error && <p className="text-xs text-[#ef4444] mt-2">{error}</p>}
+      <div className="flex gap-2 mt-3">
+        <NeonButton size="sm" onClick={onSave} disabled={saving}>{saving ? 'Saving…' : 'Save'}</NeonButton>
+        <NeonButton variant="ghost" size="sm" onClick={onCancel}>Cancel</NeonButton>
+      </div>
+    </GlassCard>
   )
 }
