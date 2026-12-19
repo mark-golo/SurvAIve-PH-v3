@@ -263,6 +263,14 @@ function _getAuthState() {
   } catch { return {} }
 }
 
+// ── PHP-only resources — always routed to localFetch, never to Supabase ───────
+// These tables exist only in MySQL/XAMPP and have no Supabase equivalent.
+const PHP_ONLY_RESOURCES = new Set([
+  'camp_managers',
+  'evacuee_registrations',
+  'victim_extended_profiles',
+])
+
 // ── GET ────────────────────────────────────────────────────────────────────────
 async function get(path) {
   const rawPath = path.replace(/^\//, '')
@@ -336,6 +344,14 @@ async function get(path) {
   }
 
   const { resource, id, table, params } = parsePath(path)
+
+  // PHP-only resources bypass Supabase entirely
+  if (PHP_ONLY_RESOURCES.has(resource)) {
+    const qs = params.toString()
+    const pathStr = id ? `${resource}/${id}` : `${resource}${qs ? '?' + qs : ''}`
+    const rows = await localFetch(pathStr)
+    return Array.isArray(rows) ? rows : (rows ? [rows] : [])
+  }
 
   // Auto-inject service_type for response_agency role on every SOS fetch
   if (resource === 'sos' && !params.has('service_type')) {
@@ -521,6 +537,11 @@ async function get(path) {
 // ── POST ───────────────────────────────────────────────────────────────────────
 async function post(path, body = {}) {
   const { resource, table, params } = parsePath(path)
+
+  // PHP-only resources bypass Supabase entirely
+  if (PHP_ONLY_RESOURCES.has(resource)) {
+    return localFetch(resource, { method: 'POST', body: JSON.stringify(body) })
+  }
 
   // ── Province reports — Supabase primary, XAMPP mirror fire-and-forget ───────
   if (resource === 'province_reports') {
@@ -1114,6 +1135,12 @@ async function post(path, body = {}) {
 async function put(path, body = {}) {
   const { resource, id, table } = parsePath(path)
 
+  // PHP-only resources bypass Supabase entirely
+  if (PHP_ONLY_RESOURCES.has(resource)) {
+    if (!id) throwErr('ID required for update')
+    return localFetch(`${resource}/${id}`, { method: 'PUT', body: JSON.stringify(body) })
+  }
+
   // PUT /responders (no ID) = update the currently-logged-in responder's own row
   if (resource === 'responders' && !id) {
     const { data: { user } } = await supabase.auth.getUser()
@@ -1250,6 +1277,12 @@ async function put(path, body = {}) {
 async function del(path) {
   const { resource, id, table } = parsePath(path)
   if (!id) throwErr('ID required for delete')
+
+  // PHP-only resources bypass Supabase entirely
+  if (PHP_ONLY_RESOURCES.has(resource)) {
+    await localFetch(`${resource}/${id}`, { method: 'DELETE' })
+    return {}
+  }
 
   // Admin delete: dual-write Supabase + PHP/MySQL; also remove profiles row to block login
   if (resource === 'admins') {
