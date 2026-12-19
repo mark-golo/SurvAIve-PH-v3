@@ -1,17 +1,52 @@
 import { useState, useEffect } from 'react'
-import { User, Building2, Lock, Save } from 'lucide-react'
+import { User, Building2, Lock, Save, ChevronDown, Sun, Moon } from 'lucide-react'
 import { useAuthStore } from '../../store/auth'
 import { useCamp } from './CampManagerLayout'
 import { supabase } from '../../lib/supabase'
 
+function CardAccordion({ title, icon: Icon, iconColor = 'text-slate-400', children, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen)
+  return (
+    <div className="glass rounded-xl border border-[rgba(255,255,255,0.08)] overflow-hidden">
+      <button
+        onClick={() => setOpen(v => !v)}
+        className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-[rgba(255,255,255,0.025)] transition-colors"
+      >
+        <div className="flex items-center gap-2.5">
+          {Icon && <Icon size={15} className={iconColor} />}
+          <span className="text-sm font-bold text-white">{title}</span>
+        </div>
+        <ChevronDown
+          size={14}
+          className={`text-slate-400 transition-transform duration-200 shrink-0 ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+      {open && (
+        <div className="border-t border-[rgba(255,255,255,0.08)] px-4 pb-4 pt-3">
+          {children}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function InfoRow({ label, value }) {
+  return (
+    <div className="flex justify-between py-2 border-b border-[rgba(255,255,255,0.05)] last:border-0 gap-4">
+      <span className="text-xs text-slate-500 shrink-0">{label}</span>
+      <span className="text-xs text-slate-200 text-right break-words">{value || '—'}</span>
+    </div>
+  )
+}
+
 export default function CampSettings() {
   const { user } = useAuthStore()
-  const { centers } = useCamp()
+  const { centers, theme, setTheme } = useCamp()
 
-  const [profile, setProfile]   = useState(null)
-  const [pwForm, setPwForm]     = useState({ current: '', next: '', confirm: '' })
-  const [msg, setMsg]           = useState(null)
-  const [saving, setSaving]     = useState(false)
+  const [profile, setProfile] = useState(null)
+  const [pwForm, setPwForm]   = useState({ current: '', next: '', confirm: '' })
+  const [msg, setMsg]         = useState(null)
+  const [saving, setSaving]   = useState(false)
 
   useEffect(() => {
     if (!user?.id) return
@@ -36,54 +71,56 @@ export default function CampSettings() {
     }
   }
 
+  const themeOptions = [
+    { value: 'light', icon: Sun,  label: 'Light' },
+    { value: 'dark',  icon: Moon, label: 'Dark' },
+  ]
+
   return (
-    <div className="p-6 max-w-2xl space-y-6">
-      {/* Profile */}
-      <section className="glass border border-[rgba(255,255,255,0.08)] rounded-2xl p-5">
-        <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
-          <User size={13} />Account Info
-        </h2>
+    <div className="p-4 space-y-3 max-w-2xl">
+
+      {/* Account Information */}
+      <CardAccordion title="Account Information" icon={User} iconColor="text-[#f59e0b]" defaultOpen={true}>
         {profile ? (
-          <div className="space-y-2 text-sm">
-            <Row label="Name"           value={profile.name} />
-            <Row label="Contact"        value={profile.contact_number ?? '—'} />
-            <Row label="Gmail"          value={profile.gmail ?? '—'} />
-            <Row label="Province"       value={profile.province ?? '—'} />
-            <Row label="Municipality"   value={profile.municipality ?? '—'} />
-            <Row label="Status"         value={profile.status} />
+          <div className="space-y-0.5">
+            <InfoRow label="Name"         value={profile.name} />
+            <InfoRow label="Contact"      value={profile.contact_number} />
+            <InfoRow label="Gmail"        value={profile.gmail} />
+            <InfoRow label="Province"     value={profile.province} />
+            <InfoRow label="Municipality" value={profile.municipality} />
+            <InfoRow label="Status"       value={profile.status} />
           </div>
         ) : (
-          <p className="text-xs text-slate-500">Loading profile…</p>
+          <p className="text-xs text-slate-500 py-2">Loading profile…</p>
         )}
-      </section>
+      </CardAccordion>
 
       {/* Assigned Centers */}
-      <section className="glass border border-[rgba(255,255,255,0.08)] rounded-2xl p-5">
-        <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
-          <Building2 size={13} />Assigned Centers
-        </h2>
+      <CardAccordion title="Assigned Centers" icon={Building2} iconColor="text-[#38bdf8]">
         {centers.length > 0 ? (
-          <ul className="space-y-2">
+          <ul className="space-y-2 pt-1">
             {centers.map(c => (
-              <li key={c.id} className="text-sm text-white bg-[rgba(245,158,11,0.07)] border border-[rgba(245,158,11,0.15)] rounded-xl px-4 py-2">
-                {c.name} — <span className="text-slate-400">{c.municipality}, {c.province}</span>
+              <li key={c.id} className="text-xs bg-[rgba(245,158,11,0.07)] border border-[rgba(245,158,11,0.15)] rounded-xl px-4 py-2.5">
+                <span className="text-white font-medium">{c.name}</span>
+                <span className="text-slate-400"> — {c.municipality}, {c.province}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-xs text-slate-500">No centers assigned.</p>
+          <p className="text-xs text-slate-500 py-2">No centers assigned.</p>
         )}
-      </section>
+      </CardAccordion>
 
-      {/* Password */}
-      <section className="glass border border-[rgba(255,255,255,0.08)] rounded-2xl p-5">
-        <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
-          <Lock size={13} />Change Password
-        </h2>
-        <div className="space-y-3">
+      {/* Change Password */}
+      <CardAccordion title="Change Password" icon={Lock} iconColor="text-slate-400">
+        <div className="space-y-3 pt-1">
           {['current', 'next', 'confirm'].map((key, i) => (
-            <input key={key} type="password" placeholder={['Current password', 'New password', 'Confirm new password'][i]}
-              value={pwForm[key]} onChange={e => setPwForm(p => ({ ...p, [key]: e.target.value }))}
+            <input
+              key={key}
+              type="password"
+              placeholder={['Current password', 'New password', 'Confirm new password'][i]}
+              value={pwForm[key]}
+              onChange={e => setPwForm(p => ({ ...p, [key]: e.target.value }))}
               className="w-full bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)] rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[rgba(245,158,11,0.4)]"
             />
           ))}
@@ -92,21 +129,42 @@ export default function CampSettings() {
               {msg.text}
             </p>
           )}
-          <button onClick={savePassword} disabled={saving}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[rgba(245,158,11,0.15)] border border-[rgba(245,158,11,0.3)] text-[#f59e0b] text-sm font-semibold hover:bg-[rgba(245,158,11,0.25)] disabled:opacity-50 transition-all">
+          <button
+            onClick={savePassword}
+            disabled={saving}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[rgba(245,158,11,0.15)] border border-[rgba(245,158,11,0.3)] text-[#f59e0b] text-sm font-semibold hover:bg-[rgba(245,158,11,0.25)] disabled:opacity-50 transition-all"
+          >
             <Save size={14} />{saving ? 'Saving…' : 'Update Password'}
           </button>
         </div>
-      </section>
-    </div>
-  )
-}
+      </CardAccordion>
 
-function Row({ label, value }) {
-  return (
-    <div className="flex justify-between py-1.5 border-b border-[rgba(255,255,255,0.05)]">
-      <span className="text-slate-500">{label}</span>
-      <span className="text-white">{value}</span>
+      {/* Appearance */}
+      <CardAccordion title="Appearance" icon={Sun} iconColor="text-[#f59e0b]" defaultOpen={true}>
+        <div className="pt-1">
+          <p className="text-xs text-slate-500 mb-3">Choose the interface theme for the Camp Manager portal.</p>
+          <div className="flex gap-2">
+            {themeOptions.map(({ value, icon: Icon, label }) => {
+              const active = theme === value
+              return (
+                <button
+                  key={value}
+                  onClick={() => setTheme(value)}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold border transition-all ${
+                    active
+                      ? 'bg-[rgba(245,158,11,0.15)] border-[rgba(245,158,11,0.4)] text-[#f59e0b]'
+                      : 'glass border-[rgba(255,255,255,0.08)] text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Icon size={14} />
+                  {label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </CardAccordion>
+
     </div>
   )
 }

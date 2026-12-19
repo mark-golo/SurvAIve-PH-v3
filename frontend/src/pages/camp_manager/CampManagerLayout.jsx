@@ -9,9 +9,13 @@ import { useAuthStore } from '../../store/auth'
 import { LogoutConfirmDialog } from '../../components/ui/LogoutConfirmDialog'
 import api from '../../lib/api'
 import { supabase } from '../../lib/supabase'
+import { getCampManagerTheme, saveCampManagerTheme, resolveTheme } from '../../lib/victimTheme'
 
-// ── Camp context — exposes assigned center IDs + center list to all child pages
-export const CampContext = createContext({ centerIds: [], centers: [], activeCenterId: null, setActiveCenterId: () => {} })
+// ── Camp context — exposes assigned center IDs + center list + theme to all child pages
+export const CampContext = createContext({
+  centerIds: [], centers: [], activeCenterId: null, setActiveCenterId: () => {},
+  theme: 'light', setTheme: () => {},
+})
 export const useCamp = () => useContext(CampContext)
 
 const NAV_GROUPS = [
@@ -67,6 +71,11 @@ export function CampManagerLayout() {
     Object.fromEntries(NAV_GROUPS.map(g => [g.label, true]))
   )
 
+  // Theme
+  const [theme, setThemeState] = useState(() => getCampManagerTheme())
+  const changeTheme = (v) => { saveCampManagerTheme(v); setThemeState(v) }
+  const isLight = resolveTheme(theme) === 'light'
+
   // Camp context state
   const [centerIds, setCenterIds]           = useState([])
   const [centers, setCenters]               = useState([])
@@ -98,8 +107,11 @@ export function CampManagerLayout() {
   }, [pathname])
 
   return (
-    <CampContext.Provider value={{ centerIds, centers, activeCenterId, setActiveCenterId }}>
-      <div className="h-screen overflow-hidden bg-mesh flex relative">
+    <CampContext.Provider value={{
+      centerIds, centers, activeCenterId, setActiveCenterId,
+      theme, setTheme: changeTheme,
+    }}>
+      <div className={`h-screen overflow-hidden bg-mesh flex relative${isLight ? ' light-theme' : ''}`}>
 
         {/* Sidebar */}
         <aside className={`

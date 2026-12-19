@@ -56,3 +56,13 @@ export const getSuperAdminTheme = () => {
 export const saveSuperAdminTheme = (v) => {
   try { localStorage.setItem(SUPERADMIN_KEY, v) } catch {}
 }
+
+const CAMP_KEY = 'survAIve-camp-theme'
+
+/** Returns stored theme ('dark' | 'light' | 'system', default 'light') — camp_manager. */
+export const getCampManagerTheme = () => {
+  try { return localStorage.getItem(CAMP_KEY) ?? 'light' } catch { return 'light' }
+}
+export const saveCampManagerTheme = (v) => {
+  try { localStorage.setItem(CAMP_KEY, v) } catch {}
+}

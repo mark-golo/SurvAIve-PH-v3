@@ -7,6 +7,7 @@ import { GlassInput, GlassSelect } from '../components/ui/GlassInput'
 import { NeonButton } from '../components/ui/NeonButton'
 import { useAuthStore } from '../store/auth'
 import api from '../lib/api'
+import { supabase } from '../lib/supabase'
 import { getNetworkOnline } from '../lib/capacitor'
 import { PROVINCES, getMunicipalities } from '../lib/philippineLocations'
 
@@ -98,6 +99,10 @@ export function StaffLogin() {
   // Credentials
   const [contact, setContact]   = useState('')
   const [password, setPassword] = useState('')
+
+  // Camp manager post-auth jurisdiction confirmation
+  const [pendingAuth, setPendingAuth]               = useState(null)
+  const [jurisdictionProfile, setJurisdictionProfile] = useState(null)
   const [showPw, setShowPw]     = useState(false)
   const [loading, setLoading]   = useState(false)
   const [error, setError]       = useState('')
@@ -111,6 +116,11 @@ export function StaffLogin() {
   }
 
   const goBack = () => {
+    if (step === 2) {
+      setPendingAuth(null); setJurisdictionProfile(null)
+      setDirection(-1); setStep(1); setError('')
+      return
+    }
     if (step === 0) { navigate('/'); return }
     setDirection(-1)
     setStep(0)
@@ -120,7 +130,8 @@ export function StaffLogin() {
   const submit = async (e) => {
     e.preventDefault()
     if (!contact || !password) { setError('Please fill in all fields'); return }
-    if (!province) { setError('Please select your province'); return }
+    const isCampManager = selectedRole?.key === 'camp_manager'
+    if (!province && !isCampManager) { setError('Please select your province'); return }
     if (selectedRole?.needsMunicipality && !municipality) {
       setError('Please select your municipality'); return
     }
@@ -131,17 +142,43 @@ export function StaffLogin() {
         password,
         role: selectedRole.key,
       })
-      const scope = {
-        province,
-        municipality: selectedRole?.needsMunicipality ? municipality : null,
+
+      if (isCampManager) {
+        // Fetch jurisdiction from profile then show confirmation step
+        const { data: profile } = await supabase
+          .from('camp_managers')
+          .select('province,municipality,name')
+          .eq('id', res.user.id)
+          .maybeSingle()
+        if (!profile?.province) {
+          setError('No jurisdiction assigned to your account. Contact your administrator.')
+          return
+        }
+        setPendingAuth(res)
+        setProvince(profile.province)
+        setMunicipality(profile.municipality ?? '')
+        setJurisdictionProfile(profile)
+        setDirection(1)
+        setStep(2)
+      } else {
+        const scope = {
+          province,
+          municipality: selectedRole?.needsMunicipality ? municipality : null,
+        }
+        login(res.token, res.user, scope)
+        navigate(ROLE_PATHS[res.user.role] ?? '/')
       }
-      login(res.token, res.user, scope)
-      navigate(ROLE_PATHS[res.user.role] ?? '/')
     } catch (err) {
       setError(err?.error ?? 'Invalid credentials. Please try again.')
     } finally {
       setLoading(false)
     }
+  }
+
+  const confirmJurisdiction = () => {
+    if (!pendingAuth) return
+    login(pendingAuth.token, pendingAuth.user, { province, municipality: municipality || null })
+    navigate(ROLE_PATHS['camp_manager'])
   }
 
   return (
@@ -161,7 +198,7 @@ export function StaffLogin() {
           className="flex items-center gap-2 text-slate-400 hover:text-white text-sm mb-6 transition-colors"
         >
           <ArrowLeft size={16} />
-          {step === 0 ? 'Back' : 'Change Role'}
+          {step === 0 ? 'Back' : step === 2 ? 'Back to Sign In' : 'Change Role'}
         </button>
 
         <AnimatePresence mode="wait" initial={false}>
@@ -239,35 +276,38 @@ export function StaffLogin() {
               <form onSubmit={submit} className="space-y-4">
                 <div className="glass-bright rounded-2xl p-5 space-y-4">
 
-                  {/* Location Section */}
-                  <div>
-                    <p className="text-[11px] text-slate-400 font-medium mb-2 flex items-center gap-1.5">
-                      <MapPin size={11} />
-                      {selectedRole.needsMunicipality ? 'Your Jurisdiction' : 'Your Province'}
-                    </p>
-                    <div className="space-y-3">
-                      <GlassSelect
-                        value={province}
-                        onChange={e => { setProvince(e.target.value); setMunicipality('') }}
-                      >
-                        <option value="">Select Province</option>
-                        {PROVINCES.map(p => <option key={p} value={p}>{p}</option>)}
-                      </GlassSelect>
+                  {/* Location Section — hidden for camp_manager (jurisdiction confirmed post-auth) */}
+                  {selectedRole.key !== 'camp_manager' && (
+                    <>
+                      <div>
+                        <p className="text-[11px] text-slate-400 font-medium mb-2 flex items-center gap-1.5">
+                          <MapPin size={11} />
+                          {selectedRole.needsMunicipality ? 'Your Jurisdiction' : 'Your Province'}
+                        </p>
+                        <div className="space-y-3">
+                          <GlassSelect
+                            value={province}
+                            onChange={e => { setProvince(e.target.value); setMunicipality('') }}
+                          >
+                            <option value="">Select Province</option>
+                            {PROVINCES.map(p => <option key={p} value={p}>{p}</option>)}
+                          </GlassSelect>
 
-                      {selectedRole.needsMunicipality && (
-                        <GlassSelect
-                          value={municipality}
-                          onChange={e => setMunicipality(e.target.value)}
-                          disabled={!province}
-                        >
-                          <option value="">Select Municipality</option>
-                          {municipalities.map(m => <option key={m} value={m}>{m}</option>)}
-                        </GlassSelect>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="border-t border-white/5" />
+                          {selectedRole.needsMunicipality && (
+                            <GlassSelect
+                              value={municipality}
+                              onChange={e => setMunicipality(e.target.value)}
+                              disabled={!province}
+                            >
+                              <option value="">Select Municipality</option>
+                              {municipalities.map(m => <option key={m} value={m}>{m}</option>)}
+                            </GlassSelect>
+                          )}
+                        </div>
+                      </div>
+                      <div className="border-t border-white/5" />
+                    </>
+                  )}
 
                   {/* Credentials */}
                   <GlassInput
@@ -314,6 +354,50 @@ export function StaffLogin() {
                   Contact your supervisor if you don't have credentials.
                 </p>
               </div>
+            </motion.div>
+          )}
+          {/* ── Step 2: Camp Manager Jurisdiction Confirmation ── */}
+          {step === 2 && jurisdictionProfile && (
+            <motion.div key="jurisdiction" {...slide(direction)}>
+              <div className="text-center mb-5">
+                <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-3"
+                     style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.25)',
+                              boxShadow: '0 0 20px rgba(245,158,11,0.15)' }}>
+                  <Tent size={24} style={{ color: 'var(--neon-amber)' }} />
+                </div>
+                <h2 className="text-xl font-black text-white mb-1">Confirm Jurisdiction</h2>
+                <p className="text-sm text-slate-400">Your assigned operational area</p>
+              </div>
+
+              <div className="glass-bright rounded-2xl p-5 space-y-4">
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-[rgba(245,158,11,0.08)] border border-[rgba(245,158,11,0.2)]">
+                  <Tent size={16} className="text-[#f59e0b] shrink-0" />
+                  <div>
+                    <p className="text-sm font-bold text-white">{jurisdictionProfile.name}</p>
+                    <p className="text-xs text-slate-400">Camp Manager</p>
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-[11px] text-slate-400 font-medium mb-1.5 flex items-center gap-1.5">
+                    <MapPin size={11} />Province
+                  </p>
+                  <div className="glass rounded-xl px-4 py-2.5 text-sm text-white">{province}</div>
+                </div>
+
+                <div>
+                  <p className="text-[11px] text-slate-400 font-medium mb-1.5 flex items-center gap-1.5">
+                    <MapPin size={11} />Municipality
+                  </p>
+                  <div className="glass rounded-xl px-4 py-2.5 text-sm text-white">
+                    {municipality || <span className="text-slate-500 italic">All municipalities</span>}
+                  </div>
+                </div>
+              </div>
+
+              <NeonButton type="button" className="w-full mt-4" onClick={confirmJurisdiction}>
+                Continue to Camp Manager
+              </NeonButton>
             </motion.div>
           )}
         </AnimatePresence>
