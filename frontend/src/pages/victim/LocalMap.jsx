@@ -446,7 +446,7 @@ export function LocalMap() {
         </NeonButton>
 
         {finderOpen && recommendation && (
-          <div className="rounded-2xl border border-[rgba(0,212,255,0.2)] bg-[rgba(0,0,0,0.5)] p-4 space-y-3">
+          <div className="rounded-2xl border border-[rgba(0,212,255,0.3)] bg-[rgba(2,12,28,0.88)] p-4 space-y-3">
             {isOffline && (
               <div className="text-[11px] text-[#f59e0b] bg-[rgba(245,158,11,0.08)] border border-[rgba(245,158,11,0.2)] rounded-lg px-3 py-2">
                 ⚠ {offlineReason === 'server'
@@ -462,7 +462,7 @@ export function LocalMap() {
                   isNavigating={isNavigating} activeTargetId={routeTarget?.id} />
                 {recommendation.alternatives.length > 0 && (
                   <>
-                    <p className="text-[10px] text-slate-500 uppercase tracking-wider pt-1">Alternatives</p>
+                    <p className="text-[10px] text-slate-400 uppercase tracking-wider pt-1">Alternatives</p>
                     {recommendation.alternatives.map(c => (
                       <FinderCard key={c.id} center={c} onShowRoute={navigateInApp}
                         onMyLocation={goToMyLocation} onNavigate={handleNavigate}
@@ -558,14 +558,14 @@ function FinderCard({ center, onShowRoute, onMyLocation, onNavigate, isNavigatin
   }
 
   return (
-    <div className={`rounded-xl p-3 border ${compact ? 'border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.03)]' : 'border-[rgba(0,212,255,0.25)] bg-[rgba(0,212,255,0.04)]'}`}>
+    <div className={`rounded-xl p-3 border ${compact ? 'border-[rgba(255,255,255,0.14)] bg-[rgba(255,255,255,0.07)]' : 'border-[rgba(0,212,255,0.45)] bg-[rgba(0,212,255,0.12)]'}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
           <p className="text-sm font-bold text-white truncate">{center.name}</p>
           <p className="text-[11px] text-slate-400">{center.barangay ? `Brgy. ${center.barangay}` : ''}</p>
         </div>
         <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0"
-          style={{ background: `${col}18`, color: col }}>
+          style={{ background: `${col}28`, color: col }}>
           {center.overall_status ?? 'Unverified'}
         </span>
       </div>
