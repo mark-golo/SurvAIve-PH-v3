@@ -12,6 +12,7 @@ export const CampContext = createContext({
   centerIds: [], centers: [], activeCenterId: null, setActiveCenterId: () => {},
   theme: 'light', setTheme: () => {},
   setShowLogout: () => {},
+  vacancyAlertsEnabled: true, setVacancyAlertsEnabled: () => {},
 })
 export const useCamp = () => useContext(CampContext)
 
@@ -48,6 +49,16 @@ export function CampManagerLayout() {
   const changeTheme = (v) => { saveCampManagerTheme(v); setThemeState(v) }
   const isLight = resolveTheme(theme) === 'light'
 
+  // Vacancy alerts preference
+  const [vacancyAlertsEnabled, setVacancyAlertsEnabledState] = useState(() => {
+    try { return localStorage.getItem('survAIve-camp-vacancy-alerts') !== 'false' } catch { return true }
+  })
+  const setVacancyAlertsEnabled = (v) => {
+    const next = typeof v === 'function' ? v(vacancyAlertsEnabled) : v
+    try { localStorage.setItem('survAIve-camp-vacancy-alerts', String(next)) } catch {}
+    setVacancyAlertsEnabledState(next)
+  }
+
   // Camp context state
   const [centerIds, setCenterIds]           = useState([])
   const [centers, setCenters]               = useState([])
@@ -80,6 +91,7 @@ export function CampManagerLayout() {
       centerIds, centers, activeCenterId, setActiveCenterId,
       theme, setTheme: changeTheme,
       setShowLogout,
+      vacancyAlertsEnabled, setVacancyAlertsEnabled,
     }}>
       <div className={`h-screen bg-mesh flex flex-col overflow-hidden${isLight ? ' light-theme' : ''}`}>
 
