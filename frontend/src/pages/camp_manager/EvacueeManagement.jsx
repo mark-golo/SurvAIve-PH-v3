@@ -5,19 +5,89 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { useCamp } from './CampManagerLayout'
 import { useAuthStore } from '../../store/auth'
 import api from '../../lib/api'
+import { PROVINCES, getMunicipalities, getBarangays } from '../../lib/philippineLocations'
 
 const STEPS = ['Identity', 'Household', 'Origin', 'Health', 'Needs']
 
 const BLANK = {
   full_name: '', age: '', sex: '', contact_number: '', alt_contact: '',
   household_size: 1, household_head_name: '', dependents_info: [], missing_members: [],
-  municipality: '', barangay: '', address: '', evacuation_method: 'voluntary',
-  medical_conditions: '', allergies: '', medications: '', mobility_needs: '',
+  province: '',
+  municipality: '', barangay: '',
+  address: '',
+  evacuation_method: 'voluntary',
+  medical_conditions: '',
+  allergies: '',
+  medications: '', mobility_needs: '',
   is_pregnant: false, has_infants: false, is_older_adult: false, injury_notes: '',
   needs_food: false, needs_water: false, needs_bedding: false, needs_clothing: false,
   needs_hygiene: false, needs_medical: false, needs_psychosocial: false, needs_other: '',
+  needs_none: false,
   has_pets: false, shelter_area: '', record_status: 'registered',
 }
+
+const MEDICAL_CONDITIONS = [
+  ['none',           'No Known Medical Conditions'],
+  ['hypertension',   'Hypertension (High Blood Pressure)'],
+  ['diabetes',       'Diabetes Mellitus'],
+  ['asthma',         'Asthma / Respiratory Condition'],
+  ['cardiovascular', 'Cardiovascular Disease'],
+  ['arthritis',      'Arthritis / Joint Pain'],
+  ['tuberculosis',   'Tuberculosis (TB)'],
+  ['epilepsy',       'Epilepsy / Seizure Disorder'],
+  ['mental_health',  'Mental Health Condition'],
+  ['kidney_disease', 'Kidney Disease'],
+  ['cancer',         'Cancer'],
+  ['stroke',         'Stroke / CVA'],
+  ['other',          'Other'],
+]
+
+const ALLERGIES = [
+  ['none',        'No Allergies'],
+  ['penicillin',  'Penicillin / Antibiotics'],
+  ['aspirin',     'Aspirin / NSAIDs'],
+  ['sulfa',       'Sulfa Drugs'],
+  ['shellfish',   'Shellfish'],
+  ['peanuts',     'Peanuts / Tree Nuts'],
+  ['eggs',        'Eggs'],
+  ['dairy',       'Milk / Dairy'],
+  ['insect',      'Bee Stings / Insect Venom'],
+  ['dust_pollen', 'Dust / Pollen'],
+  ['latex',       'Latex'],
+  ['other_food',  'Other Food Allergies'],
+  ['other_env',   'Other Environmental Allergies'],
+]
+
+function validate(step, form) {
+  if (step === 0) {
+    if (!form.full_name?.trim())           return 'Full Name is required.'
+    if (!form.age || Number(form.age) <= 0) return 'Age is required.'
+    if (!form.sex)                          return 'Sex is required.'
+    if (!form.contact_number?.trim())       return 'Contact Number is required.'
+  }
+  if (step === 1) {
+    if (!form.household_size || Number(form.household_size) < 1) return 'Household Size is required.'
+  }
+  if (step === 2) {
+    if (!form.municipality)      return 'Municipality is required.'
+    if (!form.barangay)          return 'Barangay is required.'
+    if (!form.evacuation_method) return 'Evacuation Method is required.'
+  }
+  if (step === 3) {
+    if (!form.medical_conditions) return 'Medical Conditions is required.'
+    if (!form.allergies)          return 'Allergies is required.'
+  }
+  if (step === 4) {
+    const hasNeed = ['needs_food','needs_water','needs_bedding','needs_clothing',
+                     'needs_hygiene','needs_medical','needs_psychosocial','needs_none']
+                   .some(k => form[k]) || form.needs_other?.trim()
+    if (!hasNeed) return 'Please select at least one need, or check "No Immediate Needs".'
+    if (!form.record_status) return 'Record Status is required.'
+  }
+  return null
+}
+
+// ── Shared form sub-components ────────────────────────────────────────────────
 
 function Badge({ label, color }) {
   const c = { registered: 'bg-green-500/20 text-green-400', draft: 'bg-yellow-500/20 text-yellow-400', needs_verification: 'bg-red-500/20 text-red-400', incomplete: 'bg-slate-500/20 text-slate-400' }
@@ -42,11 +112,11 @@ function Input({ label, value, onChange, type = 'text', ...rest }) {
   )
 }
 
-function Select({ label, value, onChange, options }) {
+function Select({ label, value, onChange, options, disabled = false }) {
   return (
     <Field label={label}>
-      <select value={value} onChange={e => onChange(e.target.value)}
-        className="w-full bg-[rgba(30,30,40,0.9)] border border-[rgba(255,255,255,0.1)] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-[rgba(245,158,11,0.4)]">
+      <select value={value} onChange={e => onChange(e.target.value)} disabled={disabled}
+        className="w-full bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-[rgba(245,158,11,0.4)] disabled:opacity-50 disabled:cursor-not-allowed">
         <option value="">Select…</option>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
@@ -79,6 +149,8 @@ function StepIndicator({ step }) {
   )
 }
 
+// ── Step 1: Identity ──────────────────────────────────────────────────────────
+
 function StepIdentity({ form, setForm }) {
   const f = (k, v) => setForm(p => ({ ...p, [k]: v }))
   return (
@@ -86,13 +158,16 @@ function StepIdentity({ form, setForm }) {
       <div className="sm:col-span-2">
         <Input label="Full Name *" value={form.full_name} onChange={v => f('full_name', v)} placeholder="Last, First Middle" />
       </div>
-      <Input label="Age" type="number" value={form.age} onChange={v => f('age', v)} />
-      <Select label="Sex" value={form.sex} onChange={v => f('sex', v)} options={[['male','Male'],['female','Female'],['prefer_not_to_say','Prefer not to say']]} />
-      <Input label="Contact Number" value={form.contact_number} onChange={v => f('contact_number', v)} />
+      <Input label="Age *" type="number" value={form.age} onChange={v => f('age', v)} />
+      <Select label="Sex *" value={form.sex} onChange={v => f('sex', v)}
+        options={[['male','Male'],['female','Female'],['prefer_not_to_say','Prefer not to say']]} />
+      <Input label="Contact Number *" value={form.contact_number} onChange={v => f('contact_number', v)} />
       <Input label="Alternative Contact" value={form.alt_contact} onChange={v => f('alt_contact', v)} />
     </div>
   )
 }
+
+// ── Step 2: Household ─────────────────────────────────────────────────────────
 
 function StepHousehold({ form, setForm }) {
   const f = (k, v) => setForm(p => ({ ...p, [k]: v }))
@@ -102,7 +177,7 @@ function StepHousehold({ form, setForm }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
-        <Input label="Household Size" type="number" value={form.household_size} onChange={v => f('household_size', v)} />
+        <Input label="Household Size *" type="number" value={form.household_size} onChange={v => f('household_size', v)} />
         <Input label="Household Head" value={form.household_head_name} onChange={v => f('household_head_name', v)} />
       </div>
       <div>
@@ -122,35 +197,48 @@ function StepHousehold({ form, setForm }) {
   )
 }
 
+// ── Step 3: Origin ────────────────────────────────────────────────────────────
+
 function StepOrigin({ form, setForm }) {
   const f = (k, v) => setForm(p => ({ ...p, [k]: v }))
+  const municipalities = form.province ? getMunicipalities(form.province) : []
+  const barangays      = form.municipality ? getBarangays(form.municipality) : []
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <Input label="Municipality" value={form.municipality} onChange={v => f('municipality', v)} />
-      <Input label="Barangay" value={form.barangay} onChange={v => f('barangay', v)} />
-      <div className="sm:col-span-2">
-        <Input label="Address" value={form.address} onChange={v => f('address', v)} />
-      </div>
-      <Select label="Evacuation Method" value={form.evacuation_method} onChange={v => f('evacuation_method', v)}
+      <Select label="Province *" value={form.province}
+        onChange={v => { f('province', v); f('municipality', ''); f('barangay', '') }}
+        options={PROVINCES.map(p => [p, p])} />
+      <Select label="Municipality *" value={form.municipality}
+        onChange={v => { f('municipality', v); f('barangay', '') }}
+        options={municipalities.map(m => [m, m])} disabled={!form.province} />
+      <Select label="Barangay *" value={form.barangay} onChange={v => f('barangay', v)}
+        options={barangays.map(b => [b, b])} disabled={!form.municipality} />
+      <Select label="Evacuation Method *" value={form.evacuation_method}
+        onChange={v => f('evacuation_method', v)}
         options={[['voluntary','Voluntary'],['rescued','Rescued'],['property_damage','Property Damage'],['other','Other']]} />
-      <Input label="Shelter Area" value={form.shelter_area} onChange={v => f('shelter_area', v)} placeholder="e.g. Zone A, Block 3" />
+      <Input label="Purok/Zone" value={form.address} onChange={v => f('address', v)}
+        placeholder="e.g. Purok 1, Zone A" />
+      <Input label="Shelter Area" value={form.shelter_area} onChange={v => f('shelter_area', v)}
+        placeholder="e.g. Zone A, Block 3" />
     </div>
   )
 }
+
+// ── Step 4: Health ────────────────────────────────────────────────────────────
 
 function StepHealth({ form, setForm }) {
   const f = (k, v) => setForm(p => ({ ...p, [k]: v }))
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label="Medical Conditions">
-          <textarea value={form.medical_conditions} onChange={e => f('medical_conditions', e.target.value)} rows={2}
-            className="w-full bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)] rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none resize-none" />
-        </Field>
-        <Field label="Allergies">
-          <textarea value={form.allergies} onChange={e => f('allergies', e.target.value)} rows={2}
-            className="w-full bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)] rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none resize-none" />
-        </Field>
+        <div className="sm:col-span-2">
+          <Select label="Medical Conditions *" value={form.medical_conditions}
+            onChange={v => f('medical_conditions', v)} options={MEDICAL_CONDITIONS} />
+        </div>
+        <div className="sm:col-span-2">
+          <Select label="Allergies *" value={form.allergies}
+            onChange={v => f('allergies', v)} options={ALLERGIES} />
+        </div>
         <Input label="Current Medications" value={form.medications} onChange={v => f('medications', v)} />
         <Input label="Mobility Needs" value={form.mobility_needs} onChange={v => f('mobility_needs', v)} />
         <div className="sm:col-span-2">
@@ -158,13 +246,15 @@ function StepHealth({ form, setForm }) {
         </div>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        <Checkbox label="Pregnant" checked={form.is_pregnant} onChange={v => f('is_pregnant', v)} />
-        <Checkbox label="Has Infants" checked={form.has_infants} onChange={v => f('has_infants', v)} />
+        <Checkbox label="Pregnant"       checked={form.is_pregnant}    onChange={v => f('is_pregnant', v)} />
+        <Checkbox label="Has Infants"    checked={form.has_infants}    onChange={v => f('has_infants', v)} />
         <Checkbox label="Older Adult (60+)" checked={form.is_older_adult} onChange={v => f('is_older_adult', v)} />
       </div>
     </div>
   )
 }
+
+// ── Step 5: Needs ─────────────────────────────────────────────────────────────
 
 function StepNeeds({ form, setForm }) {
   const f = (k, v) => setForm(p => ({ ...p, [k]: v }))
@@ -175,27 +265,31 @@ function StepNeeds({ form, setForm }) {
   ]
   return (
     <div className="space-y-4">
-      <p className="text-xs text-slate-400">Select all that apply:</p>
+      <p className="text-xs text-slate-400">Select all that apply: *</p>
       <div className="grid grid-cols-2 gap-2">
         {needs.map(([k, l]) => <Checkbox key={k} label={l} checked={form[k]} onChange={v => f(k, v)} />)}
-        <Checkbox label="Has Pets" checked={form.has_pets} onChange={v => f('has_pets', v)} />
+        <Checkbox label="Has Pets"           checked={form.has_pets}    onChange={v => f('has_pets', v)} />
+        <Checkbox label="No Immediate Needs" checked={form.needs_none}  onChange={v => f('needs_none', v)} />
       </div>
       <Input label="Other Needs (describe)" value={form.needs_other} onChange={v => f('needs_other', v)} />
-      <Select label="Record Status" value={form.record_status} onChange={v => f('record_status', v)}
+      <Select label="Record Status *" value={form.record_status} onChange={v => f('record_status', v)}
         options={[['registered','Registered'],['draft','Draft'],['incomplete','Incomplete'],['needs_verification','Needs Verification']]} />
     </div>
   )
 }
 
+// ── Main page component ───────────────────────────────────────────────────────
+
 export default function EvacueeManagement() {
   const { activeCenterId } = useCamp()
-  const { user } = useAuthStore()
+  const { user, scope }   = useAuthStore()
   const [records, setRecords]       = useState([])
   const [loading, setLoading]       = useState(true)
   const [search, setSearch]         = useState('')
   const [showForm, setShowForm]     = useState(false)
   const [form, setForm]             = useState(BLANK)
   const [step, setStep]             = useState(0)
+  const [stepError, setStepError]   = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [dupWarn, setDupWarn]       = useState(false)
 
@@ -211,7 +305,10 @@ export default function EvacueeManagement() {
 
   const filtered = records.filter(r => !search || r.full_name?.toLowerCase().includes(search.toLowerCase()))
 
-  const openForm = () => { setForm({ ...BLANK }); setStep(0); setDupWarn(false); setShowForm(true) }
+  const openForm = () => {
+    setForm({ ...BLANK, province: scope?.province ?? '' })
+    setStep(0); setDupWarn(false); setStepError(''); setShowForm(true)
+  }
 
   const checkDuplicate = () => {
     if (!form.full_name) return false
@@ -219,6 +316,10 @@ export default function EvacueeManagement() {
   }
 
   const handleNext = async () => {
+    const err = validate(step, form)
+    if (err) { setStepError(err); return }
+    setStepError('')
+
     if (step === STEPS.length - 1) {
       if (!dupWarn) {
         const dup = checkDuplicate()
@@ -230,13 +331,18 @@ export default function EvacueeManagement() {
         setShowForm(false)
         load()
       } catch (e) {
-        alert(e?.message ?? 'Failed to save.')
+        setStepError(e?.message ?? 'Failed to save. Please try again.')
       } finally {
         setSubmitting(false)
       }
     } else {
       setStep(s => s + 1)
     }
+  }
+
+  const handleBack = () => {
+    if (step > 0) { setStep(s => s - 1); setStepError('') }
+    else setShowForm(false)
   }
 
   const stepComponents = [StepIdentity, StepHousehold, StepOrigin, StepHealth, StepNeeds]
@@ -284,7 +390,7 @@ export default function EvacueeManagement() {
         </div>
       )}
 
-      {/* Modal */}
+      {/* Registration modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
           <div className="glass border border-[rgba(255,255,255,0.12)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-auto">
@@ -301,9 +407,15 @@ export default function EvacueeManagement() {
                 </div>
               )}
               <StepComp form={form} setForm={setForm} />
+              {stepError && (
+                <div className="mt-4 flex items-start gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                  <AlertTriangle size={15} className="mt-0.5 shrink-0" />
+                  {stepError}
+                </div>
+              )}
             </div>
             <div className="flex items-center justify-between p-5 border-t border-[rgba(255,255,255,0.08)]">
-              <button onClick={() => step > 0 ? setStep(s => s - 1) : setShowForm(false)}
+              <button onClick={handleBack}
                 className="flex items-center gap-1.5 text-sm text-slate-400 hover:text-white">
                 <ChevronLeft size={15} />{step > 0 ? 'Back' : 'Cancel'}
               </button>
