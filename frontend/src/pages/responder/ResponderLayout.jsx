@@ -7,6 +7,7 @@ import { useAlertStore } from '../../store/alertStore'
 import { supabase } from '../../lib/supabase'
 import api, { localFetch } from '../../lib/api'
 import { NeonButton } from '../../components/ui/NeonButton'
+import { getResponderTheme, resolveTheme } from '../../lib/victimTheme'
 
 function playAlarmTone(vol, audioCtxRef) {
   try {
@@ -198,8 +199,10 @@ export function ResponderLayout() {
     return () => clearInterval(poll)
   }, [muni, triggerAlert])
 
+  const isLight = resolveTheme(getResponderTheme()) === 'light'
+
   return (
-    <>
+    <div className={isLight ? 'light-theme' : undefined} style={{ display: 'contents' }}>
       <Outlet />
 
       {/* Red screen pulse overlay */}
@@ -257,6 +260,6 @@ export function ResponderLayout() {
           </AnimatePresence>
         </div>
       )}
-    </>
+    </div>
   )
 }

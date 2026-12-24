@@ -370,8 +370,8 @@ export function AdminLayout() {
                     {group.label}
                   </span>
                   {isOpen
-                    ? <ChevronDown size={14} className="shrink-0 text-slate-500" />
-                    : <ChevronUp   size={14} className="shrink-0 text-slate-500" />
+                    ? <ChevronUp   size={14} className="shrink-0 text-slate-500" />
+                    : <ChevronDown size={14} className="shrink-0 text-slate-500" />
                   }
                 </button>
 
