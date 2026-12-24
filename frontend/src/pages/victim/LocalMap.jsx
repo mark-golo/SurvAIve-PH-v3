@@ -446,7 +446,7 @@ export function LocalMap() {
         </NeonButton>
 
         {finderOpen && recommendation && (
-          <div className="rounded-2xl border border-[rgba(0,212,255,0.3)] bg-[rgba(2,12,28,0.88)] p-4 space-y-3">
+          <div className="rounded-2xl border border-[rgba(0,212,255,0.3)] bg-[rgba(15,23,42,0.80)] backdrop-blur-xl p-4 space-y-3">
             {isOffline && (
               <div className="text-[11px] text-[#f59e0b] bg-[rgba(245,158,11,0.08)] border border-[rgba(245,158,11,0.2)] rounded-lg px-3 py-2">
                 ⚠ {offlineReason === 'server'
@@ -462,7 +462,7 @@ export function LocalMap() {
                   isNavigating={isNavigating} activeTargetId={routeTarget?.id} />
                 {recommendation.alternatives.length > 0 && (
                   <>
-                    <p className="text-[10px] text-slate-400 uppercase tracking-wider pt-1">Alternatives</p>
+                    <p className="text-[10px] text-slate-300 uppercase tracking-wider pt-1">Alternatives</p>
                     {recommendation.alternatives.map(c => (
                       <FinderCard key={c.id} center={c} onShowRoute={navigateInApp}
                         onMyLocation={goToMyLocation} onNavigate={handleNavigate}
@@ -474,7 +474,7 @@ export function LocalMap() {
             ) : (
               <p className="text-sm text-[#f59e0b] text-center py-2">No suitable evacuation center found nearby. Contact emergency services immediately.</p>
             )}
-            <button onClick={() => setFinderOpen(false)} className="text-[11px] text-slate-500 hover:text-slate-300 w-full text-center pt-1">Dismiss</button>
+            <button onClick={() => setFinderOpen(false)} className="text-[11px] text-slate-400 hover:text-slate-200 w-full text-center pt-1">Dismiss</button>
           </div>
         )}
       </div>
@@ -558,18 +558,18 @@ function FinderCard({ center, onShowRoute, onMyLocation, onNavigate, isNavigatin
   }
 
   return (
-    <div className={`rounded-xl p-3 border ${compact ? 'border-[rgba(255,255,255,0.14)] bg-[rgba(255,255,255,0.07)]' : 'border-[rgba(0,212,255,0.45)] bg-[rgba(0,212,255,0.12)]'}`}>
+    <div className={`rounded-xl p-3 border ${compact ? 'border-[rgba(255,255,255,0.14)] bg-[rgba(255,255,255,0.10)]' : 'border-[rgba(0,212,255,0.45)] bg-[rgba(0,212,255,0.18)]'}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
           <p className="text-sm font-bold text-white truncate">{center.name}</p>
-          <p className="text-[11px] text-slate-400">{center.barangay ? `Brgy. ${center.barangay}` : ''}</p>
+          <p className="text-[11px] text-slate-300">{center.barangay ? `Brgy. ${center.barangay}` : ''}</p>
         </div>
         <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0"
           style={{ background: `${col}28`, color: col }}>
           {center.overall_status ?? 'Unverified'}
         </span>
       </div>
-      <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-2 text-[11px] text-slate-400">
+      <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-2 text-[11px] text-slate-300">
         <span>{(center.distKm ?? 0).toFixed(1)} km away</span>
         <span>{center.current_occupancy ?? 0}/{center.capacity ?? '?'} occupied</span>
         <span className="text-[#22c55e]">{avail} available</span>
