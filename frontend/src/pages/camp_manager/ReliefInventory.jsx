@@ -164,7 +164,7 @@ export default function ReliefInventory() {
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Category</label>
                 <select value={form.category} onChange={e => f('category', e.target.value)}
-                  className="w-full bg-[rgba(30,30,40,0.9)] border border-[rgba(255,255,255,0.1)] rounded-xl px-3 py-2 text-sm text-white focus:outline-none">
+                  className="w-full bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)] rounded-xl px-3 py-2 text-sm text-white focus:outline-none">
                   {CATEGORIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
               </div>

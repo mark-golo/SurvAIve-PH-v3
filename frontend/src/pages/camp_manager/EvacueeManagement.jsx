@@ -381,7 +381,7 @@ export default function EvacueeManagement() {
                 <tr key={r.id} className="border-b border-[rgba(255,255,255,0.05)] hover:bg-[rgba(255,255,255,0.03)]">
                   <td className="px-4 py-3 font-medium text-white">{r.full_name}</td>
                   <td className="px-4 py-3 text-slate-400 hidden sm:table-cell">{r.household_size} member{r.household_size !== 1 ? 's' : ''}</td>
-                  <td className="px-4 py-3 text-slate-400 hidden md:table-cell">{r.arrival_at ? new Date(r.arrival_at).toLocaleDateString() : '—'}</td>
+                  <td className="px-4 py-3 text-slate-400 hidden md:table-cell">{r.created_at ? new Date(r.created_at).toLocaleDateString() : '—'}</td>
                   <td className="px-4 py-3"><Badge label={r.record_status} color={r.record_status} /></td>
                 </tr>
               ))}

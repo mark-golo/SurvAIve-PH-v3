@@ -39,7 +39,7 @@ export default function OccupancyManagement() {
   const present    = records.filter(r => !r.departure_at)
   const departed   = records.filter(r => !!r.departure_at)
   const today      = new Date().toDateString()
-  const arrivals   = records.filter(r => r.arrival_at && new Date(r.arrival_at).toDateString() === today)
+  const arrivals   = records.filter(r => r.created_at && new Date(r.created_at).toDateString() === today)
   const departures = departed.filter(r => r.departure_at && new Date(r.departure_at).toDateString() === today)
   const pct        = capacity > 0 ? Math.min(100, Math.round((present.length / capacity) * 100)) : 0
 
@@ -100,7 +100,7 @@ export default function OccupancyManagement() {
               {present.slice(0, 50).map(r => (
                 <tr key={r.id} className="border-b border-[rgba(255,255,255,0.05)]">
                   <td className="px-4 py-3 text-white">{r.full_name}</td>
-                  <td className="px-4 py-3 text-slate-400 hidden sm:table-cell">{r.arrival_at ? new Date(r.arrival_at).toLocaleDateString() : '—'}</td>
+                  <td className="px-4 py-3 text-slate-400 hidden sm:table-cell">{r.created_at ? new Date(r.created_at).toLocaleDateString() : '—'}</td>
                   <td className="px-4 py-3"><span className="text-xs bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full">Present</span></td>
                 </tr>
               ))}
@@ -125,7 +125,7 @@ export default function OccupancyManagement() {
                   <td className="px-4 py-3 text-white">{r.full_name}</td>
                   <td className="px-4 py-3 text-slate-400">
                     {tab === 'arrivals'
-                      ? (r.arrival_at ? new Date(r.arrival_at).toLocaleTimeString() : '—')
+                      ? (r.created_at ? new Date(r.created_at).toLocaleTimeString() : '—')
                       : (r.departure_at ? new Date(r.departure_at).toLocaleTimeString() : '—')}
                   </td>
                 </tr>

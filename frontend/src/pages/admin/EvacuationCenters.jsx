@@ -1305,7 +1305,7 @@ export function EvacuationCenters() {
                 className="w-full pl-9 pr-3 py-2 bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.08)] rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none" />
             </div>
             <select value={evacueeCenter} onChange={e => setEvacueeCenter(e.target.value)}
-              className="bg-[rgba(30,30,40,0.9)] border border-[rgba(255,255,255,0.08)] rounded-xl px-3 py-2 text-sm text-white focus:outline-none">
+              className="bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.08)] rounded-xl px-3 py-2 text-sm text-white focus:outline-none">
               <option value="">All Centers</option>
               {data.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
@@ -1337,7 +1337,7 @@ export function EvacuationCenters() {
                               <td className="px-3 py-2.5 font-medium text-white">{r.full_name}</td>
                               <td className="px-3 py-2.5 text-slate-400 hidden sm:table-cell">{r.household_size ?? 1}</td>
                               <td className="px-3 py-2.5 text-slate-400 hidden md:table-cell">{r.center_name ?? r.center_id}</td>
-                              <td className="px-3 py-2.5 text-slate-400 hidden md:table-cell">{r.arrival_at ? new Date(r.arrival_at).toLocaleDateString() : '—'}</td>
+                              <td className="px-3 py-2.5 text-slate-400 hidden md:table-cell">{r.created_at ? new Date(r.created_at).toLocaleDateString() : '—'}</td>
                               <td className={`px-3 py-2.5 text-xs font-semibold ${statusColor}`}>{r.record_status}</td>
                             </tr>
                           )

@@ -38,7 +38,7 @@ export default function EvacuationReports() {
   const today = new Date().toDateString()
   const present = records.filter(r => !r.departure_at)
   const departed = records.filter(r => !!r.departure_at)
-  const arrivals = records.filter(r => r.arrival_at && new Date(r.arrival_at).toDateString() === today)
+  const arrivals = records.filter(r => r.created_at && new Date(r.created_at).toDateString() === today)
   const departures = departed.filter(r => r.departure_at && new Date(r.departure_at).toDateString() === today)
 
   const needCounts = {
@@ -110,7 +110,7 @@ export default function EvacuationReports() {
               {arrivals.map(r => (
                 <div key={r.id} className="flex justify-between py-1.5 border-b border-[rgba(255,255,255,0.05)] text-sm">
                   <span className="text-white">{r.full_name}</span>
-                  <span className="text-slate-500">{r.arrival_at ? new Date(r.arrival_at).toLocaleTimeString() : '—'}</span>
+                  <span className="text-slate-500">{r.created_at ? new Date(r.created_at).toLocaleTimeString() : '—'}</span>
                 </div>
               ))}
             </div>
