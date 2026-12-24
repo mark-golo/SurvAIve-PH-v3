@@ -515,6 +515,22 @@ html, body {
 .light-theme .bg-\[rgba\(0\,212\,255\,0\.12\)\]  { background-color: #dbeafe; }
 .light-theme .border-\[rgba\(0\,212\,255\,0\.2\)\] { border-color: #93c5fd; }
 
+/* ── MEEI pass-2: missing hover border overrides (cyan → ocean-blue) ──────── */
+.light-theme .hover\:border-\[rgba\(0\,212\,255\,0\.2\)\]:hover  { border-color: #bfdbfe; }
+.light-theme .hover\:border-\[rgba\(0\,212\,255\,0\.25\)\]:hover { border-color: #93c5fd; }
+.light-theme .hover\:border-\[rgba\(0\,212\,255\,0\.3\)\]:hover  { border-color: #93c5fd; }
+.light-theme .hover\:border-\[rgba\(0\,212\,255\,0\.4\)\]:hover  { border-color: #7dd3fc; }
+
+/* ── MEEI pass-2: hover text cyan → ocean-blue ──────────────────────────── */
+.light-theme .hover\:text-\[\#00d4ff\]:hover { color: #0369a1; }
+
+/* ── MEEI pass-2: Agency sidebar nav hover bg (white/9% invisible on white) */
+.light-theme .hover\:bg-\[rgba\(255\,255\,255\,0\.09\)\]:hover { background-color: #f1f5f9; }
+
+/* ── MEEI pass-2: CampDashboard StatCard neon text → WCAG-AA equivalents ── */
+.light-theme .text-\[#38bdf8\] { color: #0369a1; }
+.light-theme .text-\[#f87171\] { color: #b91c1c; }
+
 /* ── Reduced-motion: suppress decorative transitions for accessibility ───── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
