@@ -6,6 +6,7 @@ import json
 from common import (BASE_URL, DESKTOP, DESKTOP_SCALE, HOME_LAT, HOME_LNG, MOBILE, MOBILE_SCALE,
                     supabase_ref)
 import fixtures
+from fixtures import CAMP_CENTER_ID
 from mock_supabase import MockSupabase
 
 THEME_KEYS = ["survAIve-victim-theme", "survAIve-resp-theme", "survAIve-admin-theme",
@@ -75,6 +76,8 @@ class Session:
             storage[f"sb-{supabase_ref()}-auth-token"] = json.dumps(sess)
         if role == "victim" and not guest:
             storage["survAIve-last-victim-id"] = fixtures.VICTIM_ID
+        if role == "camp_manager" and not guest:
+            storage["survAIve-camp-active"] = str(CAMP_CENTER_ID)
         storage.update(extra_storage or {})
         self.ctx.add_init_script(
             "(() => { if (sessionStorage.getItem('__seeded')) return; sessionStorage.setItem('__seeded','1');"
@@ -85,7 +88,7 @@ class Session:
         self.page.on("pageerror", lambda e: self.console.append(f"pageerror: {e}"))
 
     HOME = {None: "/", "victim": "/home", "responder": "/responder", "admin": "/admin",
-            "response_agency": "/agency"}
+            "response_agency": "/agency", "camp_manager": "/camp"}
 
     def _settle(self, wait_ms):
         try:
@@ -95,7 +98,7 @@ class Session:
         self.page.wait_for_timeout(wait_ms)
 
     WARM = {None: "/", "victim": "/settings", "responder": "/responder/settings", "admin": "/admin/settings",
-            "response_agency": "/agency/settings"}
+            "response_agency": "/agency/settings", "camp_manager": "/camp/settings"}
 
     def goto(self, route: str, wait_ms: int = 1800, reload: bool = False):
         """Open a route the way a user would: start the app on a light screen so

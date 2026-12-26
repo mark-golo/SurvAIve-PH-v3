@@ -47,10 +47,12 @@ BARANGAYS = {
     "Tuboran": (9.8705, 126.0388),
 }
 
-ADMIN_UID = "6f0a1c2e-0000-4000-8000-00000000a001"
+ADMIN_UID  = "6f0a1c2e-0000-4000-8000-00000000a001"
 AGENCY_UID = "6f0a1c2e-0000-4000-8000-00000000b001"
-RESP_UID = "6f0a1c2e-0000-4000-8000-00000000c001"
+RESP_UID   = "6f0a1c2e-0000-4000-8000-00000000c001"
 VICTIM_UID = "6f0a1c2e-0000-4000-8000-00000000d001"
+CAMP_UID   = "6f0a1c2e-0000-4000-8000-00000000f001"
+CAMP_CENTER_ID = 1  # Del Carmen Central School
 
 VICTIM_ID = "VCT-7K4M2QXA"
 
@@ -149,7 +151,27 @@ def build():
         dict(id=RESP_UID, role="responder", name="Juan dela Cruz", contact_number="09192220001", province=PROV,
              municipality=MUNI, barangay="Del Carmen (Pob.)", agency_type=None, status="active",
              created_at=ts(days_ago=89)),
+        dict(id=CAMP_UID, role="camp_manager", name="Lourdes Dela Torre", contact_number="09196660001",
+             province=PROV, municipality=MUNI, barangay="Del Carmen (Pob.)", agency_type=None, status="active",
+             created_at=ts(days_ago=30)),
     ]
+    S["camp_managers"] = [
+        dict(id=CAMP_UID, name="Lourdes Dela Torre", contact_number="09196660001",
+             center_ids=[CAMP_CENTER_ID], province=PROV, municipality=MUNI, status="active",
+             created_at=ts(days_ago=30)),
+    ]
+    needs_pool = ["needs_food", "needs_water", "needs_medical", "needs_psychosocial",
+                  "needs_clothing", "needs_bedding", "needs_hygiene"]
+    S["evacuee_registrations"] = []
+    for i, vic in enumerate(S["victims"][:20]):
+        needs = {k: bool((i % 4 == 0 and k in needs_pool[:2]) or (i % 7 == 0)) for k in needs_pool}
+        S["evacuee_registrations"].append(dict(
+            id=i + 1, center_id=CAMP_CENTER_ID, victim_id=vic["victim_id"],
+            evacuee_name=vic["name"], barangay=vic["barangay"],
+            household_count=vic["household_count"], vulnerabilities=vic["vulnerabilities"],
+            arrival_date=ts(days_ago=R.randint(1, 5)), departure_date=None,
+            status="checked_in" if i < 15 else "checked_out",
+            created_at=ts(days_ago=5 - i // 4), **needs))
 
     # ── SOS reports ──────────────────────────────────────────────────────────
     # (minutes_ago, victim_idx|None, brgy, status, people, age, conds, svc, rescue, resp_id, notes, channel)
@@ -453,6 +475,9 @@ USERS = {
     "victim": dict(id=VICTIM_UID, role="victim", user_metadata=dict(
         role="victim", name="Maria Santos", contact_number="09203330000", province=PROV, municipality=MUNI,
         barangay="Del Carmen (Pob.)", email="09203330000@internal.survaive.ph")),
+    "camp_manager": dict(id=CAMP_UID, role="camp_manager", user_metadata=dict(
+        role="camp_manager", name="Lourdes Dela Torre", contact_number="09196660001",
+        province=PROV, municipality=MUNI)),
 }
 
 
@@ -475,6 +500,10 @@ def app_user(role: str) -> dict:
                     emergency_contact_name="Pedro Santos", emergency_contact_number="09214440000",
                     emergency_contact_relationship="Spouse", medical_conditions="Hypertension",
                     lat=9.8695, lng=125.9748)
+    if role == "camp_manager":
+        return dict(id=CAMP_UID, role="camp_manager", name="Lourdes Dela Torre",
+                    contact_number="09196660001", province=PROV, municipality=MUNI,
+                    barangay="Del Carmen (Pob.)", status="active")
     raise KeyError(role)
 
 

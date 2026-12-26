@@ -497,6 +497,29 @@ class MockSupabase:
             return True
         if name == "get_sos_with_priority":
             return copy.deepcopy(sos)
+        if name == "get_evacuee_summary":
+            cid = int(args.get("p_center_id", 0))
+            regs = [r for r in self.table("evacuee_registrations") if r.get("center_id") == cid]
+            checked_in = [r for r in regs if r.get("status") == "checked_in"]
+            checked_out = [r for r in regs if r.get("status") == "checked_out"]
+            today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            arrivals_today = sum(1 for r in regs if r.get("arrival_date", "")[:10] == today)
+            departures_today = sum(1 for r in checked_out if r.get("departure_date", today)[:10] == today)
+            needs_medical = sum(1 for r in checked_in if r.get("needs_medical"))
+            return {
+                "total_registered": len(regs),
+                "total_checked_in": len(checked_in),
+                "total_checked_out": len(checked_out),
+                "arrivals_today": arrivals_today,
+                "departures_today": departures_today,
+                "needs_food": sum(1 for r in checked_in if r.get("needs_food")),
+                "needs_water": sum(1 for r in checked_in if r.get("needs_water")),
+                "needs_medical": needs_medical,
+                "needs_psychosocial": sum(1 for r in checked_in if r.get("needs_psychosocial")),
+                "needs_clothing": sum(1 for r in checked_in if r.get("needs_clothing")),
+                "needs_bedding": sum(1 for r in checked_in if r.get("needs_bedding")),
+                "needs_hygiene": sum(1 for r in checked_in if r.get("needs_hygiene")),
+            }
         self.log.append(f"RPC? {name} {args}")
         return None
 

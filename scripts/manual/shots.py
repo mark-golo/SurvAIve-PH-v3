@@ -125,6 +125,7 @@ SESSIONS = {
     "responder_alert": dict(role="responder", mobile=True, setup=new_sos("Lorna Abad", "Caub")),
     "admin_alert": dict(role="admin", mobile=False, setup=new_sos("Lorna Abad", "Caub")),
     "agency_alert": dict(role="response_agency", mobile=False),
+    "camp_manager": dict(role="camp_manager", mobile=True),
 }
 
 SHOTS: list[dict] = []
@@ -783,4 +784,40 @@ shot("g_settings", "Agency Settings", "agency", "/agency/settings", callouts=[
     (txt("RESPONSE AGENCY", False), "Agency profile", "Agency name, type and jurisdiction"),
     (txt("Account & Security", True), "Account & Security", "Display name and password"),
     (txt("Emergency Alerts", True), "Emergency Alerts", "Alert sound, visual pulse, notification and volume"),
+])
+
+# ═════════════════════════════════════════════════════════════════════════════
+# Camp Manager
+# ═════════════════════════════════════════════════════════════════════════════
+shot("cm_dashboard", "Camp Manager – Dashboard", "camp_manager", "/camp", wait=3000, callouts=[
+    (txt("Del Carmen Central School", False), "Assigned center", "Name and occupancy percentage"),
+    (txt("Total Evacuees", False), "Stat tiles", "Total evacuees, arrivals today, departures and medical needs"),
+    (txt("Needs Overview", False), "Needs Overview", "Count per welfare need category"),
+    (bottom_nav, "Bottom navigation", "Home, Evacuees, Care, Reports and Settings"),
+])
+shot("cm_evacuees", "Camp Manager – Evacuee List", "camp_manager", "/camp/evacuees", callouts=[
+    (tabs_of("Evacuees", "Occupancy"), "Tabs", "Evacuees, Households and Occupancy"),
+    (lambda p: p.locator("table, .evacuee-list, [class*='list']").first, "Evacuee list",
+     "Name, barangay, household size, status and check-in date"),
+])
+shot("cm_households", "Camp Manager – Household Records", "camp_manager", "/camp/households", callouts=[
+    (tabs_of("Evacuees", "Occupancy"), "Tabs", "Evacuees, Households and Occupancy"),
+])
+shot("cm_occupancy", "Camp Manager – Occupancy Log", "camp_manager", "/camp/occupancy", callouts=[
+    (tabs_of("Evacuees", "Occupancy"), "Tabs", "Evacuees, Households and Occupancy"),
+])
+shot("cm_welfare", "Camp Manager – Welfare Needs", "camp_manager", "/camp/welfare", callouts=[
+    (tabs_of("Welfare", "Inventory"), "Tabs", "Welfare and Inventory"),
+])
+shot("cm_inventory", "Camp Manager – Relief Inventory", "camp_manager", "/camp/inventory", callouts=[
+    (tabs_of("Welfare", "Inventory"), "Tabs", "Welfare and Inventory"),
+])
+shot("cm_reports", "Camp Manager – Evacuation Reports", "camp_manager", "/camp/reports", callouts=[
+    (tabs_of("Census", "Needs Summary"), "Report tabs", "Census, Daily Activity and Needs Summary views"),
+    (btn("Print", exact=False), "Print", "Print the report or save as PDF"),
+])
+shot("cm_settings", "Camp Manager – Settings", "camp_manager", "/camp/settings", callouts=[
+    (txt("Camp Manager Information", False), "Camp Manager Information", "Name, contact and assigned center"),
+    (txt("Account & Preferences", False), "Account & Preferences", "Password and appearance settings"),
+    (txt("Support & Information", False), "Support & Information", "Help, terms and About"),
 ])

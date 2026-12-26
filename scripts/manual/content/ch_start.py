@@ -50,7 +50,8 @@ BLOCKS = [
         ["9", "Field Responder Guide"],
         ["10", "LGU Administrator Guide"],
         ["11", "Response Agency Guide"],
-        ["12 – 15", "End-to-end workflow, status and priority reference, offline use, settings and alerts"],
+        ["12", "Camp Manager Guide"],
+        ["13 – 16", "End-to-end workflow, status and priority reference, offline use, settings and alerts"],
         ["16 – 19", "Security and privacy, troubleshooting and FAQ, glossary, support"],
         ["Appendices", "Role permission matrix, screen reference, features not covered, sample data notice, "
                        "figure index"],

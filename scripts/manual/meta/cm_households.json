@@ -1,0 +1,228 @@
+{
+ "id": "cm_households",
+ "title": "Camp Manager \u2013 Household Records",
+ "session": "camp_manager",
+ "route": "/camp/households",
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "scale": 2,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Tabs",
+   "desc": "Evacuees, Households and Occupancy",
+   "box": [
+    0,
+    57,
+    390,
+    39
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 390,
+  "vh": 844,
+  "els": [
+   {
+    "type": "nav",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 57,
+    "radius": 0
+   },
+   {
+    "type": "icon",
+    "x": 25,
+    "y": 21,
+    "w": 14,
+    "h": 14
+   },
+   {
+    "type": "container",
+    "x": 0,
+    "y": 57,
+    "w": 390,
+    "h": 39,
+    "radius": 0
+   },
+   {
+    "type": "button",
+    "x": 12,
+    "y": 57,
+    "w": 80,
+    "h": 38
+   },
+   {
+    "type": "button",
+    "x": 96,
+    "y": 57,
+    "w": 93,
+    "h": 38
+   },
+   {
+    "type": "button",
+    "x": 193,
+    "y": 57,
+    "w": 90,
+    "h": 38
+   },
+   {
+    "type": "icon",
+    "x": 36,
+    "y": 134,
+    "w": 14,
+    "h": 14
+   },
+   {
+    "type": "input",
+    "x": 24,
+    "y": 120,
+    "w": 342,
+    "h": 42
+   },
+   {
+    "type": "container",
+    "x": 24,
+    "y": 186,
+    "w": 342,
+    "h": 70,
+    "radius": 16
+   },
+   {
+    "type": "button",
+    "x": 25,
+    "y": 187,
+    "w": 340,
+    "h": 68
+   },
+   {
+    "type": "container",
+    "x": 45,
+    "y": 203,
+    "w": 36,
+    "h": 36,
+    "radius": 12
+   },
+   {
+    "type": "icon",
+    "x": 55,
+    "y": 213,
+    "w": 16,
+    "h": 16
+   },
+   {
+    "type": "icon",
+    "x": 331,
+    "y": 214,
+    "w": 14,
+    "h": 14
+   },
+   {
+    "type": "nav",
+    "x": 0,
+    "y": 778,
+    "w": 390,
+    "h": 66,
+    "radius": 0
+   },
+   {
+    "type": "button",
+    "x": 16,
+    "y": 787,
+    "w": 52,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 32,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 83,
+    "y": 787,
+    "w": 70,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 108,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 168,
+    "y": 787,
+    "w": 52,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 184,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 235,
+    "y": 787,
+    "w": 61,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 256,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 311,
+    "y": 787,
+    "w": 63,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 333,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "text",
+    "x": 60,
+    "y": 14,
+    "w": 75,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 60,
+    "y": 28,
+    "w": 65,
+    "h": 11,
+    "size": 9
+   },
+   {
+    "type": "text",
+    "x": 155,
+    "y": 22,
+    "w": 115,
+    "h": 11,
+    "size": 9
+   }
+  ]
+ },
+ "captured_at": "2026-12-26 15:36"
+}

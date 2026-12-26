@@ -1,0 +1,663 @@
+{
+ "id": "cm_dashboard",
+ "title": "Camp Manager \u2013 Dashboard",
+ "session": "camp_manager",
+ "route": "/camp",
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "scale": 2,
+ "callouts": [
+  {
+   "n": 1,
+   "label": "Assigned center",
+   "desc": "Name and occupancy percentage",
+   "box": [
+    155.1,
+    21.2,
+    115.0,
+    13.5
+   ]
+  },
+  {
+   "n": 2,
+   "label": "Stat tiles",
+   "desc": "Total evacuees, arrivals today, departures and medical needs",
+   "box": [
+    72.4,
+    260,
+    93.6,
+    32
+   ]
+  },
+  {
+   "n": 3,
+   "label": "Needs Overview",
+   "desc": "Count per welfare need category",
+   "box": [
+    45,
+    576,
+    300,
+    16
+   ]
+  },
+  {
+   "n": 4,
+   "label": "Bottom navigation",
+   "desc": "Home, Evacuees, Care, Reports and Settings",
+   "box": [
+    0,
+    779,
+    390,
+    65
+   ]
+  }
+ ],
+ "layout": {
+  "vw": 390,
+  "vh": 844,
+  "els": [
+   {
+    "type": "nav",
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 57,
+    "radius": 0
+   },
+   {
+    "type": "icon",
+    "x": 25,
+    "y": 21,
+    "w": 14,
+    "h": 14
+   },
+   {
+    "type": "container",
+    "x": 24,
+    "y": 81,
+    "w": 342,
+    "h": 134,
+    "radius": 16
+   },
+   {
+    "type": "container",
+    "x": 45,
+    "y": 118,
+    "w": 34,
+    "h": 40,
+    "radius": 12
+   },
+   {
+    "type": "icon",
+    "x": 53,
+    "y": 129,
+    "w": 18,
+    "h": 18
+   },
+   {
+    "type": "container",
+    "x": 45,
+    "y": 186,
+    "w": 300,
+    "h": 8,
+    "radius": 33554400
+   },
+   {
+    "type": "container",
+    "x": 24,
+    "y": 239,
+    "w": 163,
+    "h": 138,
+    "radius": 16
+   },
+   {
+    "type": "icon",
+    "x": 45,
+    "y": 267,
+    "w": 15,
+    "h": 18
+   },
+   {
+    "type": "container",
+    "x": 203,
+    "y": 239,
+    "w": 163,
+    "h": 138,
+    "radius": 16
+   },
+   {
+    "type": "icon",
+    "x": 224,
+    "y": 267,
+    "w": 16,
+    "h": 18
+   },
+   {
+    "type": "container",
+    "x": 24,
+    "y": 393,
+    "w": 163,
+    "h": 138,
+    "radius": 16
+   },
+   {
+    "type": "icon",
+    "x": 45,
+    "y": 421,
+    "w": 13,
+    "h": 18
+   },
+   {
+    "type": "container",
+    "x": 203,
+    "y": 393,
+    "w": 163,
+    "h": 138,
+    "radius": 16
+   },
+   {
+    "type": "icon",
+    "x": 224,
+    "y": 421,
+    "w": 16,
+    "h": 18
+   },
+   {
+    "type": "container",
+    "x": 24,
+    "y": 555,
+    "w": 342,
+    "h": 390,
+    "radius": 16
+   },
+   {
+    "type": "icon",
+    "x": 45,
+    "y": 578,
+    "w": 13,
+    "h": 13
+   },
+   {
+    "type": "container",
+    "x": 45,
+    "y": 608,
+    "w": 144,
+    "h": 70,
+    "radius": 12
+   },
+   {
+    "type": "container",
+    "x": 201,
+    "y": 608,
+    "w": 144,
+    "h": 70,
+    "radius": 12
+   },
+   {
+    "type": "container",
+    "x": 45,
+    "y": 690,
+    "w": 144,
+    "h": 70,
+    "radius": 12
+   },
+   {
+    "type": "container",
+    "x": 201,
+    "y": 690,
+    "w": 144,
+    "h": 70,
+    "radius": 12
+   },
+   {
+    "type": "container",
+    "x": 45,
+    "y": 772,
+    "w": 144,
+    "h": 70,
+    "radius": 12
+   },
+   {
+    "type": "container",
+    "x": 201,
+    "y": 772,
+    "w": 144,
+    "h": 70,
+    "radius": 12
+   },
+   {
+    "type": "nav",
+    "x": 0,
+    "y": 778,
+    "w": 390,
+    "h": 66,
+    "radius": 0
+   },
+   {
+    "type": "button",
+    "x": 16,
+    "y": 787,
+    "w": 52,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 32,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 83,
+    "y": 787,
+    "w": 70,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 108,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 168,
+    "y": 787,
+    "w": 52,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 184,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 235,
+    "y": 787,
+    "w": 61,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 256,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "button",
+    "x": 311,
+    "y": 787,
+    "w": 63,
+    "h": 49
+   },
+   {
+    "type": "icon",
+    "x": 333,
+    "y": 793,
+    "w": 20,
+    "h": 20
+   },
+   {
+    "type": "text",
+    "x": 60,
+    "y": 14,
+    "w": 75,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 60,
+    "y": 28,
+    "w": 65,
+    "h": 11,
+    "size": 9
+   },
+   {
+    "type": "text",
+    "x": 155,
+    "y": 22,
+    "w": 115,
+    "h": 11,
+    "size": 9
+   },
+   {
+    "type": "heading",
+    "x": 91,
+    "y": 103,
+    "w": 133,
+    "h": 17,
+    "size": 14
+   },
+   {
+    "type": "heading",
+    "x": 91,
+    "y": 123,
+    "w": 47,
+    "h": 17,
+    "size": 14
+   },
+   {
+    "type": "text",
+    "x": 91,
+    "y": 142,
+    "w": 67,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 158,
+    "y": 142,
+    "w": 7,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 165,
+    "y": 142,
+    "w": 64,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 91,
+    "y": 158,
+    "w": 32,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 303,
+    "y": 107,
+    "w": 17,
+    "h": 29,
+    "size": 24
+   },
+   {
+    "type": "heading",
+    "x": 320,
+    "y": 107,
+    "w": 25,
+    "h": 29,
+    "size": 24
+   },
+   {
+    "type": "text",
+    "x": 311,
+    "y": 138,
+    "w": 8,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 318,
+    "y": 138,
+    "w": 4,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 323,
+    "y": 138,
+    "w": 22,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 282,
+    "y": 154,
+    "w": 63,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 72,
+    "y": 260,
+    "w": 40,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 72,
+    "y": 276,
+    "w": 66,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 45,
+    "y": 300,
+    "w": 21,
+    "h": 36,
+    "size": 30
+   },
+   {
+    "type": "text",
+    "x": 45,
+    "y": 340,
+    "w": 57,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 252,
+    "y": 260,
+    "w": 61,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 252,
+    "y": 276,
+    "w": 43,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 224,
+    "y": 300,
+    "w": 21,
+    "h": 36,
+    "size": 30
+   },
+   {
+    "type": "text",
+    "x": 224,
+    "y": 340,
+    "w": 98,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 70,
+    "y": 414,
+    "w": 82,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 70,
+    "y": 430,
+    "w": 43,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 45,
+    "y": 454,
+    "w": 21,
+    "h": 36,
+    "size": 30
+   },
+   {
+    "type": "text",
+    "x": 45,
+    "y": 494,
+    "w": 70,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 252,
+    "y": 414,
+    "w": 56,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 252,
+    "y": 430,
+    "w": 42,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 224,
+    "y": 454,
+    "w": 21,
+    "h": 36,
+    "size": 30
+   },
+   {
+    "type": "text",
+    "x": 224,
+    "y": 494,
+    "w": 101,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "text",
+    "x": 66,
+    "y": 576,
+    "w": 125,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 110,
+    "y": 623,
+    "w": 14,
+    "h": 24,
+    "size": 20
+   },
+   {
+    "type": "text",
+    "x": 103,
+    "y": 649,
+    "w": 28,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 266,
+    "y": 623,
+    "w": 14,
+    "h": 24,
+    "size": 20
+   },
+   {
+    "type": "text",
+    "x": 256,
+    "y": 649,
+    "w": 33,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 110,
+    "y": 705,
+    "w": 14,
+    "h": 24,
+    "size": 20
+   },
+   {
+    "type": "text",
+    "x": 95,
+    "y": 731,
+    "w": 45,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 266,
+    "y": 705,
+    "w": 14,
+    "h": 24,
+    "size": 20
+   },
+   {
+    "type": "text",
+    "x": 236,
+    "y": 731,
+    "w": 75,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 110,
+    "y": 787,
+    "w": 14,
+    "h": 24,
+    "size": 20
+   },
+   {
+    "type": "text",
+    "x": 93,
+    "y": 813,
+    "w": 47,
+    "h": 15,
+    "size": 12
+   },
+   {
+    "type": "heading",
+    "x": 266,
+    "y": 787,
+    "w": 14,
+    "h": 24,
+    "size": 20
+   },
+   {
+    "type": "text",
+    "x": 250,
+    "y": 813,
+    "w": 47,
+    "h": 15,
+    "size": 12
+   }
+  ]
+ },
+ "captured_at": "2026-12-26 15:39"
+}
