@@ -113,13 +113,13 @@ export function CampManagerLayout() {
             <select
               value={activeCenterId ?? ''}
               onChange={e => setActiveCenterId(Number(e.target.value))}
-              className="ml-2 text-xs bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)] rounded-lg px-2 py-1 text-slate-300 focus:outline-none max-w-[140px]"
+              className="ml-2 text-xs bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)] rounded-lg px-2 py-1 text-slate-300 focus:outline-none max-w-xs flex-1"
             >
               {centers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           )}
           {centers.length === 1 && activeCenterName && (
-            <span className="text-[9px] text-[#f59e0b] ml-2 truncate max-w-[120px]">{activeCenterName}</span>
+            <span className="text-[9px] text-[#f59e0b] ml-2 truncate max-w-[200px]">{activeCenterName}</span>
           )}
 
           <div className="ml-auto flex items-center gap-2 shrink-0">
@@ -182,7 +182,7 @@ export function CampManagerLayout() {
           className="fixed bottom-0 left-0 right-0 z-50 border-t border-[rgba(0,0,0,0.12)]"
           style={{ background: 'var(--nav-bg)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
         >
-          <div className="flex items-center justify-around px-2 py-2 max-w-md mx-auto">
+          <div className="flex items-center justify-around px-2 py-2">
             {BOTTOM_NAV.map(({ icon: Icon, label, path, group }) => {
               const active = group.includes(pathname)
               return (

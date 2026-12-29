@@ -349,7 +349,7 @@ export default function EvacueeManagement() {
   const StepComp = stepComponents[step]
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6">
       {/* header */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="relative flex-1">

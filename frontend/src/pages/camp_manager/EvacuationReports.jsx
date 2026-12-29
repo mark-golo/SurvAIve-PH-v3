@@ -30,7 +30,7 @@ export default function EvacuationReports() {
   useEffect(() => { load() }, [load])
 
   if (!activeCenterId) return (
-    <div className="p-6"><EmptyState icon={FileText} title="No center selected" /></div>
+    <div className="p-4 sm:p-6"><EmptyState icon={FileText} title="No center selected" /></div>
   )
 
   if (loading) return <LoadingState />
@@ -59,7 +59,7 @@ export default function EvacuationReports() {
   }
 
   return (
-    <div className="p-6 max-w-3xl space-y-5">
+    <div className="p-4 sm:p-6 max-w-3xl mx-auto space-y-5">
       {/* header */}
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
         <div>

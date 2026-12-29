@@ -35,11 +35,11 @@ export default function HouseholdRecords() {
   )
 
   if (!activeCenterId) return (
-    <div className="p-6"><EmptyState icon={Home} title="No center selected" message="Select a center to view household records." /></div>
+    <div className="p-4 sm:p-6"><EmptyState icon={Home} title="No center selected" message="Select a center to view household records." /></div>
   )
 
   return (
-    <div className="p-6">
+    <div className="p-4 sm:p-6">
       <div className="relative mb-6">
         <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by household head…"

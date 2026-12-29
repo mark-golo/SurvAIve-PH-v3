@@ -32,7 +32,7 @@ export default function OccupancyManagement() {
   useEffect(() => { load() }, [load])
 
   if (!activeCenterId) return (
-    <div className="p-6"><EmptyState icon={Layers} title="No center selected" /></div>
+    <div className="p-4 sm:p-6"><EmptyState icon={Layers} title="No center selected" /></div>
   )
 
   const capacity   = center?.capacity ?? 0
@@ -46,7 +46,7 @@ export default function OccupancyManagement() {
   const listFor = tab === 'arrivals' ? arrivals : tab === 'departures' ? departures : null
 
   return (
-    <div className="p-6 space-y-5 max-w-3xl">
+    <div className="p-4 sm:p-6 space-y-5 max-w-3xl mx-auto">
       {/* Capacity bar */}
       <div className="glass border border-[rgba(255,255,255,0.08)] rounded-2xl p-5">
         <div className="flex justify-between items-end mb-2">
@@ -80,7 +80,7 @@ export default function OccupancyManagement() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2">
+      <div className="flex gap-2 flex-wrap">
         <Tab active={tab==='overview'}    onClick={() => setTab('overview')}>Overview</Tab>
         <Tab active={tab==='arrivals'}    onClick={() => setTab('arrivals')}>Today Arrivals</Tab>
         <Tab active={tab==='departures'}  onClick={() => setTab('departures')}>Today Departures</Tab>
