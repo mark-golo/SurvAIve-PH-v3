@@ -46,7 +46,7 @@ export default function OccupancyManagement() {
   const listFor = tab === 'arrivals' ? arrivals : tab === 'departures' ? departures : null
 
   return (
-    <div className="p-4 sm:p-6 space-y-5 max-w-3xl mx-auto">
+    <div className="p-4 sm:p-6 space-y-5">
       {/* Capacity bar */}
       <div className="glass border border-[rgba(255,255,255,0.08)] rounded-2xl p-5">
         <div className="flex justify-between items-end mb-2">

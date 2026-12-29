@@ -58,7 +58,7 @@ export default function CampDashboard() {
   const withNeeds   = summary?.needs_medical ?? 0
 
   return (
-    <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 space-y-6">
       {center && (
         <div className="glass border border-[rgba(245,158,11,0.2)] rounded-2xl p-5">
           <div className="flex items-center gap-3">

@@ -137,7 +137,7 @@ export default function CampSettings() {
   const toggleTheme = () => setTheme(theme === 'light' ? 'dark' : 'light')
 
   return (
-    <div className="p-4 sm:p-6 space-y-3 max-w-2xl mx-auto">
+    <div className="p-4 sm:p-6 space-y-3">
 
       {/* ── Profile card ─────────────────────────────────────────────── */}
       <GlassCard>

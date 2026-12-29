@@ -75,7 +75,7 @@ export default function ReliefInventory() {
   )
 
   return (
-    <div className="p-4 sm:p-6 max-w-3xl mx-auto space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       {lowStock.length > 0 && (
         <div className="flex items-start gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
           <AlertTriangle size={15} className="mt-0.5 shrink-0" />
