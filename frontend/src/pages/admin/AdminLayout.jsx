@@ -46,6 +46,7 @@ const NAV_GROUPS = [
     items: [
 
       { icon: Activity,        label: 'Situational Analytics',    path: '/admin/situational-awareness'   },
+      { icon: BarChart2,       label: 'Analytics',                path: '/admin/analytics'               },
       { icon: Scale,           label: 'Policy Intelligence',      path: '/admin/policy-intelligence'     },
     ],
   },
@@ -81,6 +82,7 @@ const PAGE_TITLES = {
   '/admin/audit-logs':             'Audit Logs',
   '/admin/response-feedback':      'Response Feedback',
   '/admin/situational-awareness':  'Situational Analytics',
+  '/admin/analytics':              'Analytics',
   '/admin/system-health':          'System Health',
 }
 

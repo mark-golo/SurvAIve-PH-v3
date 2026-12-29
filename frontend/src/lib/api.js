@@ -1206,6 +1206,18 @@ async function post(path, body = {}) {
     return data
   }
 
+  // ── Evacuee registrations — Supabase insert + PHP mirror ──────────────────
+  // PHP handler inserts the row into MySQL (offline store) and also increments
+  // evacuation_centers.current_occupancy by household_size; both are skipped
+  // by the generic Supabase path.
+  if (resource === 'evacuee_registrations') {
+    const { password: _pw, ...insertData } = body
+    const { data, error } = await supabase.from(table).insert(insertData).select().single()
+    if (error) sbThrow(error)
+    localFetch('evacuee_registrations', { method: 'POST', body: JSON.stringify(body) }).catch(() => {})
+    return data
+  }
+
   // ── Generic table insert (password field removed — Supabase Auth owns it) ──
   const { password: _pw, ...insertData } = body
   const { data, error } = await supabase.from(table).insert(insertData).select().single()
