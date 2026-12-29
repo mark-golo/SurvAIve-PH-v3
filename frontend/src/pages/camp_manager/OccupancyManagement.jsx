@@ -39,7 +39,7 @@ export default function OccupancyManagement() {
   const present    = records.filter(r => !r.departure_at)
   const departed   = records.filter(r => !!r.departure_at)
   const today      = new Date().toDateString()
-  const arrivals   = records.filter(r => r.created_at && new Date(r.created_at).toDateString() === today)
+  const arrivals   = records.filter(r => r.arrival_at && new Date(r.arrival_at).toDateString() === today)
   const departures = departed.filter(r => r.departure_at && new Date(r.departure_at).toDateString() === today)
   const pct        = capacity > 0 ? Math.min(100, Math.round((present.length / capacity) * 100)) : 0
 

@@ -1184,6 +1184,17 @@ async function post(path, body = {}) {
     return cmRow
   }
 
+  // ── Checkins — Supabase insert + PHP occupancy transaction mirror ──────────
+  // PHP handler runs a 3-step transaction (occupancy event + checkin + center
+  // occupancy counter update) that the generic Supabase path skips.
+  if (resource === 'evacuation_center_checkins') {
+    const { password: _pw, ...insertData } = body
+    const { data, error } = await supabase.from(table).insert(insertData).select().single()
+    if (error) sbThrow(error)
+    localFetch('evacuation_center_checkins', { method: 'POST', body: JSON.stringify(body) }).catch(() => {})
+    return data
+  }
+
   // ── Generic table insert (password field removed — Supabase Auth owns it) ──
   const { password: _pw, ...insertData } = body
   const { data, error } = await supabase.from(table).insert(insertData).select().single()

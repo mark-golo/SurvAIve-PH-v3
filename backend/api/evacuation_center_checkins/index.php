@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../middleware/auth.php';
 
 $db     = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
+requireAuth(['admin', 'superadmin', 'responder', 'camp_manager']);
 
 function computeCapacityStatus($occupancy, $capacity) {
     if ($capacity <= 0) return 'Unknown';

@@ -52,7 +52,10 @@ export default function HouseholdRecords() {
         <div className="space-y-3">
           {filtered.map(([head, members]) => {
             const missing = members.flatMap(m => {
-              try { return JSON.parse(m.missing_members || '[]') } catch { return [] }
+              const rawMm = m.missing_members
+              if (Array.isArray(rawMm)) return rawMm
+              if (typeof rawMm === 'string' && rawMm) { try { return JSON.parse(rawMm) } catch { return [] } }
+              return []
             })
             const isExpanded = expanded === head
             return (
