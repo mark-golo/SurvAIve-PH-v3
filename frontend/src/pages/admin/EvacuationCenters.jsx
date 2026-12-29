@@ -1337,7 +1337,7 @@ export function EvacuationCenters() {
                               <td className="px-3 py-2.5 font-medium text-white">{r.full_name}</td>
                               <td className="px-3 py-2.5 text-slate-400 hidden sm:table-cell">{r.household_size ?? 1}</td>
                               <td className="px-3 py-2.5 text-slate-400 hidden md:table-cell">{r.center_name ?? r.center_id}</td>
-                              <td className="px-3 py-2.5 text-slate-400 hidden md:table-cell">{r.created_at ? new Date(r.created_at).toLocaleDateString() : '—'}</td>
+                              <td className="px-3 py-2.5 text-slate-400 hidden md:table-cell">{r.arrival_at ? new Date(r.arrival_at).toLocaleDateString() : '—'}</td>
                               <td className={`px-3 py-2.5 text-xs font-semibold ${statusColor}`}>{r.record_status}</td>
                             </tr>
                           )

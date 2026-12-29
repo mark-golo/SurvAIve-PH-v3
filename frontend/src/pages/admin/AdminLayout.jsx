@@ -1,5 +1,5 @@
 import { useNavigate, useLocation, Outlet } from 'react-router-dom'
-import { LayoutDashboard, Users, BookUser, BarChart2, Radio, UserCog, MapPin, LogOut, Menu, ClipboardList, FileBarChart, Settings2, Bell, Layers, ScrollText, Scale, ChevronDown, ChevronUp, Star, Activity, FileSearch, Server } from 'lucide-react'
+import { LayoutDashboard, Users, BookUser, BarChart2, Radio, UserCog, MapPin, LogOut, Menu, ClipboardList, FileBarChart, Settings2, Bell, Layers, ScrollText, Scale, ChevronDown, ChevronUp, Star, Activity, FileSearch, Server, KeyRound } from 'lucide-react'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuthStore } from '../../store/auth'
@@ -55,6 +55,7 @@ const NAV_GROUPS = [
     items: [
       { icon: UserCog,         label: 'User Management',          path: '/admin/staff'                },
       { icon: ScrollText,      label: 'Audit Logs',               path: '/admin/audit-logs'           },
+      { icon: KeyRound,        label: 'Login Credentials',        path: '/admin/credentials'          },
     ],
   },
   {
@@ -80,6 +81,7 @@ const PAGE_TITLES = {
   '/admin/sitrep':                  'SITREP',
   '/admin/settings':           'Settings',
   '/admin/audit-logs':             'Audit Logs',
+  '/admin/credentials':            'Login Credentials',
   '/admin/response-feedback':      'Response Feedback',
   '/admin/situational-awareness':  'Situational Analytics',
   '/admin/analytics':              'Analytics',
