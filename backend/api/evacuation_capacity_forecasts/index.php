@@ -6,6 +6,7 @@ $db     = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
+    requireAuth(['admin', 'superadmin', 'responder', 'camp_manager']);
     $where  = [];
     $params = [];
     if (!empty($_GET['center_id'])) { $where[] = 'center_id=?'; $params[] = (int)$_GET['center_id']; }
