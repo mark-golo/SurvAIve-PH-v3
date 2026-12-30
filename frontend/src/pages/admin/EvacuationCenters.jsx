@@ -1314,7 +1314,7 @@ export function EvacuationCenters() {
           {evacueeLoading ? <LoadingState /> : (
             <GlassCard>
               {evacuees.filter(r => !evacueeSearch || r.full_name?.toLowerCase().includes(evacueeSearch.toLowerCase())).length === 0 ? (
-                <EmptyState icon={Users} title="No evacuees found" message="Evacuee registrations will appear here." />
+                <EmptyState icon={Users} title="No evacuees found" description="Evacuee registrations will appear here." />
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">

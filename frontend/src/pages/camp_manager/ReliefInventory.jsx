@@ -99,7 +99,7 @@ export default function ReliefInventory() {
       </div>
 
       {loading ? <LoadingState /> : filtered.length === 0 ? (
-        <EmptyState icon={Package} title="No resources" message="Add relief items to track inventory." />
+        <EmptyState icon={Package} title="No resources" description="Add relief items to track inventory." />
       ) : (
         <div className="glass border border-[rgba(255,255,255,0.08)] rounded-2xl overflow-hidden">
           <table className="w-full text-sm">

@@ -35,7 +35,7 @@ export default function HouseholdRecords() {
   )
 
   if (!activeCenterId) return (
-    <div className="p-4 sm:p-6"><EmptyState icon={Home} title="No center selected" message="Select a center to view household records." /></div>
+    <div className="p-4 sm:p-6"><EmptyState icon={Home} title="No center selected" description="Select a center to view household records." /></div>
   )
 
   return (

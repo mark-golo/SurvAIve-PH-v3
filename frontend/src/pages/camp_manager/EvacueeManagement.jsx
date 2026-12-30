@@ -364,7 +364,7 @@ export default function EvacueeManagement() {
       </div>
 
       {loading ? <LoadingState /> : filtered.length === 0 ? (
-        <EmptyState icon={Users} title="No evacuees found" message="Register an evacuee to get started." />
+        <EmptyState icon={Users} title="No evacuees found" description="Register an evacuee to get started." />
       ) : (
         <div className="glass rounded-2xl border border-[rgba(255,255,255,0.08)] overflow-hidden">
           <table className="w-full text-sm">

@@ -174,7 +174,7 @@ export default function CampDashboard() {
   // ── Early returns ─────────────────────────────────────────────────────────
   if (!activeCenterId) return (
     <div className="p-6">
-      <EmptyState icon={Home} title="No center selected" message="Assign a center from the Admin panel to see dashboard data." />
+      <EmptyState icon={Home} title="No center selected" description="Assign a center from the Admin panel to see dashboard data." />
     </div>
   )
 

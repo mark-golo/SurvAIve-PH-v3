@@ -69,7 +69,7 @@ export default function WelfareAssistance() {
       </div>
 
       {loading ? <LoadingState /> : filtered.length === 0 ? (
-        <EmptyState icon={Heart} title="No welfare records" message="Evacuees with flagged needs appear here." />
+        <EmptyState icon={Heart} title="No welfare records" description="Evacuees with flagged needs appear here." />
       ) : (
         <div className="space-y-2">
           {filtered.map(r => {
