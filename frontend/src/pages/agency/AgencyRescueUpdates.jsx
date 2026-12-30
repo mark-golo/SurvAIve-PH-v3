@@ -296,8 +296,9 @@ export function AgencyRescueUpdates() {
     try {
       let q = supabase
         .from('sos_reports')
-        .select('id,name,barangay,municipality,rescue_status,service_type,created_at,assigned_responder_id,notes,lat,lng,care_status,care_destination_type,care_destination_name,care_arrival_at,care_confirmed_at,care_outcome,confirmed_at,minutes_ago')
+        .select('id,name,barangay,municipality,rescue_status,service_type,created_at,assigned_responder_id,notes,lat,lng,care_status,care_destination_type,care_destination_name,care_arrival_at,care_confirmed_at,care_outcome,confirmed_at')
         .contains('service_type', [agencyType])
+        .eq('removed_from_view', false)
         .order('created_at', { ascending: false })
       if (muni) q = q.eq('municipality', muni)
       const { data } = await q
@@ -419,7 +420,7 @@ export function AgencyRescueUpdates() {
     }
   }
 
-  const sortedReports = sosReports.slice().sort((a, b) => (a.minutes_ago ?? 0) - (b.minutes_ago ?? 0))
+  const sortedReports = sosReports.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
 
   const filteredReports = sortedReports.filter(r => {
     const dateStr = (r.created_at ?? '').slice(0, 10)
