@@ -265,7 +265,7 @@ function TrackingPanel({ r, td }) {
 // ── Main view ─────────────────────────────────────────────────────────────────
 
 export function AgencyRescueUpdates() {
-  const { scope } = useAuthStore()
+  const { scope, user } = useAuthStore()
   const agencyType = scope?.agency_type
   const muni = scope?.municipality
 
@@ -278,6 +278,10 @@ export function AgencyRescueUpdates() {
   const [openDropdown, setOpenDropdown] = useState(null)
   const [assigning,    setAssigning]    = useState(new Set())
   const [selected,     setSelected]     = useState(null)
+
+  // Derive agency_type from response_agencies if not in scope (pre-existing accounts)
+  const [derivedAgencyType, setDerivedAgencyType] = useState(null)
+  const effectiveAgencyType = agencyType ?? derivedAgencyType
 
   // Tracking panel state
   const [expandedId,   setExpandedId]   = useState(null)
@@ -300,12 +304,12 @@ export function AgencyRescueUpdates() {
   }
 
   const fetchReports = async () => {
-    if (!agencyType) { setLoading(false); return }
+    if (!effectiveAgencyType) { setLoading(false); return }
     try {
       let q = supabase
         .from('sos_reports')
         .select('id,name,barangay,municipality,rescue_status,service_type,created_at,assigned_responder_id,notes,lat,lng,care_status,care_destination_type,care_destination_name,care_arrival_at,care_confirmed_at,care_outcome,confirmed_at')
-        .contains('service_type', [agencyType])
+        .contains('service_type', [effectiveAgencyType])
         .eq('removed_from_view', false)
         .order('created_at', { ascending: false })
       if (muni) q = q.eq('municipality', muni)
@@ -319,24 +323,24 @@ export function AgencyRescueUpdates() {
   }
 
   // Initial fetch
-  useEffect(() => { fetchReports() }, [agencyType, muni])
+  useEffect(() => { fetchReports() }, [effectiveAgencyType, muni])
 
   // Realtime: re-fetch on INSERT; patch state on UPDATE
   useEffect(() => {
-    if (!agencyType) return
+    if (!effectiveAgencyType) return
     const ch = supabase.channel('agency-ru-sos')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sos_reports' }, payload => {
         const r = payload.new
         if (muni && r.municipality !== null && r.municipality !== muni) return
         const types = Array.isArray(r.service_type) ? r.service_type : []
-        if (!types.includes(agencyType)) return
+        if (!types.includes(effectiveAgencyType)) return
         fetchReports()
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'sos_reports' }, payload => {
         const r = payload.new
         if (muni && r.municipality !== muni) return
         const types = Array.isArray(r.service_type) ? r.service_type : []
-        if (!types.includes(agencyType)) return
+        if (!types.includes(effectiveAgencyType)) return
         const derivedStatus = (r.rescue_status === 'pending' && r.confirmed_by_name && !r.confirmed_at)
           ? 'acknowledged' : r.rescue_status
         setSosReports(prev => prev.map(x =>
@@ -347,24 +351,36 @@ export function AgencyRescueUpdates() {
       })
       .subscribe()
     return () => { supabase.removeChannel(ch) }
-  }, [agencyType, muni])
+  }, [effectiveAgencyType, muni])
 
   // Polling
   useEffect(() => {
-    if (!agencyType) return
+    if (!effectiveAgencyType) return
     const id = setInterval(fetchReports, 30_000)
     return () => clearInterval(id)
-  }, [agencyType, muni])
+  }, [effectiveAgencyType, muni])
+
+  // Derive agency_type from response_agencies when not in scope (pre-existing accounts)
+  useEffect(() => {
+    if (agencyType || !user?.contact_number) return
+    supabase
+      .from('response_agencies')
+      .select('agency_type')
+      .eq('contact_number', user.contact_number)
+      .maybeSingle()
+      .then(({ data }) => { if (data?.agency_type) setDerivedAgencyType(data.agency_type) })
+      .catch(() => {})
+  }, [agencyType, user?.contact_number])
 
   // Load agency-scoped responders for assignment dropdown and sidebar
   useEffect(() => {
-    if (!agencyType) return
+    if (!effectiveAgencyType) return
     let q = supabase.from('responders')
       .select('id,name,unit_name,assigned_zone,duty_status')
-      .eq('agency_type', agencyType)
+      .eq('agency_type', effectiveAgencyType)
     if (muni) q = q.eq('municipality', muni)
     q.then(({ data }) => setResponders(data ?? [])).catch(() => {})
-  }, [agencyType, muni])
+  }, [effectiveAgencyType, muni])
 
   // Close assignment dropdown on outside click
   useEffect(() => {
@@ -458,7 +474,7 @@ export function AgencyRescueUpdates() {
     return true
   })
 
-  if (!agencyType) {
+  if (!effectiveAgencyType) {
     return (
       <div className="p-6">
         <EmptyState title="Agency type not configured" description="Your account does not have an agency type assigned. Contact your administrator." icon={Radio} />

@@ -667,6 +667,22 @@ async function post(path, body = {}) {
       // Cache PBKDF2 hash on-device so the offline fallback can verify without XAMPP
       storeStaffOfflineCredentials(body.contact_number, body.password, userInfo.role, userInfo).catch(() => {})
 
+      // Backfill agency_type for response_agency accounts that predate the column
+      if (userInfo.role === 'response_agency' && !userInfo.agency_type) {
+        const { data: agRow } = await supabase
+          .from('response_agencies')
+          .select('agency_type')
+          .eq('contact_number', userInfo.contact_number)
+          .maybeSingle()
+        if (agRow?.agency_type) {
+          userInfo = { ...userInfo, agency_type: agRow.agency_type }
+          supabase.from('profiles')
+            .update({ agency_type: agRow.agency_type })
+            .eq('id', data.user.id)
+            .catch(() => {})
+        }
+      }
+
       return { token: data.session.access_token, user: userInfo }
     }
 
