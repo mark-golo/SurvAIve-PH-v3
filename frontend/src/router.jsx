@@ -77,6 +77,7 @@ const AgencyEmergencyReport = lazy(() => import('./pages/agency/AgencyEmergencyR
 const AgencySettings        = lazy(() => import('./pages/agency/AgencySettings').then(m => ({ default: m.AgencySettings })))
 const AgencyServiceFeedback = lazy(() => import('./pages/agency/AgencyServiceFeedback').then(m => ({ default: m.AgencyServiceFeedback })))
 const AgencyAnalytics       = lazy(() => import('./pages/agency/AgencyAnalytics').then(m => ({ default: m.AgencyAnalytics })))
+const AgencyRescueUpdates   = lazy(() => import('./pages/agency/AgencyRescueUpdates').then(m => ({ default: m.AgencyRescueUpdates })))
 
 // Wraps any lazy route element with a Suspense boundary + consistent spinner
 const Lazy = ({ children }) => <Suspense fallback={<LoadingState />}>{children}</Suspense>
@@ -177,6 +178,7 @@ export const router = createHashRouter([
       children: [
         { path: '/agency',                   element: <Lazy><AgencyCommandCenter /></Lazy> },
         { path: '/agency/victims',           element: <Lazy><AgencyVictimTable /></Lazy> },
+        { path: '/agency/rescue-updates',    element: <Lazy><AgencyRescueUpdates /></Lazy> },
         { path: '/agency/reports',           element: <Lazy><AgencyEmergencyReport /></Lazy> },
         { path: '/agency/analytics',         element: <Lazy><AgencyAnalytics /></Lazy> },
         { path: '/agency/settings',          element: <Lazy><AgencySettings /></Lazy> },
