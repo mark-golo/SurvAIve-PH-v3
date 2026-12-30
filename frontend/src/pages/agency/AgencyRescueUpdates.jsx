@@ -385,6 +385,22 @@ export function AgencyRescueUpdates() {
       .catch(err => console.warn('[RescueTeams] responders fetch error:', err))
   }, [effectiveAgencyType])
 
+  // Realtime: push newly created responders into sidebar without a full page refresh
+  useEffect(() => {
+    if (!effectiveAgencyType) return
+    const ch = supabase.channel('agency-ru-responders')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'responders' }, payload => {
+        const r = payload.new
+        if (r.agency_type !== effectiveAgencyType) return
+        setResponders(prev => {
+          if (prev.some(x => x.id === r.id)) return prev
+          return [...prev, { id: r.id, name: r.name, unit_name: r.unit_name, assigned_zone: r.assigned_zone, duty_status: r.duty_status }]
+        })
+      })
+      .subscribe()
+    return () => { supabase.removeChannel(ch) }
+  }, [effectiveAgencyType])
+
   // Close assignment dropdown on outside click
   useEffect(() => {
     if (!openDropdown) return

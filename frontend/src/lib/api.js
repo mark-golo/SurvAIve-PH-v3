@@ -1034,6 +1034,7 @@ async function post(path, body = {}) {
       id: uid, role: 'responder', name: respData.name,
       contact_number: respData.contact_number,
       province: respData.province, municipality: respData.municipality, barangay: respData.barangay,
+      agency_type: respData.agency_type || null,
     })
     if (profileErr) throwErr(profileErr.message, 500)
 
@@ -1393,6 +1394,13 @@ async function put(path, body = {}) {
     if (error) sbThrow(error)
     if (password && updateData.contact_number) {
       try { await supabase.rpc('update_staff_password', { p_contact_number: updateData.contact_number, p_password: password }) } catch {}
+    }
+    // Keep profiles.agency_type in sync so the responder's login scope stays current
+    if (updateData.agency_type !== undefined && updateData.contact_number) {
+      supabase.from('profiles')
+        .update({ agency_type: updateData.agency_type || null })
+        .eq('contact_number', updateData.contact_number)
+        .catch(() => {})
     }
     localFetch(`responders/${id}`, { method: 'PUT', body: JSON.stringify(body) }).catch(() => {})
     return data

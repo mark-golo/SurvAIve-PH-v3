@@ -113,6 +113,7 @@ export function StaffManagement() {
     if (!form.name.trim()) { setError('Name is required'); return }
     if (isAdminTab && !form.contact_number.trim()) { setError('Contact number is required'); return }
     if (isAdminTab && !form.municipality) { setError('Municipality is required'); return }
+    if (!isAdminTab && !isAgencyTab && !isCMTab && !form.agency_type) { setError('Agency assignment is required'); return }
     if (showAdd && !form.password) { setError('Password is required'); return }
     setSaving(true); setError('')
     try {
