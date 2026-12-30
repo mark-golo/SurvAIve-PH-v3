@@ -92,6 +92,7 @@ CREATE TABLE IF NOT EXISTS responders (
   unit_name         VARCHAR(100) DEFAULT NULL,
   assigned_zone     VARCHAR(200) DEFAULT NULL,
   assigned_barangay VARCHAR(100) DEFAULT NULL,
+  agency_type       VARCHAR(20)  DEFAULT NULL,
   duty_status       ENUM('on_duty','standby') NOT NULL DEFAULT 'standby',
   -- GPS columns synced from Supabase (not in original survAIve_ph.sql)
   lat               DOUBLE       DEFAULT NULL,
