@@ -375,12 +375,15 @@ export function AgencyRescueUpdates() {
   // Load agency-scoped responders for assignment dropdown and sidebar
   useEffect(() => {
     if (!effectiveAgencyType) return
-    let q = supabase.from('responders')
+    supabase.from('responders')
       .select('id,name,unit_name,assigned_zone,duty_status')
       .eq('agency_type', effectiveAgencyType)
-    if (muni) q = q.eq('municipality', muni)
-    q.then(({ data }) => setResponders(data ?? [])).catch(() => {})
-  }, [effectiveAgencyType, muni])
+      .then(({ data, error }) => {
+        if (error) { console.warn('[RescueTeams] responders query failed:', error.message); return }
+        setResponders(data ?? [])
+      })
+      .catch(err => console.warn('[RescueTeams] responders fetch error:', err))
+  }, [effectiveAgencyType])
 
   // Close assignment dropdown on outside click
   useEffect(() => {
