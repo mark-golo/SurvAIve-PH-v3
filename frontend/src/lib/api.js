@@ -617,7 +617,7 @@ async function post(path, body = {}) {
 
       // Fall back to user_metadata in JWT (set by seed script or Fix A SQL)
       const meta = data.user.user_metadata ?? {}
-      const userInfo = profile ?? (meta.role ? { id: data.user.id, ...meta } : null)
+      let userInfo = profile ?? (meta.role ? { id: data.user.id, ...meta } : null)
 
       if (!userInfo) throwErr('Account not fully set up. Contact your administrator.', 403)
 
