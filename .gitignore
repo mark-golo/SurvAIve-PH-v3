@@ -9,3 +9,8 @@
 backend/config/sms.php
 backend/config/supabase.php
 backend/config/database.php
+
+# Build artifacts & binaries
+**/__pycache__/
+*.apk
+scripts/manuscript/composites/
