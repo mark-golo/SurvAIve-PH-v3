@@ -48,7 +48,11 @@ function getDefaultXamppHost() {
   if (hostname === 'localhost' && window.Capacitor?.isNativePlatform?.()) {
     return '192.168.43.1'
   }
-  return hostname
+  // On a production/Vercel host XAMPP is never reachable. Always return 'localhost'
+  // so localPhpUrl builds http://localhost/... — browsers treat localhost as a
+  // "potentially trustworthy" origin so this avoids Mixed Content blocks; the
+  // fetch simply fails with a network error, caught by .catch(() => {}) callers.
+  return 'localhost'
 }
 
 /**
