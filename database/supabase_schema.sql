@@ -78,7 +78,8 @@ CREATE TABLE IF NOT EXISTS responders (
   lat               DOUBLE PRECISION,
   lng               DOUBLE PRECISION,
   last_seen_at      TIMESTAMPTZ,
-  created_at        TIMESTAMPTZ DEFAULT NOW()
+  created_at        TIMESTAMPTZ DEFAULT NOW(),
+  agency_type       TEXT
 );
 
 -- ── victims ───────────────────────────────────────────────────

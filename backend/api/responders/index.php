@@ -18,9 +18,10 @@ if ($method === 'GET') {
     $where  = [];
     $params = [];
     if (!empty($_GET['municipality'])) { $where[] = 'municipality=?'; $params[] = $_GET['municipality']; }
+    if (!empty($_GET['agency_type']))  { $where[] = 'agency_type=?';  $params[] = $_GET['agency_type']; }
 
     $sql = "SELECT id, name, municipality, team_id, unit_name, assigned_zone,
-                   assigned_barangay, duty_status
+                   assigned_barangay, duty_status, agency_type
             FROM responders"
          . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
          . ' ORDER BY duty_status DESC';
@@ -56,8 +57,8 @@ if ($method === 'POST') {
     $stmt = $db->prepare("
         INSERT INTO responders
           (name, contact_number, gmail, province, municipality, barangay, password_hash, status,
-           team_id, unit_name, assigned_zone, assigned_barangay, duty_status)
-        VALUES (?,?,?,?,?,?,?,'active', ?,?,?,?,'standby')
+           team_id, unit_name, assigned_zone, assigned_barangay, agency_type, duty_status)
+        VALUES (?,?,?,?,?,?,?,'active', ?,?,?,?,?,'standby')
     ");
     $stmt->execute([
         $body['name'],
@@ -71,6 +72,7 @@ if ($method === 'POST') {
         $body['unit_name']      ?? null,
         $body['assigned_zone']  ?? null,
         $body['assigned_barangay'] ?? null,
+        $body['agency_type']    ?? null,
     ]);
     jsonResponse(['id' => $db->lastInsertId()], 201);
 }

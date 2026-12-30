@@ -23,7 +23,7 @@ const AGENCY_TYPES = [
 
 const BLANK_ADMIN  = { name: '', contact_number: '', gmail: '', province: '', municipality: '', password: '', status: 'active' }
 const BLANK_AGENCY = { name: '', contact_number: '', agency_type: 'mdrrmo', province: '', municipality: '', password: '', status: 'active' }
-const BLANK_RESP   = { name: '', contact_number: '', gmail: '', province: '', municipality: '', barangay: '', password: '', team_id: '', unit_name: '', assigned_zone: '', assigned_barangay: '', status: 'active' }
+const BLANK_RESP   = { name: '', contact_number: '', gmail: '', province: '', municipality: '', barangay: '', password: '', team_id: '', unit_name: '', assigned_zone: '', assigned_barangay: '', agency_type: '', status: 'active' }
 const BLANK_CM     = { name: '', contact_number: '', gmail: '', province: '', municipality: '', password: '', status: 'active', center_ids: [] }
 
 export function StaffManagement() {
@@ -100,6 +100,7 @@ export function StaffManagement() {
                 gmail: row.gmail ?? '',
                 barangay: row.barangay ?? '', team_id: row.team_id ?? '', unit_name: row.unit_name ?? '',
                 assigned_zone: row.assigned_zone ?? '', assigned_barangay: row.assigned_barangay ?? '',
+                agency_type: row.agency_type ?? '',
               }),
       password: '', status: row.status ?? 'active',
     })
@@ -327,22 +328,23 @@ function ResponderTable({ rows, loading, editId, form, setForm, showPw, setShowP
     <table className="w-full">
       <thead>
         <tr className="border-b border-[rgba(255,255,255,0.06)]">
-          {['Name', 'Unit / Team', 'Zone', 'Barangay', 'Duty', 'Actions'].map(h => (
+          {['Name', 'Agency', 'Unit / Team', 'Zone', 'Barangay', 'Duty', 'Actions'].map(h => (
             <th key={h} className="px-4 py-3 text-left text-[10px] font-semibold text-slate-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
           ))}
         </tr>
       </thead>
       <tbody>
         {loading
-          ? <tr><td colSpan={6} className="px-4 py-6"><LoadingState /></td></tr>
+          ? <tr><td colSpan={7} className="px-4 py-6"><LoadingState /></td></tr>
           : rows.length === 0
-            ? <tr><td colSpan={6} className="px-4 py-6"><EmptyState title="No responders found" /></td></tr>
+            ? <tr><td colSpan={7} className="px-4 py-6"><EmptyState title="No responders found" /></td></tr>
             : rows.map(row => (
                 <Fragment key={row.id}>
                   <tr className="border-b border-[rgba(255,255,255,0.04)] hover:bg-[rgba(255,255,255,0.02)]">
                     <td className="px-4 py-3 text-sm font-medium text-white">
                       <div className="flex items-center gap-2"><Radio size={13} className="text-[#22c55e]" />{row.name}</div>
                     </td>
+                    <td className="px-4 py-3"><AgencyTypeBadge type={row.agency_type} /></td>
                     <td className="px-4 py-3 text-xs text-slate-400">{row.unit_name ?? '—'} {row.team_id ? `(${row.team_id})` : ''}</td>
                     <td className="px-4 py-3 text-xs text-slate-400">{row.assigned_zone ?? '—'}</td>
                     <td className="px-4 py-3 text-xs text-slate-300">{row.assigned_barangay ?? '—'}</td>
@@ -355,7 +357,7 @@ function ResponderTable({ rows, loading, editId, form, setForm, showPw, setShowP
                   </tr>
                   {editId === row.id && (
                     <tr className="bg-[rgba(34,197,94,0.03)]">
-                      <td colSpan={6} className="px-4 py-3">
+                      <td colSpan={7} className="px-4 py-3">
                         <StaffForm isAdmin={false} isAgency={false} isEdit title={`Edit — ${row.name}`} form={form} setForm={setForm} showPw={showPw} setShowPw={setShowPw} error={error} saving={saving} onSave={onSave} onCancel={onCancel} prov={prov} />
                       </td>
                     </tr>
@@ -396,6 +398,10 @@ function StaffForm({ isAdmin, isAgency, isEdit, title, form, setForm, showPw, se
           <GlassSelect label="Barangay" value={form.barangay ?? ''} onChange={e => set('barangay', e.target.value)}>
             <option value="">Select Barangay</option>
             {getBarangays(form.municipality).map(b => <option key={b} value={b}>{b}</option>)}
+          </GlassSelect>
+          <GlassSelect label="Agency" value={form.agency_type ?? ''} onChange={e => set('agency_type', e.target.value)}>
+            <option value="">— No Agency —</option>
+            {AGENCY_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
           </GlassSelect>
           <GlassInput label="Team ID"           value={form.team_id ?? ''}          onChange={e => set('team_id', e.target.value)}          placeholder="TEAM-A" />
           <GlassInput label="Unit Name"         value={form.unit_name ?? ''}        onChange={e => set('unit_name', e.target.value)}        placeholder="Alpha Unit" />

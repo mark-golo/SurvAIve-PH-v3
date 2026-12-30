@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
-import { Radio, MapPin, Navigation2, Activity } from 'lucide-react'
+import { Radio, MapPin, Navigation2, Activity, ChevronDown } from 'lucide-react'
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { StatusBadge } from '../../components/ui/StatusBadge'
 import { useAuthStore } from '../../store/auth'
 import { supabase } from '../../lib/supabase'
 import { trackingFreshness, formatLastSeen, fetchETA } from '../../lib/tracking'
+import api from '../../lib/api'
 
 // ── Status maps ───────────────────────────────────────────────────────────────
 
@@ -271,6 +273,12 @@ export function AgencyRescueUpdates() {
   const [loading,      setLoading]      = useState(true)
   const [statusFilter, setStatusFilter] = useState('all')
 
+  // Responder assignment state
+  const [responders,   setResponders]   = useState([])
+  const [openDropdown, setOpenDropdown] = useState(null)
+  const [assigning,    setAssigning]    = useState(new Set())
+  const [selected,     setSelected]     = useState(null)
+
   // Tracking panel state
   const [expandedId,   setExpandedId]   = useState(null)
   const [tracking,     setTracking]     = useState({})
@@ -347,6 +355,24 @@ export function AgencyRescueUpdates() {
     const id = setInterval(fetchReports, 30_000)
     return () => clearInterval(id)
   }, [agencyType, muni])
+
+  // Load agency-scoped responders for assignment dropdown and sidebar
+  useEffect(() => {
+    if (!agencyType) return
+    let q = supabase.from('responders')
+      .select('id,name,unit_name,assigned_zone,duty_status')
+      .eq('agency_type', agencyType)
+    if (muni) q = q.eq('municipality', muni)
+    q.then(({ data }) => setResponders(data ?? [])).catch(() => {})
+  }, [agencyType, muni])
+
+  // Close assignment dropdown on outside click
+  useEffect(() => {
+    if (!openDropdown) return
+    const h = () => setOpenDropdown(null)
+    document.addEventListener('click', h)
+    return () => document.removeEventListener('click', h)
+  }, [openDropdown])
 
   // Cleanup tracking subscriptions on unmount
   useEffect(() => {
@@ -441,7 +467,8 @@ export function AgencyRescueUpdates() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-56px)] overflow-y-auto p-4">
+    <div className="flex flex-col lg:flex-row h-[calc(100vh-56px)]">
+    <div className="flex-1 overflow-y-auto p-4 border-b lg:border-b-0 lg:border-r border-[rgba(255,255,255,0.08)]">
       <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Rescue Status Feed</p>
 
       {/* Period preset buttons */}
@@ -522,6 +549,46 @@ export function AgencyRescueUpdates() {
 
             <p className="text-[10px] text-slate-500">{r.barangay}{r.municipality ? ` · ${r.municipality}` : ''}</p>
 
+            {/* Assign responder */}
+            <div className="mt-2 flex items-center gap-2">
+              <span className="text-[10px] text-slate-500 shrink-0">Assign:</span>
+              <div className="relative flex-1">
+                <button disabled={assigning.has(r.id)}
+                  onClick={(e) => { e.stopPropagation(); setOpenDropdown(openDropdown === r.id ? null : r.id) }}
+                  className="w-full flex items-center justify-between gap-1 bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.1)] rounded-lg px-2 py-1 text-[10px] text-white focus:outline-none focus:border-[rgba(0,212,255,0.4)] disabled:opacity-40">
+                  <span className="truncate">
+                    {r.assigned_responder_id
+                      ? (responders.find(rr => rr.id === r.assigned_responder_id)?.name ?? '…')
+                      : '— Unassigned —'}
+                  </span>
+                  <ChevronDown size={10} className="shrink-0 text-slate-400" />
+                </button>
+                {openDropdown === r.id && (
+                  <div onClick={e => e.stopPropagation()}
+                    className="absolute top-full left-0 right-0 mt-1 z-50 rounded-lg border border-[rgba(255,255,255,0.15)] bg-[#1a2035] shadow-xl overflow-hidden">
+                    {[{ id: null, label: '— Unassigned —' }, ...responders.map(rr => ({ id: rr.id, label: rr.name + (rr.unit_name ? ` · ${rr.unit_name}` : '') }))].map(opt => {
+                      const isSel = opt.id === null ? !r.assigned_responder_id : opt.id === r.assigned_responder_id
+                      return (
+                        <button key={opt.id ?? 'u'} onClick={async () => {
+                          setOpenDropdown(null)
+                          const newId = opt.id ?? null; const oldId = r.assigned_responder_id
+                          setSosReports(prev => prev.map(x => x.id === r.id ? { ...x, assigned_responder_id: newId } : x))
+                          setAssigning(prev => new Set([...prev, r.id]))
+                          try { await api.put(`/sos/${r.id}`, { assigned_responder_id: newId }) }
+                          catch { setSosReports(prev => prev.map(x => x.id === r.id ? { ...x, assigned_responder_id: oldId } : x)) }
+                          finally { setAssigning(prev => { const s = new Set(prev); s.delete(r.id); return s }) }
+                        }}
+                          className={`w-full text-left px-3 py-2 text-[10px] transition-colors ${isSel ? 'bg-[rgba(0,212,255,0.15)] text-[#00d4ff]' : 'text-white hover:bg-[rgba(255,255,255,0.08)]'}`}>
+                          {opt.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+              {assigning.has(r.id) && <span className="text-[9px] text-slate-500 shrink-0">Saving…</span>}
+            </div>
+
             {r.notes && (
               <p className="text-[10px] text-slate-400 mt-1.5 italic border-t border-[rgba(255,255,255,0.05)] pt-1.5">
                 "{r.notes}"
@@ -546,6 +613,42 @@ export function AgencyRescueUpdates() {
           </div>
         )
       })}
+    </div>
+
+    {/* Rescue Teams sidebar */}
+    <aside className="w-full lg:w-72 glass border-t lg:border-t-0 lg:border-l border-[rgba(255,255,255,0.08)] p-4 space-y-3 overflow-y-auto">
+      <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Rescue Teams</p>
+
+      {responders.length === 0 && (
+        <EmptyState title="No responders assigned to this agency" icon={Radio} />
+      )}
+
+      {responders.map(resp => (
+        <div key={resp.id}
+          onClick={() => setSelected(selected === resp.id ? null : resp.id)}
+          className={`glass rounded-xl p-3 cursor-pointer transition-all border ${
+            selected === resp.id ? 'border-[rgba(0,212,255,0.4)]' : 'border-[rgba(255,255,255,0.08)] hover:border-[rgba(255,255,255,0.15)]'
+          }`}>
+          <div className="flex items-center gap-2 mb-2">
+            <div className={`w-2.5 h-2.5 rounded-full ${resp.duty_status === 'on_duty' ? 'bg-[#22c55e] animate-pulse' : 'bg-slate-500'}`} />
+            <p className="text-sm font-semibold text-white truncate flex-1">{resp.name}</p>
+            <StatusBadge status={resp.duty_status === 'on_duty' ? 'ACTIVE' : 'STANDBY'} className="ml-auto" />
+          </div>
+          <div className="text-xs text-slate-500">
+            <p className="flex items-center gap-1"><MapPin size={10} /> {resp.assigned_zone ?? '—'}</p>
+          </div>
+        </div>
+      ))}
+
+      {responders.length > 0 && (
+        <div className="glass rounded-xl p-3 border border-[rgba(0,212,255,0.15)]">
+          <p className="text-[11px] text-[#00d4ff] font-semibold mb-1">Duty Coverage</p>
+          <p className="text-xs text-slate-400">
+            {responders.filter(resp => resp.duty_status === 'on_duty').length} responder(s) currently on duty
+          </p>
+        </div>
+      )}
+    </aside>
     </div>
   )
 }
