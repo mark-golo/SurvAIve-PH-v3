@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
-import { Radio, MapPin, ChevronDown, Navigation2, Activity } from 'lucide-react'
+import { Radio, MapPin, Navigation2, Activity } from 'lucide-react'
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
-import { StatusBadge } from '../../components/ui/StatusBadge'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useAuthStore } from '../../store/auth'
@@ -435,7 +434,7 @@ export function AgencyRescueUpdates() {
   if (!agencyType) {
     return (
       <div className="p-6">
-        <EmptyState title="Agency type not configured" message="Your account does not have an agency type assigned. Contact your administrator." icon={Radio} />
+        <EmptyState title="Agency type not configured" description="Your account does not have an agency type assigned. Contact your administrator." icon={Radio} />
       </div>
     )
   }
@@ -488,7 +487,7 @@ export function AgencyRescueUpdates() {
 
       {loading && <LoadingState message="Loading reports…" />}
       {!loading && filteredReports.length === 0 && (
-        <EmptyState title="No rescue updates found" message="No SOS reports match the current filter for your agency." icon={Radio} />
+        <EmptyState title="No rescue updates found" description="No SOS reports match the current filter for your agency." icon={Radio} />
       )}
 
       {filteredReports.map(r => {
