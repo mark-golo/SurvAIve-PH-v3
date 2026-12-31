@@ -9,6 +9,7 @@ import {
   UserPlus, UserMinus, Camera, QrCode, X, AlertCircle,
 } from 'lucide-react'
 
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { GlassCard } from '../../components/ui/GlassCard'
 import { GlassInput, GlassSelect, GlassTextarea } from '../../components/ui/GlassInput'
 import { NeonButton } from '../../components/ui/NeonButton'
@@ -236,13 +237,21 @@ export function EvacuationCenters() {
     finally { setSaving(false) }
   }
 
-  async function handleDelete(row) {
-    if (!window.confirm(`Remove "${row.name}"? This cannot be undone.`)) return
-    try {
-      await api.delete(`/evacuation_centers/${row.id}`)
-      setData(prev => prev.filter(r => r.id !== row.id))
-      if (selectedId === row.id) setSelectedId(null)
-    } catch { alert('Delete failed') }
+  function handleDelete(row) {
+    setConfirmDialog({
+      title:        `Remove "${row.name}"?`,
+      message:      'This cannot be undone.',
+      confirmLabel: 'Remove',
+      danger:       true,
+      onConfirm:    async () => {
+        setConfirmDialog(null)
+        try {
+          await api.delete(`/evacuation_centers/${row.id}`)
+          setData(prev => prev.filter(r => r.id !== row.id))
+          if (selectedId === row.id) setSelectedId(null)
+        } catch { /* silently ignore */ }
+      },
+    })
   }
 
   // ── Assessment tab ─────────────────────────────────────────────────────────
@@ -311,6 +320,7 @@ export function EvacuationCenters() {
   const [checkSaving, setCheckSaving]           = useState(false)
   const [checkError, setCheckError]             = useState('')
   const [recentEvents, setRecentEvents]         = useState([])
+  const [confirmDialog, setConfirmDialog]       = useState(null)
 
   useEffect(() => {
     if (tab === 'occupancy' && occCenterId) {
@@ -325,28 +335,42 @@ export function EvacuationCenters() {
 
   const occCenter = data.find(c => String(c.id) === String(occCenterId))
 
-  async function saveOccupancy() {
+  function saveOccupancy() {
     if (!occCenterId || newOccupancy === '') return
     const val = parseInt(newOccupancy)
     if (isNaN(val) || val < 0) return
     const cap = occCenter?.capacity ?? 0
-    if (cap > 0 && val > cap && !window.confirm(`Occupancy (${val}) exceeds capacity (${cap}). Continue?`)) return
-    setOccSaving(true)
-    try {
-      const prev = occCenter?.current_occupancy ?? 0
-      const avail = Math.max(0, cap - val)
-      const overall = computeOverall(occCenter?.safety_status ?? 'Unverified',
-        occCenter?.operational_status ?? 'Operational', val, cap, occCenter?.accessibility_status ?? 'Unverified')
-      await api.put(`/evacuation_centers/${occCenterId}`, { current_occupancy: val, overall_status: overall })
-      await api.post('/evacuation_occupancy_logs', {
-        center_id: occCenterId, previous_occupancy: prev, updated_occupancy: val,
-        maximum_capacity: cap, available_spaces: avail, updated_by_role: 'admin',
+
+    const proceed = async () => {
+      setOccSaving(true)
+      try {
+        const prev = occCenter?.current_occupancy ?? 0
+        const avail = Math.max(0, cap - val)
+        const overall = computeOverall(occCenter?.safety_status ?? 'Unverified',
+          occCenter?.operational_status ?? 'Operational', val, cap, occCenter?.accessibility_status ?? 'Unverified')
+        await api.put(`/evacuation_centers/${occCenterId}`, { current_occupancy: val, overall_status: overall })
+        await api.post('/evacuation_occupancy_logs', {
+          center_id: occCenterId, previous_occupancy: prev, updated_occupancy: val,
+          maximum_capacity: cap, available_spaces: avail, updated_by_role: 'admin',
+        })
+        setData(prev2 => prev2.map(c => String(c.id) === String(occCenterId)
+          ? { ...c, current_occupancy: val, overall_status: overall } : c))
+        setNewOccupancy('')
+      } catch (e) { /* silently ignore */ }
+      finally { setOccSaving(false) }
+    }
+
+    if (cap > 0 && val > cap) {
+      setConfirmDialog({
+        title:        'Occupancy exceeds capacity',
+        message:      `Occupancy (${val}) exceeds capacity (${cap}). Continue?`,
+        confirmLabel: 'Continue',
+        danger:       false,
+        onConfirm:    () => { setConfirmDialog(null); proceed() },
       })
-      setData(prev2 => prev2.map(c => String(c.id) === String(occCenterId)
-        ? { ...c, current_occupancy: val, overall_status: overall } : c))
-      setNewOccupancy('')
-    } catch (e) { alert(e?.error ?? 'Update failed') }
-    finally { setOccSaving(false) }
+    } else {
+      proceed()
+    }
   }
 
   async function saveResource() {
@@ -365,10 +389,18 @@ export function EvacuationCenters() {
     finally { setResSaving(false) }
   }
 
-  async function deleteResource(id) {
-    if (!window.confirm('Remove this resource?')) return
-    await api.delete(`/evacuation_center_resources/${id}`).catch(() => {})
-    setResources(prev => prev.filter(r => r.id !== id))
+  function deleteResource(id) {
+    setConfirmDialog({
+      title:        'Remove this resource?',
+      message:      'This cannot be undone.',
+      confirmLabel: 'Remove',
+      danger:       true,
+      onConfirm:    async () => {
+        setConfirmDialog(null)
+        await api.delete(`/evacuation_center_resources/${id}`).catch(() => {})
+        setResources(prev => prev.filter(r => r.id !== id))
+      },
+    })
   }
 
   function loadRecentEvents() {
@@ -1349,6 +1381,16 @@ export function EvacuationCenters() {
             </GlassCard>
           )}
         </div>
+      )}
+      {confirmDialog && (
+        <ConfirmDialog
+          title={confirmDialog.title}
+          message={confirmDialog.message}
+          confirmLabel={confirmDialog.confirmLabel}
+          danger={confirmDialog.danger}
+          onConfirm={confirmDialog.onConfirm}
+          onCancel={() => setConfirmDialog(null)}
+        />
       )}
     </div>
   )

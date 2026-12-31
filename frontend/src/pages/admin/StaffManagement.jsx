@@ -8,6 +8,7 @@ import { NeonButton } from '../../components/ui/NeonButton'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import api, { syncLocalStaffToCloud } from '../../lib/api'
 import { useAuthStore } from '../../store/auth'
 import { supabase } from '../../lib/supabase'
@@ -47,6 +48,7 @@ export function StaffManagement() {
   const [error, setError]         = useState('')
   const [syncing, setSyncing]     = useState(false)
   const [syncResult, setSyncResult] = useState(null)
+  const [confirmDialog, setConfirmDialog] = useState(null)
 
   useEffect(() => {
     supabase.auth.getSession()
@@ -134,14 +136,22 @@ export function StaffManagement() {
     }
   }
 
-  async function handleDelete(row) {
-    if (!window.confirm(`Delete "${row.name}"? This cannot be undone.`)) return
-    try {
-      await api.delete(`${apiPath}/${row.id}`)
-      setData(prev => prev.filter(r => r.id !== row.id))
-    } catch (e) {
-      alert(e?.message ?? 'Delete failed')
-    }
+  function handleDelete(row) {
+    setConfirmDialog({
+      title:        `Delete "${row.name}"?`,
+      message:      'This cannot be undone.',
+      confirmLabel: 'Delete',
+      danger:       true,
+      onConfirm:    async () => {
+        setConfirmDialog(null)
+        try {
+          await api.delete(`${apiPath}/${row.id}`)
+          setData(prev => prev.filter(r => r.id !== row.id))
+        } catch (e) {
+          setError(e?.message ?? 'Delete failed')
+        }
+      },
+    })
   }
 
   const tabLabel = isAdminTab ? 'admin' : isAgencyTab ? 'agency' : isCMTab ? 'camp manager' : 'responder'
@@ -227,6 +237,17 @@ export function StaffManagement() {
         </div>
       </div>
       <p className="text-xs text-slate-600 text-right">{filtered.length} of {data.length} {tabLabel}s</p>
+
+      {confirmDialog && (
+        <ConfirmDialog
+          title={confirmDialog.title}
+          message={confirmDialog.message}
+          confirmLabel={confirmDialog.confirmLabel}
+          danger={confirmDialog.danger}
+          onConfirm={confirmDialog.onConfirm}
+          onCancel={() => setConfirmDialog(null)}
+        />
+      )}
     </div>
   )
 }

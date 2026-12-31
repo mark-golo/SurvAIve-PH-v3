@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Package, Plus, AlertTriangle, X, Save, Trash2 } from 'lucide-react'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { LoadingState } from '../../components/ui/LoadingState'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useCamp } from './CampManagerLayout'
@@ -30,6 +31,7 @@ export default function ReliefInventory() {
   const [form, setForm]         = useState(BLANK_RES)
   const [saving, setSaving]     = useState(false)
   const [catFilter, setCatFilter] = useState('all')
+  const [confirmDialog, setConfirmDialog] = useState(null)
 
   const load = useCallback(() => {
     if (!activeCenterId) { setLoading(false); return }
@@ -61,10 +63,18 @@ export default function ReliefInventory() {
     }
   }
 
-  const del = async (id) => {
-    if (!confirm('Delete this resource?')) return
-    await api.delete(`/evacuation_center_resources/${id}`).catch(() => {})
-    load()
+  const del = (id) => {
+    setConfirmDialog({
+      title:        'Delete this resource?',
+      message:      'This cannot be undone.',
+      confirmLabel: 'Delete',
+      danger:       true,
+      onConfirm:    async () => {
+        setConfirmDialog(null)
+        await api.delete(`/evacuation_center_resources/${id}`).catch(() => {})
+        load()
+      },
+    })
   }
 
   const filtered = items.filter(i => catFilter === 'all' || i.category === catFilter)
@@ -178,6 +188,16 @@ export default function ReliefInventory() {
             </div>
           </div>
         </div>
+      )}
+      {confirmDialog && (
+        <ConfirmDialog
+          title={confirmDialog.title}
+          message={confirmDialog.message}
+          confirmLabel={confirmDialog.confirmLabel}
+          danger={confirmDialog.danger}
+          onConfirm={confirmDialog.onConfirm}
+          onCancel={() => setConfirmDialog(null)}
+        />
       )}
     </div>
   )

@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect, useCallback } from 'react'
 import { Search, Download, Plus, UserCheck, Pencil, Trash2 } from 'lucide-react'
 
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { NeonButton } from '../../components/ui/NeonButton'
 import { GlassInput, GlassSelect } from '../../components/ui/GlassInput'
 import { GlassCard } from '../../components/ui/GlassCard'
@@ -35,6 +36,7 @@ export function ConstituentRegistry() {
   const [addForm, setAddForm] = useState({ name: '', contact_number: '', barangay: '', household_count: 1 })
   const [saving, setSaving]       = useState(false)
   const [lastAdded, setLastAdded] = useState(null)  // { name, victim_id }
+  const [confirmDialog, setConfirmDialog] = useState(null)
 
   const muni = scope?.municipality
 
@@ -111,12 +113,20 @@ export function ConstituentRegistry() {
     finally { setSaving(false) }
   }
 
-  async function handleDelete(c) {
-    if (!window.confirm(`Remove "${c.name}" from the registry? This cannot be undone.`)) return
-    try {
-      await api.delete(`/constituents/${c.id}`)
-      setData(prev => prev.filter(r => r.id !== c.id))
-    } catch { alert('Delete failed. Please try again.') }
+  function handleDelete(c) {
+    setConfirmDialog({
+      title:        `Remove "${c.name}"?`,
+      message:      'This will remove them from the registry. This cannot be undone.',
+      confirmLabel: 'Remove',
+      danger:       true,
+      onConfirm:    async () => {
+        setConfirmDialog(null)
+        try {
+          await api.delete(`/constituents/${c.id}`)
+          setData(prev => prev.filter(r => r.id !== c.id))
+        } catch { /* silently ignore */ }
+      },
+    })
   }
 
   async function handleAdd() {
@@ -395,6 +405,16 @@ export function ConstituentRegistry() {
         )}
         <p className="text-xs text-slate-600 text-right">{filtered.length} of {data.length} constituents</p>
       </div>
+      {confirmDialog && (
+        <ConfirmDialog
+          title={confirmDialog.title}
+          message={confirmDialog.message}
+          confirmLabel={confirmDialog.confirmLabel}
+          danger={confirmDialog.danger}
+          onConfirm={confirmDialog.onConfirm}
+          onCancel={() => setConfirmDialog(null)}
+        />
+      )}
   )
 }
 
