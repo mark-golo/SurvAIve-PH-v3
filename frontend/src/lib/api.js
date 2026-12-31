@@ -856,7 +856,7 @@ async function post(path, body = {}) {
         .then(phpRes => {
           if (phpRes?.user) {
             const m = phpRes.user
-            supabase.from('victims').upsert({
+            Promise.resolve(supabase.from('victims').upsert({
               victim_id:                      m.victim_id                      ?? body.victim_id,
               name:                           m.name                           ?? null,
               contact_number:                 m.contact_number                 ?? null,
@@ -867,7 +867,7 @@ async function post(path, body = {}) {
               emergency_contact_name:         m.emergency_contact_name         ?? null,
               emergency_contact_number:       m.emergency_contact_number       ?? null,
               emergency_contact_relationship: m.emergency_contact_relationship ?? null,
-            }, { onConflict: 'victim_id' }).catch(() => {})
+            }, { onConflict: 'victim_id' })).catch(() => {})
           }
         }).catch(() => {})
       return { token: createOfflineToken(user), user }
@@ -1428,8 +1428,8 @@ async function del(path) {
     const { error } = await supabase.from('admins').delete().eq('id', id)
     if (error) sbThrow(error)
     if (staffRow?.contact_number) {
-      supabase.from('profiles').delete()
-        .eq('contact_number', staffRow.contact_number).catch(() => {})
+      Promise.resolve(supabase.from('profiles').delete()
+        .eq('contact_number', staffRow.contact_number)).catch(() => {})
     }
     localFetch(`admins/${id}`, { method: 'DELETE' }).catch(() => {})
     return {}
@@ -1442,8 +1442,8 @@ async function del(path) {
     const { error } = await supabase.from('response_agencies').delete().eq('id', id)
     if (error) sbThrow(error)
     if (staffRow?.contact_number) {
-      supabase.from('profiles').delete()
-        .eq('contact_number', staffRow.contact_number).catch(() => {})
+      Promise.resolve(supabase.from('profiles').delete()
+        .eq('contact_number', staffRow.contact_number)).catch(() => {})
     }
     localFetch(`agencies/${id}`, { method: 'DELETE' }).catch(() => {})
     return {}
@@ -1456,8 +1456,8 @@ async function del(path) {
     const { error } = await supabase.from('responders').delete().eq('id', id)
     if (error) sbThrow(error)
     if (staffRow?.contact_number) {
-      supabase.from('profiles').delete()
-        .eq('contact_number', staffRow.contact_number).catch(() => {})
+      Promise.resolve(supabase.from('profiles').delete()
+        .eq('contact_number', staffRow.contact_number)).catch(() => {})
     }
     localFetch(`responders/${id}`, { method: 'DELETE' }).catch(() => {})
     return {}
