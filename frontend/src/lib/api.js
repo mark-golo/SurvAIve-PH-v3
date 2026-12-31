@@ -680,10 +680,9 @@ async function post(path, body = {}) {
           .maybeSingle()
         if (agRow?.agency_type) {
           userInfo = { ...userInfo, agency_type: agRow.agency_type }
-          supabase.from('profiles')
+          Promise.resolve(supabase.from('profiles')
             .update({ agency_type: agRow.agency_type })
-            .eq('id', data.user.id)
-            .catch(() => {})
+            .eq('id', data.user.id)).catch(() => {})
         }
       }
 
@@ -1149,12 +1148,12 @@ async function post(path, body = {}) {
       .from('admins').insert(adminData).select().single()
     if (adminErr) {
       // Auth user was already created above — log it so the team can remove the orphaned account.
-      supabase.from('activity_logs').insert({
+      Promise.resolve(supabase.from('activity_logs').insert({
         actor_role: 'admin',
         action: 'Failed admin creation — orphaned auth account',
         details: JSON.stringify({ email, uid, reason: adminErr.message }),
         created_at: new Date().toISOString(),
-      }).catch(() => {})
+      })).catch(() => {})
       throwErr(
         `Account created but profile save failed — please remove the sign-in account for ${email}. Reason: ${adminErr.message}`,
         500,
@@ -1397,10 +1396,9 @@ async function put(path, body = {}) {
     }
     // Keep profiles.agency_type in sync so the responder's login scope stays current
     if (updateData.agency_type !== undefined && updateData.contact_number) {
-      supabase.from('profiles')
+      Promise.resolve(supabase.from('profiles')
         .update({ agency_type: updateData.agency_type || null })
-        .eq('contact_number', updateData.contact_number)
-        .catch(() => {})
+        .eq('contact_number', updateData.contact_number)).catch(() => {})
     }
     localFetch(`responders/${id}`, { method: 'PUT', body: JSON.stringify(body) }).catch(() => {})
     return data
