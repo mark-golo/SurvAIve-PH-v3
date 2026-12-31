@@ -1561,14 +1561,14 @@ export async function syncLocalStaffToCloud() {
       options: { data: { name: s.name, role: s.role, contact_number: s.contact_number } },
     })
     if (authErr || !authData?.user) continue
-    await supabase.from('profiles').upsert({
+    await Promise.resolve(supabase.from('profiles').upsert({
       id:             authData.user.id,
       role:           s.role,
       name:           s.name,
       contact_number: s.contact_number,
       province:       s.province   ?? null,
       municipality:   s.municipality ?? null,
-    }).catch(() => {})
+    })).catch(() => {})
     synced++
   }
   logActivity('SYNC', 'profiles', 'profiles', null, { synced_count: synced, skipped_count: skipped })
