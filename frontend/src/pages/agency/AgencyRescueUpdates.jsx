@@ -360,15 +360,23 @@ export function AgencyRescueUpdates() {
     return () => clearInterval(id)
   }, [effectiveAgencyType, muni])
 
-  // Derive agency_type from response_agencies when not in scope (pre-existing accounts)
+  // Derive agency_type for pre-existing accounts lacking app_metadata.role in JWT.
+  // Primary: JWT user_metadata (set at sign-up, no RLS check required).
+  // Fallback: response_agencies table (works after RLS migration is applied).
   useEffect(() => {
-    if (agencyType || !user?.contact_number) return
-    supabase
-      .from('response_agencies')
-      .select('agency_type')
-      .eq('contact_number', user.contact_number)
-      .maybeSingle()
-      .then(({ data }) => { if (data?.agency_type) setDerivedAgencyType(data.agency_type) })
+    if (agencyType) return
+    supabase.auth.getUser()
+      .then(({ data: { user: authUser } }) => {
+        const at = authUser?.user_metadata?.agency_type
+        if (at) { setDerivedAgencyType(at); return }
+        if (!user?.contact_number) return
+        supabase.from('response_agencies')
+          .select('agency_type')
+          .eq('contact_number', user.contact_number)
+          .maybeSingle()
+          .then(({ data }) => { if (data?.agency_type) setDerivedAgencyType(data.agency_type) })
+          .catch(() => {})
+      })
       .catch(() => {})
   }, [agencyType, user?.contact_number])
 
