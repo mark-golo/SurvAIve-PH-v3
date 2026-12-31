@@ -289,22 +289,5 @@ function AcknowledgmentPanel({ agencyType, agencyId }) {
 // ── Export ────────────────────────────────────────────────────────────────────
 
 export function AgencyVictimTable() {
-  const { scope } = useAuthStore()
-  const agencyType = scope?.agency_type
-  const agencyId   = scope?.id ?? null
-
-  return (
-    <div className="flex flex-col h-full overflow-hidden">
-      <PageHeader
-        title="Incident Acknowledgment"
-        description="Pending SOS reports awaiting agency acknowledgment and response."
-      />
-      <div className="shrink-0 max-h-64 overflow-y-auto">
-        <AcknowledgmentPanel agencyType={agencyType} agencyId={agencyId} />
-      </div>
-      <div className="flex-1 overflow-y-auto min-h-0">
-        <VictimTable />
-      </div>
-    </div>
-  )
+  return <VictimTable />
 }
